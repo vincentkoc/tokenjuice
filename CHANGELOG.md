@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.11.3 - 2026-12-02
+
 - Add a MiniMax Code plugin for native foreground Bash input wrapping, managed through the host's local plugin catalog, with native headless lifecycle and model-visible output coverage for `0.7.2`.
 - Add an oh-my-pi native package extension for eligible successful Bash output; verify native package lifecycle, model-visible output and preserved replay metadata with OMP 18.20.0.
 - Add a pinned Snow CLI native acceptance fixture for exit-1 replacement, model-visible results and uninstall.

@@ -30,6 +30,7 @@
 - Preserve make and Docker build failure diagnostics, exact lockfile reads, and machine-readable Git status and NUL-separated inventories.
 - Keep OpenClaw shell output when the final compaction notice would erase the savings, and record savings against what was delivered.
 - Remove unreliable result counters from npm, pnpm, yarn and bun test wrappers; keep runner totals and failure diagnostics.
+- Add Tuanjie Codely CLI native BeforeTool wrapping with safe settings lifecycle and explicit native-acceptance limits.
 
 ## 0.11.2 - 2026-11-19
 

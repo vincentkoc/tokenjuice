@@ -314,7 +314,7 @@ reasoning quality.
 
 `node scripts/claude-e2e.mjs /path/to/claude` runs the native CLI with a disposable
 home/workspace and a loopback Anthropic-compatible endpoint. CI pins Claude Code
-2.1.316 through `@anthropic-ai/claude-code-linux-x64`. No account credentials are
+2.1.340 through `@anthropic-ai/claude-code-linux-x64`. No account credentials are
 passed through; nonessential host traffic and automatic updates are disabled.
 
 The test runs a native session before installing tokenjuice, then installs the

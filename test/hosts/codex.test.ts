@@ -342,6 +342,41 @@ require("node:fs").writeFileSync(${JSON.stringify(commandMarker)}, "called");
     },
   );
 
+  it("keeps previous standalone backups through reinstall and uninstall", async () => {
+    process.env.PATH = "";
+    const home = await createTempDir();
+    const path = join(home, "hooks.json");
+    const original = '{"hooks":{"SessionStart":[{"hooks":[{"type":"command","command":"echo keep"}]}]}}\n';
+    await writeFile(path, original);
+    await writeFile(`${path}.bak`, "older backup\n");
+    expect((await installCodexHook(path)).backupPath).toBe(`${path}.bak.1`);
+    const installed = await readFile(path, "utf8");
+    expect((await installCodexHook(path)).backupPath).toBeUndefined();
+    expect(await readFile(path, "utf8")).toBe(installed);
+    expect((await uninstallCodexHook(path)).backupPath).toBe(`${path}.bak.2`);
+    const removed = await readFile(path, "utf8");
+    expect(JSON.parse(removed)).toEqual(JSON.parse(original));
+    expect(await uninstallCodexHook(path)).toMatchObject({ removed: 0, writer: "standalone" });
+    expect(await readFile(path, "utf8")).toBe(removed);
+    expect(await readFile(`${path}.bak`, "utf8")).toBe("older backup\n");
+    expect(await readFile(`${path}.bak.1`, "utf8")).toBe(original);
+    expect(await readFile(`${path}.bak.2`, "utf8")).toBe(installed);
+    expect(existsSync(`${path}.bak.3`)).toBe(false);
+  });
+
+  it("leaves absent and unrelated standalone hooks alone on removal", async () => {
+    process.env.PATH = "";
+    const home = await createTempDir();
+    const path = join(home, "hooks.json");
+    await uninstallCodexHook(path);
+    expect(existsSync(path)).toBe(false);
+    const original = '{"hooks":{}, "other":"keep"}\n';
+    await writeFile(path, original);
+    expect((await uninstallCodexHook(path)).backupPath).toBeUndefined();
+    expect(await readFile(path, "utf8")).toBe(original);
+    expect(existsSync(`${path}.bak`)).toBe(false);
+  });
+
   it("installs a single tokenjuice PostToolUse hook and preserves unrelated hooks", async () => {
     const home = await createTempDir();
     const hooksPath = join(home, "hooks.json");

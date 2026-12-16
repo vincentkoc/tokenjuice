@@ -3419,7 +3419,6 @@ exit 0
 $ tokenjuice install codex --format json
 [stdout] {
   "hooksPath": "<SANDBOX>/home/.codex/hooks.json",
-  "backupPath": "<SANDBOX>/home/.codex/hooks.json.bak",
   "command": "<NODE> '<LAUNCHER>' codex-post-tool-use",
   "featureFlag": {
     "configPath": "<SANDBOX>/home/.codex/config.toml",
@@ -3446,7 +3445,6 @@ exit 0
 $ tokenjuice uninstall codex --format json
 [stdout] {
   "hooksPath": "<SANDBOX>/home/.codex/hooks.json",
-  "backupPath": "<SANDBOX>/home/.codex/hooks.json.bak",
   "removed": 0,
   "writer": "standalone",
   "fragmentId": "tokenjuice.post-tool-use"

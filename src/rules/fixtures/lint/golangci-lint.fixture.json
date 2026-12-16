@@ -1,0 +1,16 @@
+{
+  "id": "lint-golangci-lint-basic",
+  "ruleId": "lint/golangci-lint",
+  "input": {
+    "toolName": "exec",
+    "command": "golangci-lint run -v ./...",
+    "combinedText": "level=info msg=\"golangci-lint has version 2.12.2\"\nlevel=info msg=\"[config_reader] Module name \\\"example.org/checks\\\"\"\nlevel=info msg=\"[lintersdb] Active 5 linters: [errcheck govet ineffassign staticcheck unused]\"\nlevel=info msg=\"[loader] Go packages loading at mode 8767 took 324ms\"\nlevel=info msg=\"[runner] processing took 1ms\"\n0 issues.\nlevel=info msg=\"Memory: 5 samples, avg is 38MB\"\nlevel=info msg=\"Execution took 425ms\"\n",
+    "exitCode": 0
+  },
+  "expect": {
+    "matchedReducer": "lint/golangci-lint",
+    "family": "golangci-lint",
+    "contains": ["version 2.12.2", "Active 5 linters", "0 issues.", "Execution took"],
+    "excludes": ["loading at mode", "processing took", "Memory:"]
+  }
+}

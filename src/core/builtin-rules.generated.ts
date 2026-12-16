@@ -66,6 +66,7 @@ import rule_install_pnpm_install from "../rules/install/pnpm-install.json" with 
 import rule_install_yarn_install from "../rules/install/yarn-install.json" with { type: "json" };
 import rule_lint_biome from "../rules/lint/biome.json" with { type: "json" };
 import rule_lint_eslint from "../rules/lint/eslint.json" with { type: "json" };
+import rule_lint_golangci_lint from "../rules/lint/golangci-lint.json" with { type: "json" };
 import rule_lint_oxlint from "../rules/lint/oxlint.json" with { type: "json" };
 import rule_lint_prettier_check from "../rules/lint/prettier-check.json" with { type: "json" };
 import rule_lint_ruff from "../rules/lint/ruff.json" with { type: "json" };
@@ -201,6 +202,7 @@ export const BUNDLED_BUILTIN_RULES: JsonRule[] = [
   rule_install_yarn_install as JsonRule, // rules/install/yarn-install.json
   rule_lint_biome as JsonRule, // rules/lint/biome.json
   rule_lint_eslint as JsonRule, // rules/lint/eslint.json
+  rule_lint_golangci_lint as JsonRule, // rules/lint/golangci-lint.json
   rule_lint_oxlint as JsonRule, // rules/lint/oxlint.json
   rule_lint_prettier_check as JsonRule, // rules/lint/prettier-check.json
   rule_lint_ruff as JsonRule, // rules/lint/ruff.json

@@ -108,6 +108,7 @@ describe("rules", () => {
       "install/yarn-install",
       "lint/biome",
       "lint/eslint",
+      "lint/golangci-lint",
       "lint/oxlint",
       "lint/prettier-check",
       "lint/ruff",

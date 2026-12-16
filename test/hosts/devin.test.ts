@@ -1,4 +1,4 @@
-import { mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -11,6 +11,7 @@ import {
   runDevinPreToolUseHook,
   uninstallDevinHook,
 } from "../../src/index.js";
+import { readHookFile } from "./shared/hook-file-state.js";
 
 const tempDirs: string[] = [];
 const envKeys = [
@@ -157,11 +158,9 @@ describe("devin hook", () => {
     await writeFile(path, original);
     await writeFile(`${path}.bak`, "earlier settings");
     expect((await installDevinHook(path, { local: true })).backupPath).toBe(`${path}.bak.1`);
-    const installed = await readFile(path, "utf8");
-    const before = await stat(path);
+    const installed = await readHookFile(path);
     expect((await installDevinHook(path, { local: true })).backupPath).toBeUndefined();
-    expect((await stat(path)).ino).toBe(before.ino);
-    expect(await readFile(path, "utf8")).toBe(installed);
+    expect(await readHookFile(path)).toEqual(installed);
     await uninstallDevinHook(path);
     expect(JSON.parse(await readFile(path, "utf8"))).toEqual(JSON.parse(original));
     expect(await readFile(`${path}.bak`, "utf8")).toBe("earlier settings");

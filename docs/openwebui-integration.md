@@ -26,7 +26,9 @@ administrators.
 
 - The tool exposes `compact_terminal_output(command, output, exit_code)`.
 - The `command` argument is metadata for tokenjuice rule matching. It is not
-  executed.
+  executed. The exported tool identifies captured terminal output as
+  `exec` so commands such as `find` match their built-in rules. If you used
+  an older export, install it again and reimport it in Open WebUI.
 - The `output` argument is the terminal output text to compact.
 - The tool invokes `tokenjuice reduce-json` with a fixed argv list; it does not
   use `shell=True`, and the subprocess call is offloaded from Open WebUI's async
@@ -35,8 +37,17 @@ administrators.
   input size, and maximum returned text size.
 - `tokenjuice doctor openwebui` treats edited tool source as broken, and
   `tokenjuice uninstall openwebui` refuses to delete edited or replaced source
-  files. Reinstall first if you want tokenjuice to replace a local edit with a
-  backup.
+  files. If installation replaces a file, the generated Python comment
+  identifies its backup. Removal restores the original bytes and stops if
+  that backup has changed or is missing.
+
+## Check the exported tool
+
+After `pnpm build`, run `python3 scripts/openwebui-tool-e2e.py` with
+Pydantic 2 installed. The check imports the actual export in a disposable
+project and exercises its async method against the built CLI. It verifies
+restoration, output compaction, exact reads and input limits. A Workspace
+import and a chat session remain separate checks.
 
 ## Current beta caveat
 

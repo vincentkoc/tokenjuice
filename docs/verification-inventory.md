@@ -125,7 +125,7 @@ These checks cover CLI behavior. Native host evidence appears in the table.
 | [`warp`](warp-integration.md) | [File contract](../test/hosts/warp.test.ts) | Unqualified; see guide. |
 | [`openhands`](openhands-integration.md) | [File contract](../test/hosts/openhands.test.ts) | Canvas runtime unavailable; explicit wrapping remains unqualified. |
 | [`open-interpreter`](open-interpreter-integration.md), `openinterpreter` | [File contract](../test/hosts/open-interpreter.test.ts) | Unqualified; see guide. |
-| [`openwebui`](openwebui-integration.md) | [File contract](../test/hosts/openwebui.test.ts) | Unqualified; see guide. |
+| [`openwebui`](openwebui-integration.md) | [File contract](../test/hosts/openwebui.test.ts) | [Exported Python tool](../scripts/openwebui-tool-e2e.py) · Calls the built CLI with Pydantic 2. Workspace import and chat delivery remain unqualified. |
 | [`plandex`](plandex-integration.md) | [File contract](../test/hosts/plandex.test.ts) | Unqualified; see guide. |
 | [`ante`](ante-integration.md) | [Native fixture](../scripts/ante-e2e.mjs) | Pinned CLI only; see the fixture and guide. |
 | [`qoder`](qoder-integration.md) | [File contract](../test/hosts/qoder.test.ts) | Unqualified; see guide. |

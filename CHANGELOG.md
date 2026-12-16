@@ -46,6 +46,7 @@
 - Preserve earlier Cursor hook backups on reinstall. Skip rewriting an unchanged hooks file.
 - Preserve `wrap --raw` and `wrap --full` in post-tool hooks when a local build runs from `dist/cli/main.js` in a differently named checkout.
 - Trim verbose `golangci-lint run` progress. Retain the active linters, issue count and elapsed time on clean runs.
+- Match command rules in the Open WebUI export. Restore the original tool when removing an unchanged export. Keep local edits and check the recorded backup before restoring it.
 - Keep earlier CodeBuddy, Droid and ZCode settings backups and avoid replacing an unchanged hook file.
 - Keep previous Gemini CLI and Qwen Code settings backups when updating hooks. Skip unchanged installs.
 - Match exact command prefixes with `argvPrefixes` in built-in, project and user rules, including nested subcommands such as `uv run ruff check`.

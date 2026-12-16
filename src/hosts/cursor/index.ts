@@ -3,6 +3,7 @@ import { dirname, join } from "node:path";
 import { homedir } from "node:os";
 
 import { inspectTokenjuiceHookCommand } from "../shared/hook-command-doctor.js";
+import { loadHooksForInstall } from "../shared/hooks-json-file.js";
 
 import { extractHookCommandPaths } from "../shared/hook-command.js";
 import {
@@ -114,22 +115,6 @@ function sanitizeCursorHooksConfig(raw: unknown): CursorHooksConfig {
   };
 }
 
-async function loadCursorHooksConfig(hooksPath: string): Promise<{ config: CursorHooksConfig; backupPath?: string }> {
-  try {
-    const rawText = await readFile(hooksPath, "utf8");
-    const parsed = JSON.parse(rawText) as unknown;
-    const config = sanitizeCursorHooksConfig(parsed);
-    const backupPath = `${hooksPath}.bak`;
-    await writeFile(backupPath, rawText, "utf8");
-    return { config, backupPath };
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") {
-      return { config: { version: 1, hooks: {} } };
-    }
-    throw new Error(`failed to load cursor hooks from ${hooksPath}: ${error instanceof Error ? error.message : String(error)}`);
-  }
-}
-
 async function readCursorHooksConfig(hooksPath: string): Promise<{ config: CursorHooksConfig; exists: boolean }> {
   try {
     const rawText = await readFile(hooksPath, "utf8");
@@ -198,7 +183,7 @@ export async function installCursorHook(
     throw new Error(TOKENJUICE_CURSOR_WINDOWS_ISSUE);
   }
 
-  const { config, backupPath } = await loadCursorHooksConfig(hooksPath);
+  const { config, save } = await loadHooksForInstall(hooksPath, "cursor hooks", sanitizeCursorHooksConfig);
   const command = await buildCursorHookCommand(options);
   const preToolUse = Array.isArray(config.hooks.preToolUse) ? config.hooks.preToolUse : [];
   const retained = preToolUse.filter((hook) => !isTokenjuiceCursorHook(hook));
@@ -208,10 +193,7 @@ export async function installCursorHook(
     config.version = 1;
   }
 
-  await mkdir(dirname(hooksPath), { recursive: true });
-  const tempPath = `${hooksPath}.tmp`;
-  await writeFile(tempPath, `${JSON.stringify(config, null, 2)}\n`, "utf8");
-  await rename(tempPath, hooksPath);
+  const backupPath = await save();
 
   return {
     hooksPath,

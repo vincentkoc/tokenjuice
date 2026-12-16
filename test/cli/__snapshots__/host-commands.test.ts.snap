@@ -4007,7 +4007,6 @@ exit 0
 $ tokenjuice install cursor --format json
 [stdout] {
   "hooksPath": "<SANDBOX>/home/.cursor/hooks.json",
-  "backupPath": "<SANDBOX>/home/.cursor/hooks.json.bak",
   "command": "<NODE> '<LAUNCHER>' cursor-pre-tool-use --wrap-launcher '<LAUNCHER>'"
 }
 exit 0
@@ -4015,7 +4014,7 @@ exit 0
 $ tokenjuice uninstall cursor
 [stdout] removed cursor hook: yes
 [stdout] hooks path: <SANDBOX>/home/.cursor/hooks.json
-[stdout] backup: <SANDBOX>/home/.cursor/hooks.json.bak.1
+[stdout] backup: <SANDBOX>/home/.cursor/hooks.json.bak
 [stdout] enable: tokenjuice install cursor
 exit 0
 

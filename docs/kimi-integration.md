@@ -6,7 +6,7 @@ Use explicit wrapping with Kimi Code CLI:
 tokenjuice wrap -- find src -type f
 ```
 
-Automatic Kimi compaction is retired. Kimi Code CLI 2.9.1 uses the `Bash` tool
+Automatic Kimi compaction is retired. Kimi Code CLI 2.10.1 uses the `Bash` tool
 and `~/.kimi-code/config.toml` (`KIMI_CODE_HOME` overrides the directory).
 Its [`PostToolUse` hooks](https://www.kimi.com/code/docs/en/kimi-code-cli/customization/hooks.html)
 are observation-only: they cannot replace model-visible tool output. The native
@@ -41,7 +41,7 @@ pnpm build
 node scripts/kimi-e2e.mjs /path/to/kimi
 ```
 
-CI pins `@moonshot-ai/kimi-code@2.9.1`. The fixture runs real Kimi sessions with
+CI pins `@moonshot-ai/kimi-code@2.10.1`. The fixture runs real Kimi sessions with
 manual permission mode and a Bash allow rule in a disposable project. A loopback
 Chat Completions endpoint supplies fixed tool calls and captures the next model
 request. No user configuration, login, or real provider credential is used.
@@ -51,5 +51,5 @@ exact CRLF and trailing bytes, raw bypass output, and a large failed result with
 stderr and exit 7. Explicit wrapping must produce a shorter inventory. Hook
 receipts prove that the real host invoked the retired handler successfully;
 a separate stdout marker proves observation-hook output never enters model
-context. This qualifies local provider protocol and tool delivery, rather than
-remote provider availability or interactive approval flows.
+context. A final session verifies that uninstall removes only the marked legacy
+block, leaves the host configuration intact and restores baseline results.

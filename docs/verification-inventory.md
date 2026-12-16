@@ -37,7 +37,7 @@ CLI compatibility; they are not E2E evidence.
 | [`zcode`](zcode-integration.md) | [File and runtime contract](../test/hosts/zcode.test.ts), [native fixture](../scripts/zcode-e2e.mjs) | Pinned 3.18.2 macOS agent: discovery, model-visible output, cwd and uninstall; see guide for limits. |
 | [`adal`](adal-integration.md) | [File contract](../test/hosts/adal.test.ts) | Unqualified; see guide. |
 | [`aether`](aether-integration.md) | [File contract](../test/hosts/aether.test.ts) | Unqualified; see guide. |
-| [`aider`](aider-integration.md) | [File contract](../test/hosts/aider.test.ts) | Unqualified; see guide. |
+| [`aider`](aider-integration.md) | [File contract](../test/hosts/aider.test.ts) | [Native Aider 0.86.2](../scripts/aider-e2e.mjs) checks default prompts, both ways to load the convention and removal. Model adherence remains unqualified. |
 | [`aictl`](aictl-integration.md) | [File contract](../test/hosts/aictl.test.ts) | Unqualified; see guide. |
 | [`ai-memory-protocol`](ai-memory-protocol-integration.md), `aimemoryprotocol` | [File contract](../test/hosts/ai-memory-protocol.test.ts) | Unqualified; see guide. |
 | [`agent-layer`](agent-layer-integration.md) | [File contract](../test/hosts/agent-layer.test.ts) | Unqualified; see guide. |

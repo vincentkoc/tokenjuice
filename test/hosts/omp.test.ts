@@ -118,6 +118,6 @@ describe("oh-my-pi native extension", () => {
     const manifest = JSON.parse(await readFile(new URL("../../package.json", import.meta.url), "utf8"));
     expect(manifest.omp.extensions).toEqual(["./dist/hosts/omp/extension.js"]);
     expect(manifest.files).toContain("dist");
-    expect(manifest.scripts.build).toContain("node scripts/build-omp-runtime.mjs");
+    expect(manifest.scripts.build).toContain("node scripts/build-host-runtimes.mjs");
   });
 });

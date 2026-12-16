@@ -2553,7 +2553,6 @@ exit 0
 $ tokenjuice install claude-code --format json
 [stdout] {
   "settingsPath": "<SANDBOX>/home/.claude/settings.json",
-  "backupPath": "<SANDBOX>/home/.claude/settings.json.bak",
   "command": "<NODE> '<LAUNCHER>' claude-code-pre-tool-use --wrap-launcher '<LAUNCHER>'"
 }
 exit 0
@@ -2561,7 +2560,7 @@ exit 0
 $ tokenjuice uninstall claude-code
 [stdout] removed claude-code hook: yes
 [stdout] settings path: <SANDBOX>/home/.claude/settings.json
-[stdout] backup: <SANDBOX>/home/.claude/settings.json.bak.1
+[stdout] backup: <SANDBOX>/home/.claude/settings.json.bak
 [stdout] enable: tokenjuice install claude-code
 exit 0
 
@@ -3083,8 +3082,7 @@ exit 0
 $ tokenjuice install codely-cli --format json
 [stdout] {
   "settingsPath": "<SANDBOX>/home/.codely-cli/settings.json",
-  "command": "<NODE> '<LAUNCHER>' codely-cli-before-tool --wrap-launcher '<LAUNCHER>'",
-  "backupPath": "<SANDBOX>/home/.codely-cli/settings.json.bak"
+  "command": "<NODE> '<LAUNCHER>' codely-cli-before-tool --wrap-launcher '<LAUNCHER>'"
 }
 exit 0
 
@@ -3419,7 +3417,6 @@ exit 0
 $ tokenjuice install codex --format json
 [stdout] {
   "hooksPath": "<SANDBOX>/home/.codex/hooks.json",
-  "backupPath": "<SANDBOX>/home/.codex/hooks.json.bak",
   "command": "<NODE> '<LAUNCHER>' codex-post-tool-use",
   "featureFlag": {
     "configPath": "<SANDBOX>/home/.codex/config.toml",
@@ -3446,7 +3443,6 @@ exit 0
 $ tokenjuice uninstall codex --format json
 [stdout] {
   "hooksPath": "<SANDBOX>/home/.codex/hooks.json",
-  "backupPath": "<SANDBOX>/home/.codex/hooks.json.bak",
   "removed": 0,
   "writer": "standalone",
   "fragmentId": "tokenjuice.post-tool-use"

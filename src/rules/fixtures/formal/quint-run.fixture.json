@@ -1,0 +1,16 @@
+{
+  "id": "formal-quint-run-basic",
+  "ruleId": "formal/quint-run",
+  "input": {
+    "toolName": "exec",
+    "command": "quint run demo.qnt --seed=12345 --invariant=inv",
+    "combinedText": "An example execution:\n\n[State 0] { count: 0 }\n\n[State 1] { count: 1 }\n[ok] No violation found (5ms at 200 traces/second).\nChecked invariants: inv\nTrace length statistics: max=2, min=2, average=2.00\nUse --seed=0x3039 --backend=typescript to reproduce.\n",
+    "exitCode": 0
+  },
+  "expect": {
+    "matchedReducer": "formal/quint-run",
+    "family": "quint-run",
+    "contains": ["No violation found", "Checked invariants: inv", "max=2", "--seed=0x3039"],
+    "excludes": ["[State 0]", "[State 1]"]
+  }
+}

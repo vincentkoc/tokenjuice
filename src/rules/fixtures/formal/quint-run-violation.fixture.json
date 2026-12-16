@@ -1,0 +1,15 @@
+{
+  "id": "formal-quint-run-violation",
+  "ruleId": "formal/quint-run",
+  "input": {
+    "toolName": "exec",
+    "command": "quint run demo.qnt --seed=12345 --invariant=inv",
+    "combinedText": "An example execution:\n\n[State 0] { count: 0 }\n\n[State 1] { count: 1 }\n\n[violation] Found an issue (7ms at 143 traces/second).\n  ❌ inv\nUse --verbosity=3 to show executions.\nUse --seed=0x3039 --backend=typescript to reproduce.\nerror: Invariant violated\n",
+    "exitCode": 1
+  },
+  "expect": {
+    "matchedReducer": "formal/quint-run",
+    "family": "quint-run",
+    "inlineText": "An example execution:\n\n[State 0] { count: 0 }\n\n[State 1] { count: 1 }\n\n[violation] Found an issue (7ms at 143 traces/second).\n  ❌ inv\nUse --verbosity=3 to show executions.\nUse --seed=0x3039 --backend=typescript to reproduce.\nerror: Invariant violated\n"
+  }
+}

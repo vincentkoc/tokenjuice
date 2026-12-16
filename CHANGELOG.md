@@ -2,13 +2,18 @@
 
 ## Unreleased
 
+- Exclude AppleDouble files and extended attributes from CLI tarballs built on macOS.
 - Preserve verified OMP 19 timing notices when compacting successful Bash results and leave incomplete output untouched.
 - List available hosts and aliases from the CLI registries, including Empryo and SoulForge. Keep retired hooks visible for diagnosis and removal only.
 - Match Java main classes and runnable JAR names in rules. Count `argv0` aliases once so a generic executable list cannot outweigh a specific launch target.
 - Summarize clean SANY parser and PlusCal translation logs. Keep semantic errors even when SANY exits successfully.
+- Keep the seed, final verdict and state counts for completed TLC searches. Preserve counterexamples and tool-mode output.
 - Show the final job count for successful `lake build` runs. Keep warnings, failures and logs missing the completion message intact.
+- Shorten repeated Lean unused-variable hints and `leanchecker` replay logs. Preserve evaluated values, machine-readable output and proof diagnostics.
 - Show Apalache verification bounds, predicates and output locations. Keep counterexample and solver diagnostics intact.
+- Condense passing Quint tests and successful simulations. Keep the invariants, trace statistics and reproduction seed, and preserve failing traces.
 - Read current Codex hook segments in the log analyzer, flag partial data and add `--hooks-only` for audits without session access.
+- Preserve earlier backups when updating standalone Codex hooks. Leave unchanged reinstalls and repeated removals alone.
 - Use Cargo’s finished profile line for clean builds, checks and Clippy runs. Preserve warnings, errors and machine-readable messages.
 - Restore OpenCode V2.5 compaction for successful foreground shell results while preserving exit status, timing, incomplete output and failures.
 - Let rules keep complete results for machine-readable flags, failed or partial runs, missing completion messages and unexpected lines in otherwise successful logs.
@@ -17,9 +22,12 @@
 - Count only emitted Codex rewrites toward net character savings in the log analyzer, and report events without usable sizes separately.
 - Shorten Deno check, lint, format-check and passing test logs. Preserve test output, failures and format diffs.
 - Use the same command family in the Codex last-event snapshot and history, omitting the full shell command from both.
+- Keep Oxfmt’s check result and configuration notices. Shorten long Knip unused-file inventories while retaining counts and hints.
 - Keep command arguments out of artifact statistics, including the command selected during rule matching.
 - Keep the verdict for clean Ruff and ty checks, including `uv run`. Preserve diffs, findings, fixes and structured output.
+- Preserve previous Claude Code settings backups and skip the write when the installed hook already matches.
 - Keep unchanged stderr output byte-for-byte in `wrap`, including the original line ending, and measure the text actually emitted.
+- Keep existing Codely CLI settings backups during install and removal. Skip the write when the hook already matches.
 - Preserve `wrap --raw` and `wrap --full` in post-tool hooks when a local build runs from `dist/cli/main.js` in a differently named checkout.
 - Trim verbose `golangci-lint run` progress. Retain the active linters, issue count and elapsed time on clean runs.
 - Match exact command prefixes with `argvPrefixes` in built-in, project and user rules, including nested subcommands such as `uv run ruff check`.

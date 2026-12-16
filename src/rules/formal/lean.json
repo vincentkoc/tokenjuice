@@ -1,0 +1,51 @@
+{
+  "id": "formal/lean",
+  "family": "lean",
+  "description": "Shorten repeated Lean unused-variable hints while leaving proof diagnostics and evaluated values intact.",
+  "match": {
+    "toolNames": ["exec"],
+    "argvPrefixes": [
+      ["lean"],
+      ["lake", "lean"],
+      ["lake", "env", "lean"]
+    ]
+  },
+  "passthrough": {
+    "unlessSuccessful": true,
+    "unlessOutputMatches": "^.+\\.lean:\\d+:\\d+: warning: Variable name [\\s\\S]*^.+\\.lean:\\d+:\\d+: warning: Variable name ",
+    "flags": [
+      "--json",
+      "--run",
+      "--server",
+      "--worker",
+      "--stdin",
+      "--stats",
+      "--profile",
+      "--deps",
+      "--src-deps"
+    ],
+    "unlessEveryLineMatches": [
+      ".+\\.lean:\\d+:\\d+: warning: Variable name .+ is not explicitly referenced\\.",
+      "Hint: The binding can be removed \\(if unused\\) or named .+ to silence this warning:",
+      "  \\[apply\\] \\S+",
+      "Note: This linter can be disabled with .+linter\\.unusedVariables false."
+    ]
+  },
+  "transforms": {
+    "stripAnsi": true,
+    "trimEmptyEdges": true
+  },
+  "filters": {
+    "skipPatterns": ["^$", "^Hint: The binding can be removed ", "^Note: This linter can be disabled "]
+  },
+  "summarize": {
+    "head": 0,
+    "tail": 0
+  },
+  "counters": [
+    {
+      "name": "unused variable",
+      "pattern": "\\.lean:\\d+:\\d+: warning: Variable name "
+    }
+  ]
+}

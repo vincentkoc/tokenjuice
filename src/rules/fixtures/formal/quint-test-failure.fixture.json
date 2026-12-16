@@ -1,0 +1,15 @@
+{
+  "id": "formal-quint-test-failure",
+  "ruleId": "formal/quint-test",
+  "input": {
+    "toolName": "exec",
+    "command": "quint test fail.qnt",
+    "combinedText": "\n  fail\n    1) stepTest failed after 1 test(s)\n\n  1 failed\n\n  1) stepTest:\n     Error: Assertion failed\n",
+    "exitCode": 1
+  },
+  "expect": {
+    "matchedReducer": "formal/quint-test",
+    "family": "quint-test",
+    "inlineText": "\n  fail\n    1) stepTest failed after 1 test(s)\n\n  1 failed\n\n  1) stepTest:\n     Error: Assertion failed\n"
+  }
+}

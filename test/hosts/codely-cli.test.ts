@@ -53,10 +53,30 @@ describe.skipIf(process.platform === "win32")("Codely CLI integration", () => {
         type: "command", name: "tokenjuice-codely-cli", command: result.command, timeout: 60000,
       }] }],
     });
-    await installCodelyCliHook(undefined, local());
+    const installed = await readFile(result.settingsPath, "utf8");
+    const repeated = await installCodelyCliHook(undefined, local());
+    expect(repeated.backupPath).toBeUndefined();
+    expect(await readFile(result.settingsPath, "utf8")).toBe(installed);
     expect((await readConfig(result.settingsPath)).hooks.BeforeTool).toHaveLength(1);
     expect((await doctorCodelyCliHook(undefined, local())).status).toBe("ok");
     expect(getAvailableHookIntegrationNames()).toContain("codely-cli");
+  });
+
+  it("keeps earlier settings backups across install, reinstall and removal", async () => {
+    const path = join(home, "settings.json");
+    const original = '{"theme":"light"}\n';
+    await writeFile(path, original);
+    await writeFile(`${path}.bak`, "older backup\n");
+    const first = await installCodelyCliHook(path, local());
+    expect(first.backupPath).toBe(`${path}.bak.1`);
+    const installed = await readFile(path, "utf8");
+
+    expect((await installCodelyCliHook(path, local())).backupPath).toBeUndefined();
+    expect((await uninstallCodelyCliHook(path)).removed).toBe(1);
+    expect(await readFile(`${path}.bak`, "utf8")).toBe("older backup\n");
+    expect(await readFile(`${path}.bak.1`, "utf8")).toBe(original);
+    expect(await readFile(`${path}.bak.2`, "utf8")).toBe(installed);
+    expect((await readConfig(path)).theme).toBe("light");
   });
 
   it.each(["echo codely-cli-before-tool", "echo example codely-cli-before-tool --wrap-launcher example"])(

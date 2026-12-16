@@ -1,0 +1,16 @@
+{
+  "id": "formal-quint-test-basic",
+  "ruleId": "formal/quint-test",
+  "input": {
+    "toolName": "exec",
+    "command": "quint test batch.qnt",
+    "combinedText": "\n  batch\n    ok firstTest passed 1 test(s)\n    ok lastTest passed 1 test(s)\n\n  2 passing (8ms)\n",
+    "exitCode": 0
+  },
+  "expect": {
+    "matchedReducer": "formal/quint-test",
+    "family": "quint-test",
+    "contains": ["batch", "2 passing (8ms)"],
+    "excludes": ["firstTest", "lastTest"]
+  }
+}

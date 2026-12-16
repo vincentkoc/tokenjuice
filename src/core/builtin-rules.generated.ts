@@ -50,8 +50,13 @@ import rule_filesystem_ls from "../rules/filesystem/ls.json" with { type: "json"
 import rule_filesystem_rg_files from "../rules/filesystem/rg-files.json" with { type: "json" };
 import rule_formal_apalache from "../rules/formal/apalache.json" with { type: "json" };
 import rule_formal_lake_build from "../rules/formal/lake-build.json" with { type: "json" };
+import rule_formal_lean from "../rules/formal/lean.json" with { type: "json" };
+import rule_formal_leanchecker from "../rules/formal/leanchecker.json" with { type: "json" };
 import rule_formal_pluscal from "../rules/formal/pluscal.json" with { type: "json" };
+import rule_formal_quint_run from "../rules/formal/quint-run.json" with { type: "json" };
+import rule_formal_quint_test from "../rules/formal/quint-test.json" with { type: "json" };
 import rule_formal_sany from "../rules/formal/sany.json" with { type: "json" };
+import rule_formal_tlc from "../rules/formal/tlc.json" with { type: "json" };
 import rule_generic_fallback from "../rules/generic/fallback.json" with { type: "json" };
 import rule_generic_help from "../rules/generic/help.json" with { type: "json" };
 import rule_git_branch from "../rules/git/branch.json" with { type: "json" };
@@ -72,7 +77,9 @@ import rule_install_yarn_install from "../rules/install/yarn-install.json" with 
 import rule_lint_biome from "../rules/lint/biome.json" with { type: "json" };
 import rule_lint_eslint from "../rules/lint/eslint.json" with { type: "json" };
 import rule_lint_golangci_lint from "../rules/lint/golangci-lint.json" with { type: "json" };
+import rule_lint_knip from "../rules/lint/knip.json" with { type: "json" };
 import rule_lint_mypy from "../rules/lint/mypy.json" with { type: "json" };
+import rule_lint_oxfmt from "../rules/lint/oxfmt.json" with { type: "json" };
 import rule_lint_oxlint from "../rules/lint/oxlint.json" with { type: "json" };
 import rule_lint_prettier_check from "../rules/lint/prettier-check.json" with { type: "json" };
 import rule_lint_pyright from "../rules/lint/pyright.json" with { type: "json" };
@@ -194,8 +201,13 @@ export const BUNDLED_BUILTIN_RULES: JsonRule[] = [
   rule_filesystem_rg_files as JsonRule, // rules/filesystem/rg-files.json
   rule_formal_apalache as JsonRule, // rules/formal/apalache.json
   rule_formal_lake_build as JsonRule, // rules/formal/lake-build.json
+  rule_formal_lean as JsonRule, // rules/formal/lean.json
+  rule_formal_leanchecker as JsonRule, // rules/formal/leanchecker.json
   rule_formal_pluscal as JsonRule, // rules/formal/pluscal.json
+  rule_formal_quint_run as JsonRule, // rules/formal/quint-run.json
+  rule_formal_quint_test as JsonRule, // rules/formal/quint-test.json
   rule_formal_sany as JsonRule, // rules/formal/sany.json
+  rule_formal_tlc as JsonRule, // rules/formal/tlc.json
   rule_generic_fallback as JsonRule, // rules/generic/fallback.json
   rule_generic_help as JsonRule, // rules/generic/help.json
   rule_git_branch as JsonRule, // rules/git/branch.json
@@ -216,7 +228,9 @@ export const BUNDLED_BUILTIN_RULES: JsonRule[] = [
   rule_lint_biome as JsonRule, // rules/lint/biome.json
   rule_lint_eslint as JsonRule, // rules/lint/eslint.json
   rule_lint_golangci_lint as JsonRule, // rules/lint/golangci-lint.json
+  rule_lint_knip as JsonRule, // rules/lint/knip.json
   rule_lint_mypy as JsonRule, // rules/lint/mypy.json
+  rule_lint_oxfmt as JsonRule, // rules/lint/oxfmt.json
   rule_lint_oxlint as JsonRule, // rules/lint/oxlint.json
   rule_lint_prettier_check as JsonRule, // rules/lint/prettier-check.json
   rule_lint_pyright as JsonRule, // rules/lint/pyright.json

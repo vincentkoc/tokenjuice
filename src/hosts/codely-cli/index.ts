@@ -1,5 +1,6 @@
 import { homedir } from "node:os";
 import { join } from "node:path";
+import { isDeepStrictEqual } from "node:util";
 
 import { removeHookEntriesFromEvent, type HooksSettings } from "../shared/hooks-json-file.js";
 import { buildHookCommandDoctorFields, type HookCommandDoctorReport } from "../shared/hook-command-doctor.js";
@@ -60,6 +61,7 @@ export async function installCodelyCliHook(
   const settings = await readSettingsFile(settingsPath);
   const config = parseSettings(settings.data);
   const command = await buildHookCommand(options);
+  const previousHooks = { ...config.hooks };
   removeHookEntriesFromEvent(config, "BeforeTool", isOwnedHook);
   // Codely defaults to off. Don't activate unrelated, previously dormant hooks.
   const hasOtherHooks = Object.values(config.hooks).some((value) =>
@@ -71,7 +73,8 @@ export async function installCodelyCliHook(
   }];
   // An explicit disable belongs to the user; doctor explains it after install.
   if (config.hooks.enabled === undefined && !hasOtherHooks) config.hooks.enabled = true;
-  const backupPath = await writeSettingsFile(settings, `${JSON.stringify(config, null, 2)}\n`, "replace");
+  if (isDeepStrictEqual(previousHooks, config.hooks)) return { settingsPath, command };
+  const backupPath = await writeSettingsFile(settings, `${JSON.stringify(config, null, 2)}\n`, "preserve");
   return { settingsPath, command, ...(backupPath ? { backupPath } : {}) };
 }
 
@@ -79,7 +82,7 @@ export async function uninstallCodelyCliHook(settingsPath = getDefaultSettingsPa
   const settings = await readSettingsFile(settingsPath);
   const config = parseSettings(settings.data);
   const removed = removeHookEntriesFromEvent(config, "BeforeTool", isOwnedHook);
-  if (removed) await writeSettingsFile(settings, `${JSON.stringify(config, null, 2)}\n`, "replace");
+  if (removed) await writeSettingsFile(settings, `${JSON.stringify(config, null, 2)}\n`, "preserve");
   return { settingsPath, removed };
 }
 

@@ -1,0 +1,16 @@
+{
+  "id": "lint-oxfmt-basic",
+  "ruleId": "lint/oxfmt",
+  "input": {
+    "toolName": "exec",
+    "command": "oxfmt --check src",
+    "combinedText": "Checking formatting...\n\nAll matched files use the correct format.\nFinished in 21ms on 65 files using 18 threads.\nNo config found, using defaults. Please add a config file or try `oxfmt --init` if needed.\n",
+    "exitCode": 0
+  },
+  "expect": {
+    "matchedReducer": "lint/oxfmt",
+    "family": "oxfmt",
+    "contains": ["All matched files use the correct format.", "No config found"],
+    "excludes": ["Checking formatting...", "threads."]
+  }
+}

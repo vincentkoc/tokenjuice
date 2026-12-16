@@ -1,0 +1,31 @@
+{
+  "id": "formal/leanchecker",
+  "family": "leanchecker",
+  "description": "Count Lean module replay lines on a successful check without shortening exceptions or unexpected output.",
+  "match": {
+    "toolNames": ["exec"],
+    "argvPrefixes": [
+      ["leanchecker"],
+      ["lake", "env", "leanchecker"]
+    ]
+  },
+  "passthrough": {
+    "unlessSuccessful": true,
+    "unlessOutputMatches": "^replaying \\S+$",
+    "unlessEveryLineMatches": ["replaying \\S+"]
+  },
+  "transforms": {
+    "stripAnsi": true,
+    "trimEmptyEdges": true
+  },
+  "summarize": {
+    "head": 2,
+    "tail": 2
+  },
+  "counters": [
+    {
+      "name": "replay",
+      "pattern": "^replaying "
+    }
+  ]
+}

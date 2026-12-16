@@ -1,0 +1,15 @@
+{
+  "id": "formal-quint-check-violation",
+  "ruleId": "formal/quint-check",
+  "input": {
+    "toolName": "exec",
+    "command": "quint verify bounded.qnt --backend=tlc --invariant=bad",
+    "combinedText": "[TLC] Compiling to TLA+ (via Apalache)...\n[TLC] Running TLC model checker...\n\nTLC2 Version 2.20\nRunning breadth-first search Model-Checking with fp 42 and seed 99 with 1 worker\nParsing file /project/bounded.tla\nParsing file /tools/Naturals.tla\nSemantic processing of module Naturals\nSemantic processing of module bounded\nLinting of module bounded\nStarting... (2026-01-02 10:00:00)\nComputing initial states...\nError: Invariant q_bad is violated.\nError: The behavior up to this point is:\nState 1: <Initial predicate>\ncount = 0\n\nState 2: <Next>\ncount = 1\n\n[violation] Found an issue (1832ms).\nerror: found a counterexample\n",
+    "exitCode": 1
+  },
+  "expect": {
+    "matchedReducer": "formal/quint-check",
+    "family": "quint-check",
+    "inlineText": "[TLC] Compiling to TLA+ (via Apalache)...\n[TLC] Running TLC model checker...\n\nTLC2 Version 2.20\nRunning breadth-first search Model-Checking with fp 42 and seed 99 with 1 worker\nParsing file /project/bounded.tla\nParsing file /tools/Naturals.tla\nSemantic processing of module Naturals\nSemantic processing of module bounded\nLinting of module bounded\nStarting... (2026-01-02 10:00:00)\nComputing initial states...\nError: Invariant q_bad is violated.\nError: The behavior up to this point is:\nState 1: <Initial predicate>\ncount = 0\n\nState 2: <Next>\ncount = 1\n\n[violation] Found an issue (1832ms).\nerror: found a counterexample\n"
+  }
+}

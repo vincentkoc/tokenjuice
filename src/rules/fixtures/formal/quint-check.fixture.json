@@ -1,0 +1,16 @@
+{
+  "id": "formal-quint-check-basic",
+  "ruleId": "formal/quint-check",
+  "input": {
+    "toolName": "exec",
+    "command": "quint verify bounded.qnt --backend=tlc --invariant=inv",
+    "combinedText": "[TLC] Compiling to TLA+ (via Apalache)...\n[TLC] Running TLC model checker...\n\nTLC2 Version 2.20\nRunning breadth-first search Model-Checking with fp 42 and seed 99 with 1 worker\nParsing file /project/bounded.tla\nParsing file /tools/Naturals.tla\nSemantic processing of module Naturals\nSemantic processing of module bounded\nLinting of module bounded\nStarting... (2026-01-02 10:00:00)\nComputing initial states...\nModel checking completed. No error has been found.\n5 states generated, 4 distinct states found, 0 states left on queue.\nThe depth of the complete state graph search is 4.\nFinished in 02s at (2026-01-02 10:00:02)\n\n[ok] No violation found (3222ms).\n",
+    "exitCode": 0
+  },
+  "expect": {
+    "matchedReducer": "formal/quint-check",
+    "family": "quint-check",
+    "contains": ["seed 99", "4 distinct states found", "search is 4", "No violation found"],
+    "excludes": ["Parsing file", "Semantic processing", "Computing initial states"]
+  }
+}

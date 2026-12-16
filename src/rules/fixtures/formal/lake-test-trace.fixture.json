@@ -1,0 +1,15 @@
+{
+  "id": "formal-lake-test-trace",
+  "ruleId": "formal/lake-test",
+  "input": {
+    "toolName": "exec",
+    "command": "lake -v test",
+    "combinedText": "ℹ [2/4] Replayed Example.Basic\ntrace: .> LEAN_PATH=lib ./run-tests --seed 42\nℹ [3/4] Replayed Example.Tests\n",
+    "exitCode": 0
+  },
+  "expect": {
+    "matchedReducer": "formal/lake-test",
+    "family": "lake-test",
+    "inlineText": "ℹ [2/4] Replayed Example.Basic\ntrace: .> LEAN_PATH=lib ./run-tests --seed 42\nℹ [3/4] Replayed Example.Tests\n"
+  }
+}

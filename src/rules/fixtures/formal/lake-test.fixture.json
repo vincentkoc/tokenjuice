@@ -1,0 +1,19 @@
+{
+  "id": "formal-lake-test-basic",
+  "ruleId": "formal/lake-test",
+  "input": {
+    "toolName": "exec",
+    "command": "lake -v test",
+    "combinedText": "✔ [0/4] Ran job computation\nℹ [2/4] Replayed Example.Basic\ntrace: .> LEAN_PATH=lib lean Example/Basic.lean -o lib/Basic.olean\nℹ [3/4] Replayed Example.Tests\ntrace: .> LEAN_PATH=lib lean Example/Tests.lean -o lib/Tests.olean\n",
+    "exitCode": 0
+  },
+  "expect": {
+    "matchedReducer": "formal/lake-test",
+    "family": "lake-test",
+    "contains": ["Replayed Example.Basic", "Replayed Example.Tests"],
+    "excludes": ["LEAN_PATH="],
+    "facts": {
+      "replay": 2
+    }
+  }
+}

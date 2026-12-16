@@ -17,7 +17,7 @@
     "unlessEveryLineMatches": [
       "✔ \\[\\d+/\\d+\\] (?:Built|Ran|Replayed|Fetched) .+",
       "ℹ \\[\\d+/\\d+\\] Replayed .+",
-      "trace: \\.> LEAN_PATH=.+",
+      "trace: \\.> LEAN_PATH=\\S+ (?:\\S+/)?lean \\S+\\.lean -o \\S+\\.olean(?: -i \\S+\\.ilean -c \\S+\\.c --setup \\S+\\.setup\\.json --json)?",
       "info: .+: no previous manifest, creating one from scratch",
       "info: toolchain not updated; already up-to-date",
       "Build completed successfully \\(\\d+ jobs?\\)\\."

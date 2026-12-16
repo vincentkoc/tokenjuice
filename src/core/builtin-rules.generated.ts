@@ -51,6 +51,7 @@ import rule_filesystem_rg_files from "../rules/filesystem/rg-files.json" with { 
 import rule_formal_lake_build from "../rules/formal/lake-build.json" with { type: "json" };
 import rule_formal_pluscal from "../rules/formal/pluscal.json" with { type: "json" };
 import rule_formal_sany from "../rules/formal/sany.json" with { type: "json" };
+import rule_formal_tlc from "../rules/formal/tlc.json" with { type: "json" };
 import rule_generic_fallback from "../rules/generic/fallback.json" with { type: "json" };
 import rule_generic_help from "../rules/generic/help.json" with { type: "json" };
 import rule_git_branch from "../rules/git/branch.json" with { type: "json" };
@@ -192,6 +193,7 @@ export const BUNDLED_BUILTIN_RULES: JsonRule[] = [
   rule_formal_lake_build as JsonRule, // rules/formal/lake-build.json
   rule_formal_pluscal as JsonRule, // rules/formal/pluscal.json
   rule_formal_sany as JsonRule, // rules/formal/sany.json
+  rule_formal_tlc as JsonRule, // rules/formal/tlc.json
   rule_generic_fallback as JsonRule, // rules/generic/fallback.json
   rule_generic_help as JsonRule, // rules/generic/help.json
   rule_git_branch as JsonRule, // rules/git/branch.json

@@ -1,0 +1,15 @@
+{
+  "id": "formal-tlc-counterexample",
+  "ruleId": "formal/tlc",
+  "input": {
+    "toolName": "exec",
+    "command": "java -Xmx512m -jar lib/tla2tools.jar -workers 1 Counter",
+    "combinedText": "TLC2 Version 2.20\nError: Invariant Limit is violated.\nError: The behavior up to this point is:\nState 1: <Initial predicate>\ncount = 0\n\nState 2: <Next line 5, col 9 to line 5, col 32 of module Counter>\ncount = 1\n\nState 3: <Next line 5, col 9 to line 5, col 32 of module Counter>\ncount = 2\n3 states generated, 3 distinct states found, 0 states left on queue.\nFinished in 01s at (2026-01-01 12:00:01)\n",
+    "exitCode": 12
+  },
+  "expect": {
+    "matchedReducer": "formal/tlc",
+    "family": "tlc",
+    "inlineText": "TLC2 Version 2.20\nError: Invariant Limit is violated.\nError: The behavior up to this point is:\nState 1: <Initial predicate>\ncount = 0\n\nState 2: <Next line 5, col 9 to line 5, col 32 of module Counter>\ncount = 1\n\nState 3: <Next line 5, col 9 to line 5, col 32 of module Counter>\ncount = 2\n3 states generated, 3 distinct states found, 0 states left on queue.\nFinished in 01s at (2026-01-01 12:00:01)\n"
+  }
+}

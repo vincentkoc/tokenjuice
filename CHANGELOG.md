@@ -6,6 +6,7 @@
 - List available hosts and aliases from the CLI registries, including Empryo and SoulForge. Keep retired hooks visible for diagnosis and removal only.
 - Match Java main classes and runnable JAR names in rules. Count `argv0` aliases once so a generic executable list cannot outweigh a specific launch target.
 - Summarize clean SANY parser and PlusCal translation logs. Keep semantic errors even when SANY exits successfully.
+- Keep the seed, final verdict and state counts for completed TLC searches. Preserve counterexamples and tool-mode output.
 - Show the final job count for successful `lake build` runs. Keep warnings, failures and logs missing the completion message intact.
 - Read current Codex hook segments in the log analyzer, flag partial data and add `--hooks-only` for audits without session access.
 - Use Cargo’s finished profile line for clean builds, checks and Clippy runs. Preserve warnings, errors and machine-readable messages.

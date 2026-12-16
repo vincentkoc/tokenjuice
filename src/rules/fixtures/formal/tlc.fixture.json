@@ -1,0 +1,23 @@
+{
+  "id": "formal-tlc-basic",
+  "ruleId": "formal/tlc",
+  "input": {
+    "toolName": "exec",
+    "command": "java -cp lib/tla2tools.jar tlc2.TLC -workers 1 Counter",
+    "combinedText": "TLC2 Version 2.20\nRunning breadth-first search Model-Checking with fp 23 and seed 42 with 1 worker\nParsing file /project/Counter.tla\nParsing file /tools/Naturals.tla (jar:file:/tools/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)\nSemantic processing of module Naturals\nSemantic processing of module Counter\nLinting of module Counter\nStarting... (2026-01-01 12:00:00)\nComputing initial states...\nModel checking completed. No error has been found.\n6 states generated, 5 distinct states found, 0 states left on queue.\nThe depth of the complete state graph search is 5.\nFinished in 01s at (2026-01-01 12:00:01)\n",
+    "exitCode": 0
+  },
+  "expect": {
+    "matchedReducer": "formal/tlc",
+    "family": "tlc",
+    "contains": [
+      "seed 42",
+      "Counter.tla",
+      "No error has been found.",
+      "5 distinct states found",
+      "search is 5",
+      "Finished in 01s"
+    ],
+    "excludes": ["Naturals.tla", "Semantic processing", "Linting of module", "Computing initial states"]
+  }
+}

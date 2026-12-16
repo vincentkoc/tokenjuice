@@ -9,6 +9,11 @@ on:
   schedule:
     - cron: "0 1 * * 1"
 
+# Keep explicit reruns and non-PR events independent.
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.run_attempt == '1' && github.event.pull_request.number || format('run-{0}', github.run_id) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' && github.run_attempt == '1' }}
+
 permissions:
   contents: read
 

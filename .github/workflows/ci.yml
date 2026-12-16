@@ -481,6 +481,8 @@ jobs:
     runs-on: ubuntu-latest
     needs: quality
     timeout-minutes: 15
+    env:
+      HERMES_SHA256: 0dc2cca54657d162845a77f634e107c61c3fb0bd6c8505212aa2e200591b7cc9
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
@@ -510,10 +512,25 @@ jobs:
       - name: Verify native Python agent and MCP proxy results
         run: |
           "$RUNNER_TEMP/tokenjuice-python/bin/python" scripts/frameworks-python-e2e.py
+      - name: Restore pinned Hermes archive
+        id: hermes-source
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/hermes.tar.gz
+          key: hermes-source-${{ env.HERMES_SHA256 }}
+      - name: Download pinned Hermes archive
+        if: steps.hermes-source.outputs.cache-hit != 'true'
+        run: curl --fail --location --retry 3 --retry-delay 20 --output "$RUNNER_TEMP/hermes.tar.gz" https://codeload.github.com/NousResearch/hermes-agent/tar.gz/bf0203a794a07aac3ff764972ab9087baa4e4f4e
+      - name: Verify pinned Hermes archive
+        run: printf '%s  %s\n' "$HERMES_SHA256" "$RUNNER_TEMP/hermes.tar.gz" | sha256sum --check --status
+      - name: Save verified Hermes archive for subsequent runs
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.hermes-source.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/hermes.tar.gz
+          key: hermes-source-${{ env.HERMES_SHA256 }}
       - name: Prepare pinned Hermes source and runtime dependencies
         run: |
-          curl --fail --location --retry 3 --output "$RUNNER_TEMP/hermes.tar.gz" https://codeload.github.com/NousResearch/hermes-agent/tar.gz/bf0203a794a07aac3ff764972ab9087baa4e4f4e
-          printf '%s  %s\n' 0dc2cca54657d162845a77f634e107c61c3fb0bd6c8505212aa2e200591b7cc9 "$RUNNER_TEMP/hermes.tar.gz" | sha256sum --check --status
           mkdir "$RUNNER_TEMP/tokenjuice-hermes"
           tar -xzf "$RUNNER_TEMP/hermes.tar.gz" -C "$RUNNER_TEMP/tokenjuice-hermes" --strip-components=1
           "$RUNNER_TEMP/tokenjuice-python/bin/pip" install ruamel.yaml==0.18.16 rich==14.3.3 openai==2.24.0 python-dotenv==1.2.2 fire==0.7.1 tomli-w==1.2.0 psutil==7.2.2 croniter==6.0.0 snowballstemmer==3.1.1

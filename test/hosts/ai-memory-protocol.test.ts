@@ -10,6 +10,7 @@ import {
   uninstallAiMemoryProtocolMemory,
 } from "../../src/index.js";
 import { isInstalledHookIntegration } from "../../src/hosts/shared/hook-doctor.js";
+import { createMemoryWorkspace } from "./project-fixtures.js";
 
 const tempDirs: string[] = [];
 const originalMemoryDir = process.env.MEMORY_DIR;
@@ -33,23 +34,6 @@ async function createTempDir(): Promise<string> {
   const dir = await mkdtemp(join(tmpdir(), "tokenjuice-ai-memory-protocol-test-"));
   tempDirs.push(dir);
   return dir;
-}
-
-async function createMemoryWorkspace(memoryDir: string): Promise<void> {
-  await mkdir(join(memoryDir, "memory"), { recursive: true });
-  await writeFile(
-    join(memoryDir, "conf.py"),
-    [
-      'extensions = ["sphinx_needs"]',
-      'needs_types = [{"directive": "pref", "title": "Preference", "prefix": "PREF_"}]',
-      'needs_extra_options = ["source", "confidence", "scope", "created_at", "review_after"]',
-      "needs_build_json = True",
-      "",
-    ].join("\n"),
-    "utf8",
-  );
-  await writeFile(join(memoryDir, "index.rst"), "Test\n====\n\n.. toctree::\n\n   memory/index\n", "utf8");
-  await writeFile(join(memoryDir, "memory", "index.rst"), "Memory\n======\n\n.. toctree::\n\n   preferences\n", "utf8");
 }
 
 describe("AI Memory Protocol memory", () => {

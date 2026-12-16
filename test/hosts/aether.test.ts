@@ -10,6 +10,7 @@ import {
   uninstallAetherPrompt,
 } from "../../src/index.js";
 import { isInstalledHookIntegration } from "../../src/hosts/shared/hook-doctor.js";
+import { seedAetherSettings } from "./project-fixtures.js";
 
 const tempDirs: string[] = [];
 const originalProjectDir = process.env.AETHER_PROJECT_DIR;
@@ -29,22 +30,6 @@ async function createTempDir(): Promise<string> {
   const dir = await mkdtemp(join(tmpdir(), "tokenjuice-aether-test-"));
   tempDirs.push(dir);
   return dir;
-}
-
-async function seedAetherSettings(projectDir: string): Promise<string> {
-  const settingsPath = join(projectDir, ".aether", "settings.json");
-  await mkdir(join(projectDir, ".aether"), { recursive: true });
-  await writeFile(
-    settingsPath,
-    `${JSON.stringify({
-      agents: [
-        { name: "Build", prompts: [".aether/BUILD.md", "AGENTS.md"] },
-        { name: "Fast" },
-      ],
-    }, null, 2)}\n`,
-    "utf8",
-  );
-  return settingsPath;
 }
 
 describe("Aether prompt integration", () => {

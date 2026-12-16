@@ -10,6 +10,7 @@ import {
   uninstallAgentsMeshRule,
 } from "../../src/index.js";
 import { isInstalledHookIntegration } from "../../src/hosts/shared/hook-doctor.js";
+import { seedAgentsMeshProject } from "./project-fixtures.js";
 
 const tempDirs: string[] = [];
 const originalProjectDir = process.env.AGENTSMESH_PROJECT_DIR;
@@ -29,12 +30,6 @@ async function createTempDir(): Promise<string> {
   const dir = await mkdtemp(join(tmpdir(), "tokenjuice-agentsmesh-test-"));
   tempDirs.push(dir);
   return dir;
-}
-
-async function seedAgentsMeshProject(projectDir: string): Promise<void> {
-  await mkdir(join(projectDir, ".agentsmesh", "rules"), { recursive: true });
-  await writeFile(join(projectDir, "agentsmesh.yaml"), "version: 1\ntargets: [codex-cli]\n", "utf8");
-  await writeFile(join(projectDir, ".agentsmesh", "rules", "_root.md"), "# Project rules\n", "utf8");
 }
 
 describe("AgentsMesh rule", () => {

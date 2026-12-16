@@ -20,9 +20,11 @@ worker, or a composed provider such as T3.
 - **File contract** covers installer, doctor and removal behavior. Native
   instruction/skill loading, command adherence or review behavior is unqualified.
 
-All installer names also have isolated Linux CLI characterization coverage in
-[host-commands.test.ts](../test/cli/host-commands.test.ts). These snapshots protect
-CLI compatibility; they are not E2E evidence.
+The [CLI tests](../test/cli/host-commands.test.ts) snapshot every name on Linux
+in an empty project. Aether, Agent Layer, AgentsMesh, AI Memory Protocol
+(including its alias) and the Copilot coding agent require project files.
+Separate tests initialize those projects and check install, doctor and removal.
+These checks cover CLI behavior. Native host evidence appears in the table.
 
 ## Installer targets
 

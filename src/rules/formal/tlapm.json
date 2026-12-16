@@ -1,0 +1,37 @@
+{
+  "id": "formal/tlapm",
+  "family": "tlapm",
+  "description": "Surface completed proof totals, module locations and missing prover notices from successful TLAPM runs.",
+  "match": {
+    "toolNames": ["exec"],
+    "argvPrefixes": [
+      ["tlapm"]
+    ]
+  },
+  "passthrough": {
+    "unlessSuccessful": true,
+    "unlessOutputMatches": "^\\[INFO\\]: All \\d+ obligations? proved\\.$",
+    "flags": ["--summary", "--toolbox", "--toolbox-vsn", "--stdin", "--config"],
+    "outputPatterns": [
+      "^\\[(?:ERROR|WARN(?:ING)?|FATAL)\\]",
+      "^(?:Fatal error|Exception|Error:|Warning:|@!@!@|.*obligations? (?:failed|omitted|unproved|not proved)\\b|(?:\\[INFO\\]: )?(?:Could not prove or check|Failed|Omitted|Unproved)\\b)",
+      "^\\[INFO\\]: All \\d+ obligations? proved\\.[\\s\\S]*^\\[INFO\\]: All \\d+ obligations? proved\\."
+    ]
+  },
+  "transforms": {
+    "stripAnsi": true,
+    "trimEmptyEdges": true
+  },
+  "filters": {
+    "keepPatterns": [
+      "^\\[INFO\\]: All \\d+ obligations? proved\\.",
+      "^File .+?, line \\d+, character \\d+ to line \\d+, character \\d+:",
+      "^sh: .+: not found$",
+      "^Executable .+ not found in this PATH:"
+    ]
+  },
+  "summarize": {
+    "head": 0,
+    "tail": 0
+  }
+}

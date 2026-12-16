@@ -1,0 +1,15 @@
+{
+  "id": "formal-tlapm-modules",
+  "ruleId": "formal/tlapm",
+  "input": {
+    "toolName": "exec",
+    "command": "tlapm --threads 1 Proof.tla Check.tla",
+    "combinedText": "(* loading fingerprints in \".tlacache/Proof.tlaps/fingerprints\" *)\n(* created new \".tlacache/Proof.tlaps/Proof.thy\" *)\n(* fingerprints written in \".tlacache/Proof.tlaps/fingerprints\" *)\nFile \"./Proof.tla\", line 1, character 1 to line 7, character 77:\n[INFO]: All 2 obligations proved.\n(* loading fingerprints in \".tlacache/Check.tlaps/fingerprints\" *)\n(* created new \".tlacache/Check.tlaps/Check.thy\" *)\n(* fingerprints written in \".tlacache/Check.tlaps/fingerprints\" *)\nFile \"./Check.tla\", line 1, character 1 to line 9, character 77:\n[INFO]: All 3 obligations proved.\n",
+    "exitCode": 0
+  },
+  "expect": {
+    "matchedReducer": "formal/tlapm",
+    "family": "tlapm",
+    "inlineText": "(* loading fingerprints in \".tlacache/Proof.tlaps/fingerprints\" *)\n(* created new \".tlacache/Proof.tlaps/Proof.thy\" *)\n(* fingerprints written in \".tlacache/Proof.tlaps/fingerprints\" *)\nFile \"./Proof.tla\", line 1, character 1 to line 7, character 77:\n[INFO]: All 2 obligations proved.\n(* loading fingerprints in \".tlacache/Check.tlaps/fingerprints\" *)\n(* created new \".tlacache/Check.tlaps/Check.thy\" *)\n(* fingerprints written in \".tlacache/Check.tlaps/fingerprints\" *)\nFile \"./Check.tla\", line 1, character 1 to line 9, character 77:\n[INFO]: All 3 obligations proved.\n"
+  }
+}

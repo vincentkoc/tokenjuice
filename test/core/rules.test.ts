@@ -100,6 +100,7 @@ describe("rules", () => {
       "formal/quint-run",
       "formal/quint-test",
       "formal/sany",
+      "formal/tlapm",
       "formal/tlc",
       "generic/help",
       "git/branch",

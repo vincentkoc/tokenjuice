@@ -1,0 +1,16 @@
+{
+  "id": "formal-tlapm-basic",
+  "ruleId": "formal/tlapm",
+  "input": {
+    "toolName": "exec",
+    "command": "tlapm --threads 1 Proof.tla",
+    "combinedText": "sh: line 0: type: cvc5: not found\n(* created new \".tlacache/Proof.tlaps/Proof.thy\" *)\n[INFO]: Proof obligation 1 :\n          0 = 0\n(* fingerprints written in \".tlacache/Proof.tlaps/fingerprints\" *)\nFile \"./Proof.tla\", line 1, character 1 to line 7, character 77:\n[INFO]: All 2 obligations proved.\n",
+    "exitCode": 0
+  },
+  "expect": {
+    "matchedReducer": "formal/tlapm",
+    "family": "tlapm",
+    "contains": ["cvc5: not found", "File \"./Proof.tla\"", "All 2 obligations proved."],
+    "excludes": ["fingerprints written", "0 = 0", "Proof obligation 1"]
+  }
+}

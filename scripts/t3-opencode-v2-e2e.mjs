@@ -2,13 +2,13 @@
 
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { setTimeout as delay } from "node:timers/promises";
 import { mkdtemp, mkdir, readFile, realpath, rm, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createProcessRunner } from "./e2e-process.mjs";
+import { waitForT3Server } from "./t3-server.mjs";
 
 const cli = fileURLToPath(new URL("../dist/cli/main.js", import.meta.url));
 const host = process.argv[2] ? resolve(process.argv[2]) : "t3";
@@ -145,21 +145,10 @@ async function session(phase) {
   const port = portProbe.address().port;
   await new Promise(done => portProbe.close(done));
   daemon = spawn(host, ["serve", "--base-dir", baseDir, "--host", "127.0.0.1", "--port", String(port)],
-    { cwd: project, env, detached: true, stdio: ["ignore", "pipe", "pipe"] });
-  let logs = "", spawnError;
-  daemon.stdout.setEncoding("utf8").on("data", chunk => logs += chunk);
-  daemon.stderr.setEncoding("utf8").on("data", chunk => logs += chunk);
-  daemon.on("error", error => { spawnError = error; });
+    { cwd: project, env, detached: true, stdio: "ignore" });
   daemonClosed = new Promise(done => daemon.on("close", done));
   try {
-    let ready = false;
-    for (let i = 0; i < 300; i++) {
-      if (spawnError) throw spawnError;
-      assert.equal(daemon.exitCode, null, "private T3 server must remain running");
-      if (logs.includes(`http://127.0.0.1:${port}`)) { ready = true; break; }
-      await delay(100);
-    }
-    assert.ok(ready, "private T3 server must become ready");
+    await waitForT3Server(daemon, baseDir, port);
     await run(host, ["project", "add", "--base-dir", baseDir, project]);
     const result = await run(host, ["thread", "start", "--base-dir", baseDir,
       "--provider", "fixture-opencode", "--model", "fixture/fixture", "--wait", "--json",

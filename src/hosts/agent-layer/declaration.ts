@@ -67,6 +67,7 @@ export async function localDeclaration(project: string): Promise<Declaration> {
   if (version[1] === "0") return "legacy";
 
   const config = await readInstructionFile(join(root, "config.toml"));
+  if (!config.exists) return "unreadable";
   const { parse } = await import("smol-toml");
   let instructions: TomlValue | undefined;
   try {

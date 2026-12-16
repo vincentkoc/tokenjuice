@@ -253,6 +253,19 @@ describe("Agent Layer local instruction order", () => {
     expect(await readFile(path, "utf8")).toBe(before);
   });
 
+  it("keeps the instruction if config.toml goes missing", async () => {
+    await writeFile(config, declaration);
+    await installAgentLayerInstructions(undefined, { projectDir });
+    const before = await readFile(path, "utf8");
+    await rm(config);
+    await expect(uninstallAgentLayerInstructions(undefined, { projectDir })).rejects.toThrow("al doctor");
+    await expect(uninstallAgentLayerInstructions(path)).rejects.toThrow("al doctor");
+    expect((await doctorAgentLayerInstructions(path)).status).toBe("broken");
+    expect(await readFile(path, "utf8")).toBe(before);
+    await writeFile(config, "", { flag: "wx" });
+    expect((await uninstallAgentLayerInstructions(path)).removed).toBe(true);
+  });
+
   it("leaves the instruction in place if TOML cannot be parsed", async () => {
     await writeFile(config, declaration);
     await installAgentLayerInstructions(undefined, { projectDir });

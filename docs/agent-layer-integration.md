@@ -55,7 +55,8 @@ for import and ordering options.
 
 On Agent Layer 1.x, remove the `[[instructions.local]]` table that selects
 `tokenjuice.md` first. Leave other tables in place. Tokenjuice refuses to
-delete the file while that declaration still points to it.
+delete the file while that declaration still points to it. Restore a missing
+`config.toml` before uninstalling.
 
 ```sh
 tokenjuice uninstall agent-layer

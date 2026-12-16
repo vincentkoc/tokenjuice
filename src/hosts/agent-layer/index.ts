@@ -97,9 +97,10 @@ async function instructionTarget(
   const projects = new Set<string>();
   for (const dir of new Set([dirname(resolve(file)), managedDir, canonical])) {
     const root = resolve(dir, "..", "..");
-    if (relative(join(root, INSTRUCTION_DIR), dir)) continue;
-    if (!await matchesDirectory(dir, canonical)) continue;
-    if (dir !== managedDir) {
+    const candidate = join(root, INSTRUCTION_DIR);
+    // Spelling narrows the search. The filesystem decides whether the two names coincide.
+    if (candidate.toLowerCase() !== dir.toLowerCase() || !await matchesDirectory(candidate, canonical)) continue;
+    if (candidate !== managedDir) {
       const { missingPaths, checkedPaths } = await getAgentLayerProjectState(root);
       if (missingPaths.length === checkedPaths.length) continue;
     }

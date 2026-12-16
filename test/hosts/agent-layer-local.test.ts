@@ -74,6 +74,29 @@ describe("Agent Layer local instruction order", () => {
     expect(await readFile(config, "utf8")).toBe(text);
   });
 
+  it("follows the filesystem's case handling for the managed directory", async () => {
+    const other = join(projectDir, "other");
+    const dir = join(other, ".AGENT-LAYER", "INSTRUCTIONS");
+    const target = join(dir, "tokenjuice.md");
+    const source = join(other, ".AGENT-LAYER", "config.toml");
+    await mkdir(dir, { recursive: true });
+    await writeFile(join(other, ".AGENT-LAYER", "al.version"), "1.9.5\n");
+    await writeFile(source, "");
+    const same = await access(join(other, ".agent-layer", "instructions")).then(() => true, () => false);
+    if (!same) {
+      await installAgentLayerInstructions(target);
+      expect((await uninstallAgentLayerInstructions(target)).removed).toBe(true);
+      return;
+    }
+
+    await expect(installAgentLayerInstructions(target)).rejects.toThrow("unique nonnegative order");
+    await writeFile(source, declaration);
+    await installAgentLayerInstructions(target);
+    const before = await readFile(target, "utf8");
+    await expect(uninstallAgentLayerInstructions(target)).rejects.toThrow("before uninstalling");
+    expect(await readFile(target, "utf8")).toBe(before);
+  });
+
   it("rejects an undeclared managed file given by explicit path", async () => {
     await writeFile(config, "");
     await expect(installAgentLayerInstructions(path, { projectDir })).rejects.toThrow("unique nonnegative order");

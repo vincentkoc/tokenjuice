@@ -1,0 +1,19 @@
+{
+  "id": "formal-leanchecker-basic",
+  "ruleId": "formal/leanchecker",
+  "input": {
+    "toolName": "exec",
+    "command": "lake env leanchecker -v Example",
+    "combinedText": "replaying Example.Part0\nreplaying Example.Part1\nreplaying Example.Part2\nreplaying Example.Part3\nreplaying Example.Part4\nreplaying Example.Part5\nreplaying Example.Part6\nreplaying Example.Part7\nreplaying Example.Part8\nreplaying Example.Part9\n",
+    "exitCode": 0
+  },
+  "expect": {
+    "matchedReducer": "formal/leanchecker",
+    "family": "leanchecker",
+    "contains": ["replaying Example.Part0", "replaying Example.Part9", "omitted"],
+    "excludes": ["Example.Part5"],
+    "facts": {
+      "replay": 10
+    }
+  }
+}

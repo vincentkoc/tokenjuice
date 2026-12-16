@@ -1,0 +1,15 @@
+{
+  "id": "formal-lean-evaluation",
+  "ruleId": "formal/lean",
+  "input": {
+    "toolName": "exec",
+    "command": "lean Example.lean",
+    "combinedText": "Example.lean:1:8: warning: Variable name `x` is not explicitly referenced.\n  [apply] _x\n42\nExample.lean:3:8: warning: Variable name `y` is not explicitly referenced.\n  [apply] _y\n",
+    "exitCode": 0
+  },
+  "expect": {
+    "matchedReducer": "formal/lean",
+    "family": "lean",
+    "inlineText": "Example.lean:1:8: warning: Variable name `x` is not explicitly referenced.\n  [apply] _x\n42\nExample.lean:3:8: warning: Variable name `y` is not explicitly referenced.\n  [apply] _y\n"
+  }
+}

@@ -11,6 +11,7 @@ import { buildGithubActionsFailureSummary } from "./github-actions-summary.js";
 import { rewriteGhLines, rewriteGitDiffLines, rewriteGitStatusLines, rewriteSearchLines } from "./reduce-formatters.js";
 import { buildInspectionSummary } from "./reduce-inspection-summary.js";
 import { compactWholeJsonText } from "./reduce-utils.js";
+import { groupLeanWarnings } from "./lean-warnings.js";
 
 import type { CompactResult, CompiledRule, ReduceOptions, ToolExecutionInput } from "../types.js";
 
@@ -158,6 +159,14 @@ function applyRule(
       factLines = factLines.filter((line) => !line.startsWith("+++") && !line.startsWith("---"));
     }
     facts[counter.name] = factLines.filter((line) => pattern.test(line)).length;
+  }
+
+  if (!noOmit && rule.id === "formal/lean" && countTextChars(lines.join("\n")) > maxInlineChars) {
+    const grouped = groupLeanWarnings(lines);
+    if (grouped) {
+      lines = grouped;
+      rewriteCompaction = mergeCompactionMetadata(rewriteCompaction, createCompactionMetadata("rule-output-replacement"));
+    }
   }
 
   const searchFits = rule.family === "search" && countTextChars(formatInline(
@@ -411,7 +420,9 @@ export async function reduceExecutionWithRules(
     || isMachineReadableGitInspectionCommand(input, rawText.includes("\0"))
     || (!multipleSubstantiveCommands && isVerbatimConfigInspectionCommand(input))
     || (needsBuildFailureSelection && !buildFailure);
-  if (opts.raw || requiresVerbatimOutput) {
+  if (opts.raw || requiresVerbatimOutput) return verbatimResult();
+
+  async function verbatimResult(): Promise<CompactResult> {
     const rawRef = opts.store
       ? await storeArtifact(
           {
@@ -653,6 +664,10 @@ export async function reduceExecutionWithRules(
     opts.noOmit,
   );
   const selectedText = selectInlineText(classification, reducerInput, rawText, measuredRawChars, compactText, maxInlineChars, compaction, opts.noOmit);
+  // Clipping an unused-variable list can split a location from its suggested rename.
+  if (matchedRule.rule.id === "formal/lean" && !opts.noOmit && countTextChars(selectedText.text) > maxInlineChars) {
+    return verbatimResult();
+  }
   const clamp = classification.family === "help" || selectedText.text.includes("\n") ? clampTextMiddleWithMetadata : clampTextWithMetadata;
   const inlineText = clamp(selectedText.text, maxInlineChars, opts.noOmit);
   const reducedChars = countTextChars(inlineText.text);

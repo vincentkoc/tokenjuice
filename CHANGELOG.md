@@ -9,6 +9,7 @@
 - Summarize clean SANY parser and PlusCal translation logs. Keep semantic errors even when SANY exits successfully.
 - Keep the seed, final verdict and state counts for completed TLC searches. Preserve counterexamples and tool-mode output.
 - Show the final job count for successful `lake build` runs. Keep warnings, failures and logs missing the completion message intact.
+- Shorten repeated Lean unused-variable hints and `leanchecker` replay logs. Preserve evaluated values, machine-readable output and proof diagnostics.
 - Show Apalache verification bounds, predicates and output locations. Keep counterexample and solver diagnostics intact.
 - Condense passing Quint tests and successful simulations. Keep the invariants, trace statistics and reproduction seed, and preserve failing traces.
 - Read current Codex hook segments in the log analyzer, flag partial data and add `--hooks-only` for audits without session access.

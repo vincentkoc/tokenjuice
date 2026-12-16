@@ -1,4 +1,7 @@
 """Pinned Hermes plugin discovery, terminal replacement, and native agent requests."""
+if not __debug__:
+    raise SystemExit("E2E verification requires Python assertions. Remove -O or -OO and unset PYTHONOPTIMIZE.")
+
 import json
 import os
 from pathlib import Path

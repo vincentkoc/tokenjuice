@@ -145,6 +145,24 @@ describe("Agent Layer local instruction order", () => {
     expect(await readFile(path, "utf8")).toBe(original);
   });
 
+  it.skipIf(process.platform === "win32")("follows the actual parent of an aliased directory", async () => {
+    const nested = join(projectDir, ".agent-layer", "instructions", "nested");
+    const alias = join(projectDir, "guidance");
+    await mkdir(nested, { recursive: true });
+    await symlink(nested, alias, "dir");
+    const target = `${alias}/../tokenjuice.md`;
+
+    await writeFile(config, "", { flag: "wx" });
+    await expect(installAgentLayerInstructions(target)).rejects.toThrow("unique nonnegative order");
+    await writeFile(config, declaration);
+    await installAgentLayerInstructions(undefined, { projectDir });
+    const before = await readFile(path, "utf8");
+    await expect(uninstallAgentLayerInstructions(target)).rejects.toThrow("before uninstalling");
+    expect(await readFile(path, "utf8")).toBe(before);
+    await writeFile(config, "");
+    expect((await doctorAgentLayerInstructions(target)).status).toBe("broken");
+  });
+
   it("still manages a custom file separately from the declared instruction", async () => {
     const custom = join(projectDir, "extras", "tokenjuice.md");
     await writeFile(config, declaration);

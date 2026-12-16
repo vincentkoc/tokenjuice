@@ -85,15 +85,15 @@ async function instructionTarget(
     if (name !== INSTRUCTION_NAME) throw new Error("Agent Layer requires the exact filename tokenjuice.md.");
     return { file: path, projectDir: root };
   };
-  const directory = dirname(absolute);
-  if (!relative(managedDir, directory)) return managed(projectDir);
-  const canonical = await canonicalDirectory(directory);
+  // Resolve the directory as supplied. A symlink followed by ".." can refer to a different parent.
+  const canonical = await canonicalDirectory(dirname(path));
   if (!relative(await canonicalDirectory(managedDir), canonical)) return managed(projectDir);
 
   // A caller can supply the path of a different project, or a standalone file.
-  for (const dir of new Set([directory, canonical])) {
+  for (const dir of new Set([canonical, dirname(absolute)])) {
     const root = resolve(dir, "..", "..");
     if (relative(join(root, INSTRUCTION_DIR), dir)) continue;
+    if (dir !== canonical && relative(await canonicalDirectory(dir), canonical)) continue;
     const { missingPaths, checkedPaths } = await getAgentLayerProjectState(root);
     if (missingPaths.length < checkedPaths.length) return managed(root);
   }

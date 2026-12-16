@@ -149,10 +149,11 @@ export function getTelemetryCommandFamily(
   }
 }
 
-function buildTelemetryMetadata(metadata: StoredArtifactMetadata, input: ToolExecutionInput): StoredArtifactMetadata {
-  const retainedMetadata = { ...metadata };
+function buildTelemetryMetadata(metadata: StoredArtifactMetadata, input?: ToolExecutionInput): StoredArtifactMetadata {
+  const retainedMetadata = { ...metadata, classification: { ...metadata.classification } };
   delete retainedMetadata.command;
-  const family = getTelemetryCommandFamily(input);
+  delete retainedMetadata.classification.matchedCommand;
+  const family = input ? getTelemetryCommandFamily(input) : metadata.commandFamily ?? getTelemetryCommandFamily(metadata);
   return {
     ...retainedMetadata,
     ...(family ? { commandFamily: family } : {}),
@@ -162,7 +163,6 @@ function buildTelemetryMetadata(metadata: StoredArtifactMetadata, input: ToolExe
 async function appendMetadataEvent(
   id: string,
   metadata: StoredArtifactMetadata,
-  input: ToolExecutionInput,
   hasRaw: boolean,
   storeDir?: string,
 ): Promise<string | undefined> {
@@ -173,7 +173,7 @@ async function appendMetadataEvent(
     {
       id,
       hasRaw,
-      metadata: buildTelemetryMetadata(metadata, input),
+      metadata,
     } satisfies StoredMetadataEvent,
   );
 }
@@ -215,7 +215,8 @@ export async function storeArtifact(
     writeFile(ref.metadataPath, JSON.stringify(artifact.metadata, null, 2), { encoding: "utf8", mode: 0o600 }),
   ]);
   if (input.recordStats ?? shouldRecordStats()) {
-    await appendMetadataEvent(id, artifact.metadata, input.input, true, storeDir).catch(() => undefined);
+    const telemetryMetadata = buildTelemetryMetadata(artifact.metadata, input.input);
+    await appendMetadataEvent(id, telemetryMetadata, true, storeDir).catch(() => undefined);
   }
 
   return ref;
@@ -237,7 +238,7 @@ export async function storeArtifactMetadata(input: StoredArtifactInput, storeDir
   };
 
   const telemetryMetadata = buildTelemetryMetadata(metadata, input.input);
-  const metadataPath = await appendMetadataEvent(id, telemetryMetadata, input.input, false, storeDir);
+  const metadataPath = await appendMetadataEvent(id, telemetryMetadata, false, storeDir);
   if (!metadataPath) {
     throw Object.assign(new Error("metadata segment is full or busy"), { code: "EFBIG" });
   }
@@ -344,7 +345,7 @@ export async function listArtifactMetadataPage(
       metadataPath,
       metadataFormat: "jsonl-segment" as const,
       metadataRecordId: value.id,
-      metadata: value.metadata,
+      metadata: buildTelemetryMetadata(value.metadata),
     }))
     .sort((left, right) => right.metadata.createdAt.localeCompare(left.metadata.createdAt));
   return {

@@ -164,6 +164,45 @@ describe("artifacts", () => {
     expect(segmentText).not.toContain("$(cat");
   });
 
+  it("keeps matched command arguments out of stats with and without raw storage", async () => {
+    const storeDir = await createTempDir();
+    const command = "git status -- example-argument";
+    const artifact = {
+      input: { toolName: "exec", command, exitCode: 0 },
+      rawText: "clean",
+      classification: { family: "git", confidence: 1, matchedReducer: "git/status", matchedCommand: command },
+      recordStats: true,
+    };
+    const stats = await storeArtifactMetadata(artifact, storeDir);
+    const raw = await storeArtifact(artifact, storeDir);
+    expect(artifact.classification.matchedCommand).toBe(command);
+    expect((await getArtifact(raw.id, storeDir))?.metadata.classification.matchedCommand).toBe(command);
+    expect(stats.metadata.classification.matchedCommand).toBeUndefined();
+
+    const entries = await listArtifactMetadata(storeDir);
+    expect(entries).toHaveLength(2);
+    for (const entry of entries) {
+      expect(entry.metadata.commandFamily).toBe("git");
+      expect(entry.metadata.classification.matchedReducer).toBe("git/status");
+      expect(await readFile(entry.metadataPath, "utf8")).not.toContain("example-argument");
+    }
+  });
+
+  it("omits command text when paging existing segments without rewriting them", async () => {
+    const storeDir = await createTempDir();
+    const command = "git status -- old-argument";
+    const classification = { family: "git", confidence: 1 };
+    const ref = await storeArtifactMetadata({ input: { toolName: "exec", command }, rawText: "clean", classification }, storeDir);
+    const metadata = { ...ref.metadata, command, classification: { ...classification, matchedCommand: command } };
+    const line = JSON.stringify({ id: ref.id, hasRaw: false, metadata }) + "\n";
+    await writeFile(ref.metadataPath, line);
+
+    const page = await listArtifactMetadataPage(storeDir);
+    expect(page.entries[0]?.metadata.commandFamily).toBe("git");
+    expect(JSON.stringify(page)).not.toContain("old-argument");
+    expect(await readFile(ref.metadataPath, "utf8")).toBe(line);
+  });
+
   it("ignores corrupted metadata files when loading artifact metadata", async () => {
     const storeDir = await createTempDir();
     await writeFile(join(storeDir, "tj_1234567-abcd.json"), JSON.stringify(["bad"]), "utf8");

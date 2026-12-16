@@ -257,6 +257,11 @@ segment. readers are paged and bounded by file count and segment size. metadata
 references identify `metadataFormat: "jsonl-segment"` and `metadataRecordId`;
 the shared `metadataPath` is a segment container, not a standalone JSON object.
 
+statistics keep the command family and matched reducer. both the original
+command and the command selected during classification are omitted from new
+segments and from stats reads of existing segments. existing files are unchanged.
+opt-in raw artifact sidecars can include the full command and its arguments.
+
 legacy artifact sidecars remain readable through raw-artifact APIs. stats do not
 scan, migrate, rewrite, or delete them.
 

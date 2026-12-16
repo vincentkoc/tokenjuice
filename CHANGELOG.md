@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Keep command arguments out of artifact statistics, including the command selected during rule matching.
 - Add beta Tuanjie Codely CLI `BeforeTool` wrapping for shell commands, with installer, diagnostics and removal support.
 
 ## 0.11.3 - 2026-12-02

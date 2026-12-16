@@ -85,12 +85,12 @@ async function matchesDirectory(directory: string, target: string): Promise<bool
 async function instructionTarget(
   path: string | undefined,
   options: AgentLayerInstructionsOptions,
-): Promise<{ file: string; projectDir?: string }> {
+): Promise<{ file: string; projects: string[] }> {
   const projectDir = await resolveProjectDir(options);
   const managedDir = join(projectDir, INSTRUCTION_DIR);
   const file = path ?? join(managedDir, INSTRUCTION_NAME);
   const name = basename(file);
-  if (!isInstructionName(name)) return { file };
+  if (!isInstructionName(name)) return { file, projects: [] };
 
   // Resolve the directory as supplied. A symlink followed by ".." can refer to a different parent.
   const canonical = await canonicalDirectory(dirname(file));
@@ -106,20 +106,17 @@ async function instructionTarget(
     projects.add(root);
   }
 
-  const [owner] = projects;
-  if (!owner) return { file };
-  if (name !== INSTRUCTION_NAME) throw new Error("Agent Layer requires the exact filename tokenjuice.md.");
-  if (projects.size === 1) return { file, projectDir: owner };
+  if (projects.size && name !== INSTRUCTION_NAME) throw new Error("Agent Layer requires the exact filename tokenjuice.md.");
+  return { file, projects: [...projects] };
+}
 
-  // A 0.x project can share the file without imposing any ordering requirements.
-  const declarations = await Promise.all([...projects].map(async (root) => ({ root, state: await localDeclaration(root) })));
-  const linked = declarations.find(({ state }) => state === "directory-issue");
-  if (linked) return { file, projectDir: linked.root };
-  const ordered = declarations.filter(({ state }) => state !== "legacy");
-  if (new Set(ordered.map(({ state }) => state)).size > 1) {
-    throw new Error("Resolve conflicting declarations for tokenjuice.md in the projects sharing this instruction directory.");
-  }
-  return { file, projectDir: ordered[0]?.root ?? owner };
+async function instructionOrder(projects: string[]) {
+  const states = new Set(await Promise.all(projects.map(localDeclaration)));
+  if (states.has("directory-issue")) return "directory-issue";
+  // A linked 0.x project still requires initialization but imposes no ordering.
+  states.delete("legacy");
+  if (states.size > 1) return "unreadable";
+  return [...states][0] ?? "legacy";
 }
 
 async function assertInitializedAgentLayerProject(projectDir: string): Promise<void> {
@@ -162,10 +159,10 @@ export async function installAgentLayerInstructions(
   instructionsPath?: string,
   options: AgentLayerInstructionsOptions = {},
 ): Promise<InstallAgentLayerInstructionsResult> {
-  const { file: resolvedInstructionsPath, projectDir } = await instructionTarget(instructionsPath || undefined, options);
-  if (projectDir) {
-    await assertInitializedAgentLayerProject(projectDir);
-    const issue = declarationIssue(await localDeclaration(projectDir));
+  const { file: resolvedInstructionsPath, projects } = await instructionTarget(instructionsPath || undefined, options);
+  if (projects.length) {
+    for (const project of projects) await assertInitializedAgentLayerProject(project);
+    const issue = declarationIssue(await instructionOrder(projects));
     if (issue) throw new Error(issue);
   }
   const existing = await readInstructionFile(resolvedInstructionsPath);
@@ -185,12 +182,12 @@ export async function uninstallAgentLayerInstructions(
   instructionsPath?: string,
   options: AgentLayerInstructionsOptions = {},
 ): Promise<UninstallAgentLayerInstructionsResult> {
-  const { file: resolvedInstructionsPath, projectDir } = await instructionTarget(instructionsPath, options);
-  if (projectDir) {
+  const { file: resolvedInstructionsPath, projects } = await instructionTarget(instructionsPath, options);
+  if (projects.length) {
     if (!await pathExists(resolvedInstructionsPath)) {
       return { instructionsPath: resolvedInstructionsPath, removed: false, syncCommand: "al sync" };
     }
-    const declaration = await localDeclaration(projectDir);
+    const declaration = await instructionOrder(projects);
     if (declaration === "ready" || declaration === "invalid") throw new Error(ACTIVE_DECLARATION);
     if (declaration !== "missing" && declaration !== "legacy") throw new Error(declarationIssue(declaration));
   }
@@ -202,10 +199,11 @@ export async function doctorAgentLayerInstructions(
   instructionsPath?: string,
   options: AgentLayerInstructionsOptions = {},
 ): Promise<AgentLayerDoctorReport> {
-  const { file: resolvedInstructionsPath, projectDir } = await instructionTarget(instructionsPath, options);
-  const projectState = projectDir ? await getAgentLayerProjectState(projectDir) : undefined;
+  const { file: resolvedInstructionsPath, projects } = await instructionTarget(instructionsPath, options);
+  const states = await Promise.all(projects.map(getAgentLayerProjectState));
+  const projectState = states.find((state) => state.missingPaths.length > 0) ?? states[0];
   const isProjectInitialized = !projectState || projectState.missingPaths.length === 0;
-  const declaration = projectDir && isProjectInitialized ? await localDeclaration(projectDir) : "legacy";
+  const declaration = isProjectInitialized ? await instructionOrder(projects) : "legacy";
   const issue = declarationIssue(declaration);
   const configurationIssues = issue ? [issue] : [];
   const fixCommand = isProjectInitialized ? TOKENJUICE_AGENT_LAYER_FIX_COMMAND : TOKENJUICE_AGENT_LAYER_INIT_FIX_COMMAND;

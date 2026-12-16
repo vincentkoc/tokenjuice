@@ -192,6 +192,15 @@ describe("Agent Layer local instruction order", () => {
     expect(await readFile(path, "utf8")).toBe(before);
   });
 
+  it.skipIf(process.platform === "win32")("checks the linked project's initialization before installing", async () => {
+    const { otherConfig } = await shareInstructions();
+    await writeFile(join(projectDir, ".agent-layer", "al.version"), "0.9.1\n");
+    await writeFile(otherConfig, declaration);
+    await expect(installAgentLayerInstructions(undefined, { projectDir })).rejects.toThrow("not initialized");
+    expect((await doctorAgentLayerInstructions(undefined, { projectDir })).missingPaths).toContain(config);
+    await expect(access(path)).rejects.toMatchObject({ code: "ENOENT" });
+  });
+
   it.skipIf(process.platform === "win32")("honors a 1.x declaration reached through a legacy project", async () => {
     const { otherConfig } = await shareInstructions();
     await writeFile(join(projectDir, ".agent-layer", "al.version"), "0.9.1\n");
@@ -214,7 +223,7 @@ describe("Agent Layer local instruction order", () => {
     await installAgentLayerInstructions(custom, options);
     expect((await doctorAgentLayerInstructions(custom, options)).status).toBe("ok");
     expect((await uninstallAgentLayerInstructions(custom, options)).removed).toBe(true);
-    await expect(installAgentLayerInstructions(undefined, options)).rejects.toThrow();
+    await expect(installAgentLayerInstructions(undefined, options)).rejects.toThrow(/ENOTDIR|not initialized/u);
     expect(await readFile(join(other, ".agent-layer"), "utf8")).toBe("project notes\n");
   });
 

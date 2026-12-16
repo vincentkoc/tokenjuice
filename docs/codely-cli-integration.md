@@ -19,9 +19,11 @@ provider configuration is not a substitute for the CLI hook file.
 
 The installer adds one named `tokenjuice-codely-cli` command under
 `hooks.BeforeTool`, with an anchored shell-tool matcher and sequential execution.
-It sets `hooks.enabled` when the setting is absent. An explicit `false`, disabled
-mode, or disabled hook name remains unchanged and doctor reports the hook as
-broken; enable it through Codely's `/hooks` controls before use. Project and
+The installer enables hooks only when the switch is absent and no other hooks
+are configured. If you already have dormant hooks, review them before enabling
+the global switch. An explicit `false`, disabled mode, or disabled hook name
+remains unchanged. Doctor reports disabled hooks as broken. Check Codely's
+`/hooks` controls before use. Project and
 system settings can override the user scope, so check the effective hook state
 in Codely as well.
 
@@ -58,18 +60,19 @@ response without changing tool input. The hook does not grant permission.
 
 ## Verification boundary
 
-Adapter tests cover the documented JSON contract, lifecycle, custom settings,
-disable controls, symlinks, raw bypass, and preservation of other tool arguments.
-These fixtures do not prove Codely's configuration discovery or model-visible
-results.
+Adapter tests cover custom settings, disable controls, symlinks and preservation
+of other tool arguments. `pnpm test:hook-contracts` invokes the installed command
+and executes rewritten commands in a disposable home. It checks listing
+compaction, exact reads, raw bypass, failure streams, exit status and removal.
+Native configuration discovery and model-visible results remain unverified.
 
 A native probe used the public
-[`@unity-china/codely-cli@1.0.0-rc.73`](https://www.npmjs.com/package/@unity-china/codely-cli/v/1.0.0-rc.73)
+[`@unity-china/codely-cli@1.0.0-rc.75`](https://www.npmjs.com/package/@unity-china/codely-cli/v/1.0.0-rc.75)
 distribution, an empty temporary home and project, and a loopback HTTP endpoint.
 The package tarball was verified against its registry SHA-512 integrity:
 
 ```text
-sha512-Df8STLvf9qOiZj8S0UX8vW+pu/F20ZX7mIcIDeZpJPGoP6985F00HupudOYmSH+SnaAsWIbn93vjKY6FUzHzRQ==
+sha512-9wOetBtBrQfAt6jDZzO0zBE7fIQTT+GI7IxOwqCouSuEP2qwAIKxiZf2pUV9KRSTpey73s8sCXcQmKtu76mrng==
 ```
 
 With `CUSTOM_AUTH=1`, a dummy `OPENAI_API_KEY`, and `OPENAI_BASE_URL` pointing to
@@ -78,7 +81,7 @@ the loopback endpoint, the native invocation was:
 ```bash
 codely --auth openai --wire-api responses -m fixture \
   -p 'Run pwd with run_shell_command, then finish.' \
-  --output-format json --approval-mode yolo
+  --output-format json
 ```
 
 It exited with status 1 because Codely OAuth was required first. The loopback

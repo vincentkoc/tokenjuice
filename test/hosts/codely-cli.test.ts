@@ -61,13 +61,15 @@ describe("Codely CLI integration", () => {
 
   it("preserves custom settings and shared hooks when installing and uninstalling", async () => {
     const path = join(home, "settings.json");
-    const custom = { type: "command", name: "custom", command: "echo codely-cli-before-tool" };
+    const custom = { type: "command", name: "tokenjuice-codely-cli", command: "echo codely-cli-before-tool" };
     await writeFile(path, JSON.stringify({ theme: "dark", hooks: {
       mode: "strict", BeforeTool: [{ matcher: "read_file", hooks: [custom] }],
       AfterTool: [{ hooks: [{ type: "command", command: "audit-tool" }] }],
     } }));
     const first = await installCodelyCliHook(path, local());
     expect((await readConfig(path)).theme).toBe("dark");
+    expect((await readConfig(path)).hooks.enabled).toBeUndefined();
+    expect((await doctorCodelyCliHook(path, local())).status).toBe("broken");
     const config = await readConfig(path);
     config.hooks.BeforeTool[1].hooks.push(custom);
     await writeFile(path, JSON.stringify(config));
@@ -93,6 +95,14 @@ describe("Codely CLI integration", () => {
       expect(report.issues.join(" ")).toContain("disable");
     },
   );
+
+  it("uses the hook name for disable controls when a command is named", async () => {
+    const { settingsPath, command } = await installCodelyCliHook(undefined, local());
+    const config = await readConfig(settingsPath);
+    config.hooks.disabled = [command];
+    await writeFile(settingsPath, JSON.stringify(config));
+    expect((await doctorCodelyCliHook(settingsPath, local())).status).toBe("ok");
+  });
 
   it("reports missing, mismatched, and absent launchers", async () => {
     const path = join(home, "settings.json");

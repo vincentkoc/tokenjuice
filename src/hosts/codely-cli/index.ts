@@ -6,6 +6,7 @@ import { buildHookCommandDoctorFields, type HookCommandDoctorReport } from "../s
 import { readSettingsFile, writeSettingsFile } from "../shared/settings-file.js";
 import { writeEmptyHookJsonLine, writeHookJsonLine } from "../shared/hook-output.js";
 import { buildWrapLauncherHookCommand, buildWrappedCommand, commandAlreadyWrapped, isRecord, resolveHostShell } from "../shared/pre-tool-wrap.js";
+import { parseShellWords } from "../shared/hook-command.js";
 import type { TokenjuiceHookCommandOptions } from "../shared/host-command.js";
 
 export type CodelyCliHookCommandOptions = TokenjuiceHookCommandOptions;
@@ -35,8 +36,10 @@ function parseSettings(data?: Buffer): HooksSettings {
 }
 
 function isOwnedHook(hook: unknown): boolean {
-  return isRecord(hook) && hook.type === "command" && hook.name === HOOK_NAME
-    && typeof hook.command === "string" && hook.command.includes(SUBCOMMAND);
+  if (!isRecord(hook) || hook.type !== "command" || hook.name !== HOOK_NAME || typeof hook.command !== "string") return false;
+  const argv = parseShellWords(hook.command);
+  return (argv.length === 4 || argv.length === 5) && argv.at(-3) === SUBCOMMAND
+    && argv.at(-2) === "--wrap-launcher" && argv.at(-1) === argv.at(-4);
 }
 
 function hookGroups(config: HooksSettings): unknown[] {
@@ -58,13 +61,16 @@ export async function installCodelyCliHook(
   const config = parseSettings(settings.data);
   const command = await buildHookCommand(options);
   removeHookEntriesFromEvent(config, "BeforeTool", isOwnedHook);
+  // Codely defaults to off. Don't activate unrelated, previously dormant hooks.
+  const hasOtherHooks = Object.values(config.hooks).some((value) =>
+    Array.isArray(value) && value.some((group) => isRecord(group) && Array.isArray(group.hooks) && group.hooks.length > 0));
   config.hooks.BeforeTool = [...hookGroups(config), {
     matcher: "^run_shell_command$",
     sequential: true,
     hooks: [{ type: "command", name: HOOK_NAME, command, timeout: 60000 }],
   }];
   // An explicit disable belongs to the user; doctor explains it after install.
-  if (config.hooks.enabled === undefined) config.hooks.enabled = true;
+  if (config.hooks.enabled === undefined && !hasOtherHooks) config.hooks.enabled = true;
   const backupPath = await writeSettingsFile(settings, `${JSON.stringify(config, null, 2)}\n`, "replace");
   return { settingsPath, command, ...(backupPath ? { backupPath } : {}) };
 }
@@ -100,7 +106,7 @@ export async function doctorCodelyCliHook(
     fields.issues.push("Codely CLI tokenjuice hook has an unexpected matcher or execution order; reinstall it");
   }
   if (detectedCommand && (config.hooks.enabled !== true || config.hooks.mode === "disabled"
-    || (Array.isArray(config.hooks.disabled) && (config.hooks.disabled.includes(HOOK_NAME) || config.hooks.disabled.includes(detectedCommand))))) {
+    || (Array.isArray(config.hooks.disabled) && config.hooks.disabled.includes(HOOK_NAME)))) {
     fields.status = "broken";
     fields.issues.push("Codely CLI settings disable the configured tokenjuice hook; enable it in /hooks before use");
   }

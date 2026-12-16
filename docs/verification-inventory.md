@@ -1,8 +1,8 @@
 # Complete verification inventory
 
 This inventory covers every entry in the CLI installer registry. Aliases share
-a row because they call the same handler. The current registry has 120 handlers
-and 139 accepted names. External plugins and manual products appear separately.
+a row because they call the same handler. The current registry has 121 handlers
+and 140 accepted names. External plugins and manual products appear separately.
 
 The [integration catalog](integrations.md) describes setup. The
 [support matrix](adapter-support-matrix.md) records detailed acceptance limits.
@@ -71,6 +71,7 @@ CLI compatibility; they are not E2E evidence.
 | [`codegen`](codegen-integration.md) | [File contract](../test/hosts/codegen.test.ts) | Unqualified; see guide. |
 | [`coder-agents`](coder-agents-integration.md), `coderagents` | [File contract](../test/hosts/coder-agents.test.ts) | Unqualified; see guide. |
 | [`codebuddy`](codebuddy-integration.md) | [Native fixture](../scripts/codebuddy-e2e.mjs) | Pinned CLI only; see the fixture and guide. |
+| [`codely-cli`](codely-cli-integration.md) | [Hook contract](../scripts/hook-contracts.mjs) | Beta. Native discovery and model-visible results require an authenticated Codely CLI session. |
 | [`command-code`](command-code-integration.md), `commandcode` | [File contract](../test/hosts/command-code.test.ts) | Authentication blocks native tool execution; additive hook retired. |
 | [`continue`](continue-integration.md) | [File contract](../test/hosts/continue.test.ts) | Unqualified; see guide. |
 | [`copilot-agent`](copilot-agent-integration.md) | [Native fixture](../scripts/copilot-cli-e2e.mjs) | Local Copilot CLI repository hook only; cloud job unqualified. |

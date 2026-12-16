@@ -2857,7 +2857,6 @@ exit 0
 $ tokenjuice install codebuddy --format json
 [stdout] {
   "settingsPath": "<SANDBOX>/home/.codebuddy/settings.json",
-  "backupPath": "<SANDBOX>/home/.codebuddy/settings.json.bak",
   "command": "<NODE> '<LAUNCHER>' codebuddy-pre-tool-use --wrap-launcher '<LAUNCHER>'"
 }
 exit 0
@@ -2865,7 +2864,7 @@ exit 0
 $ tokenjuice uninstall codebuddy
 [stdout] removed codebuddy hook: yes
 [stdout] settings path: <SANDBOX>/home/.codebuddy/settings.json
-[stdout] backup: <SANDBOX>/home/.codebuddy/settings.json.bak.1
+[stdout] backup: <SANDBOX>/home/.codebuddy/settings.json.bak
 [stdout] enable: tokenjuice install codebuddy
 exit 0
 
@@ -4545,7 +4544,6 @@ exit 0
 $ tokenjuice install droid --format json
 [stdout] {
   "settingsPath": "<SANDBOX>/home/.factory/settings.json",
-  "backupPath": "<SANDBOX>/home/.factory/settings.json.bak",
   "command": "<NODE> '<LAUNCHER>' droid-pre-tool-use --wrap-launcher '<LAUNCHER>'"
 }
 exit 0
@@ -10455,7 +10453,6 @@ exit 0
 $ tokenjuice install zcode --format json
 [stdout] {
   "settingsPath": "<SANDBOX>/home/.zcode/cli/config.json",
-  "backupPath": "<SANDBOX>/home/.zcode/cli/config.json.bak",
   "command": "<NODE> '<LAUNCHER>' zcode-pre-tool-use --wrap-launcher '<LAUNCHER>'"
 }
 exit 0
@@ -10463,7 +10460,7 @@ exit 0
 $ tokenjuice uninstall zcode
 [stdout] removed zcode hook: yes
 [stdout] settings path: <SANDBOX>/home/.zcode/cli/config.json
-[stdout] backup: <SANDBOX>/home/.zcode/cli/config.json.bak.1
+[stdout] backup: <SANDBOX>/home/.zcode/cli/config.json.bak
 [stdout] enable: tokenjuice install zcode
 exit 0
 

@@ -29,6 +29,7 @@
 - Keep existing Codely CLI settings backups during install and removal. Skip the write when the hook already matches.
 - Preserve `wrap --raw` and `wrap --full` in post-tool hooks when a local build runs from `dist/cli/main.js` in a differently named checkout.
 - Trim verbose `golangci-lint run` progress. Retain the active linters, issue count and elapsed time on clean runs.
+- Keep earlier CodeBuddy, Droid and ZCode settings backups and avoid replacing an unchanged hook file.
 - Match exact command prefixes with `argvPrefixes` in built-in, project and user rules, including nested subcommands such as `uv run ruff check`.
 - Add beta Tuanjie Codely CLI `BeforeTool` wrapping for shell commands, with installer, diagnostics and removal support.
 - Summarize clean mypy, Pyright and basedpyright output while keeping notes, warnings and type errors intact.

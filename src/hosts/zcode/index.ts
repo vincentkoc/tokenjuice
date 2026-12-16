@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { inspectTokenjuiceHookCommand, type HookCommandDoctorReport } from "../shared/hook-command-doctor.js";
 import { pruneHookGroups } from "../shared/hooks-json-file.js";
 import { buildDirectWrappedCommand, buildWrapLauncherHookCommand, commandAlreadyWrapped, isRecord } from "../shared/pre-tool-wrap.js";
-import { readSettingsFile, writeSettingsFile } from "../shared/settings-file.js";
+import { readSettingsFile, writeChangedSettingsFile, writeSettingsFile } from "../shared/settings-file.js";
 
 export type ZCodeHookCommandOptions = { local?: boolean; binaryPath?: string; nodePath?: string };
 export type InstallZCodeHookResult = { settingsPath: string; backupPath?: string; command: string };
@@ -64,7 +64,7 @@ export async function installZCodeHook(
   }];
   // An explicit global disable also covers unrelated hooks. Preserve that choice.
   config.hooks = { ...hooks, enabled: hooks.enabled ?? true, events };
-  const backupPath = await writeSettingsFile(settings, `${JSON.stringify(config, null, 2)}\n`, "replace");
+  const backupPath = await writeChangedSettingsFile(settings, `${JSON.stringify(config, null, 2)}\n`);
   return { settingsPath, ...(backupPath ? { backupPath } : {}), command };
 }
 

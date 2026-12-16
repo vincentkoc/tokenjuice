@@ -1,0 +1,15 @@
+{
+  "id": "build-deno-check-format-diff",
+  "ruleId": "build/deno-check",
+  "input": {
+    "toolName": "exec",
+    "command": "deno fmt --check src",
+    "combinedText": "from /project/src/add.ts:\n1 | -export const x=1\n1 | +export const x = 1;\n\nerror: Found 1 not formatted file in 1 file\n",
+    "exitCode": 1
+  },
+  "expect": {
+    "matchedReducer": "build/deno-check",
+    "family": "deno-check",
+    "inlineText": "from /project/src/add.ts:\n1 | -export const x=1\n1 | +export const x = 1;\n\nerror: Found 1 not formatted file in 1 file\n"
+  }
+}

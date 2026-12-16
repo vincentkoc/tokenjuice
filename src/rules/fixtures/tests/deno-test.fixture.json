@@ -1,0 +1,16 @@
+{
+  "id": "tests-deno-test-basic",
+  "ruleId": "tests/deno-test",
+  "input": {
+    "toolName": "exec",
+    "command": "deno test src/math_test.ts",
+    "combinedText": "Check src/math_test.ts\nrunning 2 tests from ./src/math_test.ts\nadds ... ok (1ms)\nmultiplies ... ok (2ms)\n\nok | 2 passed | 0 failed (6ms)\n",
+    "exitCode": 0
+  },
+  "expect": {
+    "matchedReducer": "tests/deno-test",
+    "family": "test-results",
+    "contains": ["running 2 tests from ./src/math_test.ts", "2 passed | 0 failed"],
+    "excludes": ["adds ... ok", "multiplies ... ok"]
+  }
+}

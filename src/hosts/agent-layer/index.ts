@@ -1,6 +1,9 @@
-import { join } from "node:path";
+import { lstat } from "node:fs/promises";
+import { basename, dirname, join, relative, resolve } from "node:path";
 
+import { findExistingAncestor } from "../shared/path-ancestors.js";
 import { createProjectDirResolver } from "../shared/project-root.js";
+import { ACTIVE_DECLARATION, declarationIssue, INSTRUCTION_NAME, isInstructionName, localDeclaration } from "./declaration.js";
 
 import {
   collectTokenjuiceGuidanceIssues,
@@ -49,10 +52,6 @@ const AGENT_LAYER_REQUIRED_PROJECT_FILES = [".agent-layer/config.toml", ".agent-
 
 const resolveProjectDir = createProjectDirResolver("AGENT_LAYER_PROJECT_DIR");
 
-async function getDefaultInstructionsPath(options: AgentLayerInstructionsOptions = {}): Promise<string> {
-  return join(await resolveProjectDir(options), ".agent-layer", "instructions", "tokenjuice.md");
-}
-
 async function getAgentLayerProjectState(projectDir: string): Promise<{
   checkedPaths: string[];
   missingPaths: string[];
@@ -63,6 +62,72 @@ async function getAgentLayerProjectState(projectDir: string): Promise<{
     checkedPaths,
     missingPaths: checkedPaths.filter((_, index) => !exists[index]),
   };
+}
+
+const INSTRUCTION_DIR = join(".agent-layer", "instructions");
+
+async function canonicalDirectory(directory: string): Promise<string> {
+  const parent = await findExistingAncestor(directory);
+  return join(parent.realPath, relative(parent.path, directory));
+}
+
+async function matchesDirectory(directory: string, target: string): Promise<boolean> {
+  if (directory === target) return true;
+  try {
+    const candidate = await canonicalDirectory(directory);
+    if (!relative(candidate, target)) return true;
+    if (candidate.toLowerCase() !== target.toLowerCase()) return false;
+
+    // A missing instructions directory retains the caller's spelling. Ask the
+    // existing parent whether this volume treats case variants as one name.
+    const parent = dirname(directory);
+    const normal = await lstat(parent);
+    const upper = await lstat(join(dirname(parent), ".AGENT-LAYER"));
+    return normal.dev === upper.dev && normal.ino === upper.ino;
+  } catch (error) {
+    // The requested directory resolved first. Only this additional lookup is optional.
+    const code = (error as NodeJS.ErrnoException).code;
+    if (code === "ENOENT" || code === "ENOTDIR" || code === "ELOOP" || code === "EACCES" || code === "EPERM") return false;
+    throw error;
+  }
+}
+
+async function instructionTarget(
+  path: string | undefined,
+  options: AgentLayerInstructionsOptions,
+): Promise<{ file: string; projects: string[] }> {
+  const projectDir = await resolveProjectDir(options);
+  const managedDir = join(projectDir, INSTRUCTION_DIR);
+  const file = path ?? join(managedDir, INSTRUCTION_NAME);
+  const name = basename(file);
+  if (!isInstructionName(name)) return { file, projects: [] };
+
+  // Resolve the directory as supplied. A symlink followed by ".." can refer to a different parent.
+  const canonical = await canonicalDirectory(dirname(file));
+  const projects = new Set<string>();
+  for (const dir of new Set([dirname(resolve(file)), managedDir, canonical])) {
+    const root = resolve(dir, "..", "..");
+    const candidate = join(root, INSTRUCTION_DIR);
+    // Spelling narrows the search. The filesystem decides whether the two names coincide.
+    if (candidate.toLowerCase() !== dir.toLowerCase() || !await matchesDirectory(candidate, canonical)) continue;
+    if (candidate !== managedDir) {
+      const { missingPaths, checkedPaths } = await getAgentLayerProjectState(root);
+      if (missingPaths.length === checkedPaths.length) continue;
+    }
+    projects.add(root);
+  }
+
+  if (projects.size && name !== INSTRUCTION_NAME) throw new Error("Agent Layer requires the exact filename tokenjuice.md.");
+  return { file, projects: [...projects] };
+}
+
+async function instructionOrder(projects: string[]) {
+  const states = new Set(await Promise.all(projects.map(localDeclaration)));
+  if (states.has("directory-issue")) return "directory-issue";
+  // A linked 0.x project still requires initialization but imposes no ordering.
+  states.delete("legacy");
+  if (states.size > 1) return "unreadable";
+  return [...states][0] ?? "legacy";
 }
 
 async function assertInitializedAgentLayerProject(projectDir: string): Promise<void> {
@@ -105,11 +170,11 @@ export async function installAgentLayerInstructions(
   instructionsPath?: string,
   options: AgentLayerInstructionsOptions = {},
 ): Promise<InstallAgentLayerInstructionsResult> {
-  let resolvedInstructionsPath = instructionsPath;
-  if (!resolvedInstructionsPath) {
-    const projectDir = await resolveProjectDir(options);
-    await assertInitializedAgentLayerProject(projectDir);
-    resolvedInstructionsPath = join(projectDir, ".agent-layer", "instructions", "tokenjuice.md");
+  const { file: resolvedInstructionsPath, projects } = await instructionTarget(instructionsPath || undefined, options);
+  if (projects.length) {
+    for (const project of projects) await assertInitializedAgentLayerProject(project);
+    const issue = declarationIssue(await instructionOrder(projects));
+    if (issue) throw new Error(issue);
   }
   const existing = await readInstructionFile(resolvedInstructionsPath);
   if (existing.exists && existing.text === TOKENJUICE_AGENT_LAYER_INSTRUCTIONS) {
@@ -128,7 +193,15 @@ export async function uninstallAgentLayerInstructions(
   instructionsPath?: string,
   options: AgentLayerInstructionsOptions = {},
 ): Promise<UninstallAgentLayerInstructionsResult> {
-  const resolvedInstructionsPath = instructionsPath ?? (await getDefaultInstructionsPath(options));
+  const { file: resolvedInstructionsPath, projects } = await instructionTarget(instructionsPath, options);
+  if (projects.length) {
+    if (!await pathExists(resolvedInstructionsPath)) {
+      return { instructionsPath: resolvedInstructionsPath, removed: false, syncCommand: "al sync" };
+    }
+    const declaration = await instructionOrder(projects);
+    if (declaration === "ready" || declaration === "invalid") throw new Error(ACTIVE_DECLARATION);
+    if (declaration !== "missing" && declaration !== "legacy") throw new Error(declarationIssue(declaration));
+  }
   const result = await removeInstructionFile(resolvedInstructionsPath);
   return { instructionsPath: result.filePath, removed: result.removed, syncCommand: "al sync" };
 }
@@ -137,11 +210,13 @@ export async function doctorAgentLayerInstructions(
   instructionsPath?: string,
   options: AgentLayerInstructionsOptions = {},
 ): Promise<AgentLayerDoctorReport> {
-  const projectDir = instructionsPath ? undefined : await resolveProjectDir(options);
-  const projectState = projectDir ? await getAgentLayerProjectState(projectDir) : undefined;
-  const resolvedInstructionsPath =
-    instructionsPath ?? join(projectDir ?? (await resolveProjectDir(options)), ".agent-layer", "instructions", "tokenjuice.md");
+  const { file: resolvedInstructionsPath, projects } = await instructionTarget(instructionsPath, options);
+  const states = await Promise.all(projects.map(getAgentLayerProjectState));
+  const projectState = states.find((state) => state.missingPaths.length > 0) ?? states[0];
   const isProjectInitialized = !projectState || projectState.missingPaths.length === 0;
+  const declaration = isProjectInitialized ? await instructionOrder(projects) : "legacy";
+  const issue = declarationIssue(declaration);
+  const configurationIssues = issue ? [issue] : [];
   const fixCommand = isProjectInitialized ? TOKENJUICE_AGENT_LAYER_FIX_COMMAND : TOKENJUICE_AGENT_LAYER_INIT_FIX_COMMAND;
   const existing = await readInstructionFile(resolvedInstructionsPath);
   if (!existing.exists) {
@@ -149,9 +224,10 @@ export async function doctorAgentLayerInstructions(
       instructionsPath: resolvedInstructionsPath,
       ...withProjectState(
         buildInstructionDoctorReportFields({
-          status: "disabled",
+          status: declaration === "missing" || declaration === "legacy" ? "disabled" : "broken",
           issues: [
             "tokenjuice Agent Layer instructions are not installed",
+            ...configurationIssues,
             ...(isProjectInitialized ? [] : [TOKENJUICE_AGENT_LAYER_UNINITIALIZED_ISSUE]),
           ],
           advisory: TOKENJUICE_AGENT_LAYER_ADVISORY,
@@ -178,7 +254,7 @@ export async function doctorAgentLayerInstructions(
     ],
   });
 
-  const allIssues = [...issues, ...(isProjectInitialized ? [] : [TOKENJUICE_AGENT_LAYER_UNINITIALIZED_ISSUE])];
+  const allIssues = [...issues, ...configurationIssues, ...(isProjectInitialized ? [] : [TOKENJUICE_AGENT_LAYER_UNINITIALIZED_ISSUE])];
 
   return {
     instructionsPath: resolvedInstructionsPath,

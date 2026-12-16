@@ -43,7 +43,9 @@ With mini-swe-agent 2.4.6 installed in a disposable Python environment, run
 `pnpm build` and then `node scripts/mini-swe-agent-e2e.mjs "$(command -v mini)"`
 on macOS or Linux. The fixture starts the real CLI with a local scripted model.
 It inspects the next request after each command, including a raw read, a
-10,000-character read and a longer command that exits 7. It also checks removal.
+10,000-character read and a longer command that exits 7. It also checks that a
+timeout keeps partial output, the exception message and the host’s return code,
+then verifies removal.
 
 The fragment gives advice. The agent still chooses whether to wrap a command.
 `tokenjuice wrap --raw` bypasses tokenjuice reduction. The host still limits

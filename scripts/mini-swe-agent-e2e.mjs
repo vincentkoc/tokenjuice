@@ -38,6 +38,7 @@ const commands = [
   "cat boundary.txt",
   "cat long.txt",
   "cat long.txt; exit 7",
+  `printf '"before timeout"\\n'; exec sleep 30`,
   "echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT",
 ];
 let requests = 0;
@@ -93,6 +94,7 @@ try {
       model_kwargs: { api_base: "http://127.0.0.1:" + server.address().port + "/v1", api_key: "fixture" },
     },
     agent: { step_limit: commands.length + 1 },
+    environment: { timeout: 5 },
   };
   await writeFile(join(cwd, "local.yaml"), JSON.stringify(config));
   const { stdout } = await run(mini, [
@@ -101,9 +103,13 @@ try {
   ]).catch(error => { throw serverError ?? error; });
   assert.match(stdout, /mini-swe-agent version 2\.4\.6\b/u);
   assert.equal(requests, commands.length);
-  const [read, raw, limit, long, failure] = results.map(value => JSON.parse(value));
+  const [read, raw, limit, long, failure, timeout] = results.map(value => JSON.parse(value));
   assert.deepEqual(read, { returncode: 0, output: exact });
   assert.deepEqual(raw, read);
+  assert.equal(timeout.returncode, -1);
+  assert.equal(timeout.output, '"before timeout"\n');
+  assert.match(timeout.exception_info, /"before timeout"/u);
+  assert.match(timeout.exception_info, /timed out after 5 seconds/u);
   assert.deepEqual(limit, { returncode: 0, output: boundary });
   for (const [observation, code] of [[long, 0], [failure, 7]]) {
     assert.equal(observation.returncode, code);
@@ -115,7 +121,7 @@ try {
   }
   await run(process.execPath, [cli, "uninstall", "mini-swe-agent"]);
   await assert.rejects(access(join(cwd, fragment)), { code: "ENOENT" });
-  console.log(JSON.stringify({ ok: true, requests, elided: long.elided_chars, failure: failure.returncode }));
+  console.log(JSON.stringify({ ok: true, requests, elided: long.elided_chars, failure: failure.returncode, timeout: timeout.returncode }));
 } finally {
   server.closeAllConnections();
   server.close();

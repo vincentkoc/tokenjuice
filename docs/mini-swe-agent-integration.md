@@ -28,14 +28,23 @@ workspace explicitly.
 ## Behavior
 
 - The fragment keeps mini-SWE-agent command execution unchanged.
-- Short observations are rendered as normal.
-- Long observations keep deterministic head/tail slices and add guidance to
-  retry noisy commands through `tokenjuice wrap -- <command>`.
-- The fragment tells the agent to use `tokenjuice wrap --raw -- <command>` only
-  when raw bytes are required.
+- It encodes observations as JSON. Commands that return up to 10,000 characters
+  keep their full output, including quotes, tabs and trailing newlines.
+- Longer results keep the first and last 5,000 characters and report the
+  omitted character count. The retry guidance appears only in these results.
+  Return codes and exception details remain available at both sizes.
 
-## Current beta caveat
+Run `tokenjuice doctor mini-swe-agent` to check an existing installation.
+Rerun `tokenjuice install mini-swe-agent` to update a legacy XML fragment.
 
-This is not a shell hook and does not run tokenjuice automatically. It is a
-config-fragment bridge for mini-SWE-agent workflows that want the agent to learn
-from long-output failures and rerun noisy commands through tokenjuice.
+## Native check
+
+With mini-swe-agent 2.4.6 installed in a disposable Python environment, run
+`pnpm build` and then `node scripts/mini-swe-agent-e2e.mjs "$(command -v mini)"`
+on macOS or Linux. The fixture starts the real CLI with a local scripted model.
+It inspects the next request after each command, including a raw read, a
+10,000-character read and a longer command that exits 7. It also checks removal.
+
+The fragment gives advice. The agent still chooses whether to wrap a command.
+`tokenjuice wrap --raw` bypasses tokenjuice reduction. The host still limits
+observations, so narrow a large read to see the missing section.

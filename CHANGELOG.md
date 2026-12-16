@@ -10,6 +10,7 @@
 - Keep command arguments out of artifact statistics, including the command selected during rule matching.
 - Preserve `wrap --raw` and `wrap --full` in post-tool hooks when a local build runs from `dist/cli/main.js` in a differently named checkout.
 - Add beta Tuanjie Codely CLI `BeforeTool` wrapping for shell commands, with installer, diagnostics and removal support.
+- Preserve JSON output, exception details and exit codes in mini-SWE-agent observations. Show retry guidance only when text is omitted.
 
 ## 0.11.3 - 2026-12-02
 

@@ -118,6 +118,7 @@ whitespace and line endings, before filtering and inline limits. The rule ID
 stays in the classification and the reduction records no savings.
 
 - `unlessSuccessful` requires a complete result with exit status 0 to compact.
+  Partial results and captures cut off by `wrap` keep all available text.
 - `unlessOutputMatches` requires a match in the ANSI-stripped text before
   compaction. Use a completion message to protect incomplete logs that still
   carry exit status 0. The expression uses Unicode and multiline flags.

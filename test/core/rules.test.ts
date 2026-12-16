@@ -242,6 +242,7 @@ describe("rules", () => {
       { command: "cd src && checker --format=json" },
       { exitCode: 7 },
       { partial: true },
+      { metadata: { tokenjuiceCaptureTruncated: true }, combinedText: output + "[tokenjuice: output truncated]\n" },
       { combinedText: output + "\x1b[31mError: failed\x1b[0m\r\n" + output },
     ]) {
       const example = { ...input, ...patch };

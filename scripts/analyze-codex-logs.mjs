@@ -21,6 +21,7 @@ function usage() {
     "Options:",
     "  --codex-home <path>  Codex home directory to inspect (default: ~/.codex)",
     "  --format <text|json> Output format (default: text)",
+    "  --hooks-only         Analyze hook history without reading sessions",
     "  --sessions <count>   Number of recent session files to analyze (default: 20)",
     "  --top <count>        Number of rows per section (default: 15)",
     "  -h, --help           Show this help",
@@ -32,6 +33,7 @@ function parseArgs(argv) {
     codexHome: join(homedir(), ".codex"),
     format: "text",
     help: false,
+    hooksOnly: false,
     sessionLimit: DEFAULT_SESSION_LIMIT,
     top: DEFAULT_TOP,
   };
@@ -58,6 +60,9 @@ function parseArgs(argv) {
         }
         options.format = next;
         index += 1;
+        break;
+      case "--hooks-only":
+        options.hooksOnly = true;
         break;
       case "--sessions":
         if (!next || !Number.isInteger(Number(next)) || Number(next) <= 0) {
@@ -356,23 +361,64 @@ async function analyzeSessions(codexHome, limit, top) {
   };
 }
 
-function hookCommandHead(command) {
-  return commandHead(sanitizeCommand(command ?? ""));
+function hookCommandHead(entry, legacy) {
+  const family = entry.commandFamily ?? (legacy && typeof entry.command === "string"
+    ? commandHead(sanitizeCommand(entry.command)).split(/[\\/]/u).at(-1)
+    : undefined);
+  return typeof family === "string" && /^[A-Za-z0-9][A-Za-z0-9._+-]{0,127}$/u.test(family)
+    ? family : "<unknown>";
+}
+
+function isHookEvent(value) {
+  return typeof value?.rewrote === "boolean" &&
+    (value.skipped == null || typeof value.skipped === "string") &&
+    (value.matchedReducer == null || typeof value.matchedReducer === "string");
+}
+
+async function readHookHistory(codexHome) {
+  const directory = join(codexHome, "tokenjuice-hook.history-v1");
+  // Use the same limits and filename validation as the writer's stats reader.
+  const { readBoundedJsonlPage } = process.features.typescript
+    ? await import("../src/core/bounded-jsonl.ts")
+    : await import("../dist/core/bounded-jsonl.js");
+  const page = await readBoundedJsonlPage(directory, "events", isHookEvent, { limit: 10_000 });
+  if (page.records.length > 0 || page.partial) {
+    return {
+      path: directory,
+      source: "segments",
+      entries: page.records.map(({ value }) => value),
+      partial: page.partial,
+    };
+  }
+
+  const path = join(codexHome, "tokenjuice-hook.history.jsonl");
+  const { readBoundedTextFile } = process.features.typescript
+    ? await import("../src/core/bounded-text-file.ts")
+    : await import("../dist/core/bounded-text-file.js");
+  let content;
+  try {
+    content = await readBoundedTextFile(path, 2 * 1024 * 1024, { regularFileOnly: true });
+  } catch (error) {
+    if (error.code === "ENOENT") return { path: null, source: "none", entries: [], partial: false };
+    throw error;
+  }
+  const entries = [];
+  let partial = content === null;
+  for (const line of content?.split("\n") ?? []) {
+    if (!line.trim()) continue;
+    try {
+      const entry = JSON.parse(line);
+      if (isHookEvent(entry)) entries.push(entry);
+      else partial = true;
+    } catch {
+      partial = true;
+    }
+  }
+  return { path, source: "legacy", entries, partial };
 }
 
 async function analyzeHookHistory(codexHome, top) {
-  const path = join(codexHome, "tokenjuice-hook.history.jsonl");
-  const content = await readFile(path, "utf8");
-  const lines = content.split("\n").filter(Boolean);
-  const entries = [];
-
-  for (const line of lines) {
-    try {
-      entries.push(JSON.parse(line));
-    } catch {
-      continue;
-    }
-  }
+  const { path, source, entries, partial } = await readHookHistory(codexHome);
 
   const skipped = new Map();
   const reducers = new Map();
@@ -396,7 +442,7 @@ async function analyzeHookHistory(codexHome, top) {
     const ratio = raw > 0 ? reduced / raw : 1;
     const matchedReducer = entry.matchedReducer ?? "<none>";
     const skippedReason = entry.skipped ?? "<none>";
-    const head = hookCommandHead(entry.command ?? "");
+    const head = hookCommandHead(entry, source === "legacy");
 
     rawChars += raw;
     reducedChars += reduced;
@@ -424,7 +470,7 @@ async function analyzeHookHistory(codexHome, top) {
     commandHeads.set(head, existing);
 
     if (emitted && matchedReducer !== "<none>" && matchedReducer !== "generic/fallback" && raw >= 500 && ratio >= 0.65) {
-      weakReducers.push({ reducer: matchedReducer, ratio, rawChars: raw, command: sanitizeCommand(String(entry.command ?? "")) });
+      weakReducers.push({ reducer: matchedReducer, ratio, rawChars: raw, command: head });
     }
 
     if (emitted && raw > 0 && reduced >= raw) {
@@ -432,7 +478,7 @@ async function analyzeHookHistory(codexHome, top) {
         reducer: matchedReducer,
         ratio,
         savedChars: raw - reduced,
-        command: sanitizeCommand(String(entry.command ?? "")),
+        command: head,
       });
     }
   }
@@ -453,6 +499,8 @@ async function analyzeHookHistory(codexHome, top) {
 
   return {
     path,
+    source,
+    partial,
     entries: entries.length,
     rewrote,
     unmeasured,
@@ -498,28 +546,31 @@ function printRows(rows, formatter) {
 function emitText(report) {
   process.stdout.write(`# codex telemetry audit\n`);
   process.stdout.write(`codex home: ${report.codexHome}\n`);
-  process.stdout.write(`session files: ${report.sessions.sessionFilesAnalyzed}\n`);
-  process.stdout.write(`hook history: ${report.hookHistory.entries} entries\n`);
+  if (report.sessions) {
+    process.stdout.write(`session files: ${report.sessions.sessionFilesAnalyzed}\n`);
+    printSection("Top Heads By Tokens");
+    printRows(report.sessions.heads, (row) =>
+      `${row.head} calls=${formatNumber(row.calls)} tokens=${formatNumber(row.tokens)} nonzero=${row.nonzero} errors=${row.errors} max=${formatNumber(row.maxTokens)}`,
+    );
 
-  printSection("Top Heads By Tokens");
-  printRows(report.sessions.heads, (row) =>
-    `${row.head} calls=${formatNumber(row.calls)} tokens=${formatNumber(row.tokens)} nonzero=${row.nonzero} errors=${row.errors} max=${formatNumber(row.maxTokens)}`,
-  );
+    printSection("Top Commands By Tokens");
+    printRows(report.sessions.commands, (row) =>
+      `tokens=${formatNumber(row.tokens)} calls=${formatNumber(row.calls)} nonzero=${row.nonzero} :: ${row.command}`,
+    );
 
-  printSection("Top Commands By Tokens");
-  printRows(report.sessions.commands, (row) =>
-    `tokens=${formatNumber(row.tokens)} calls=${formatNumber(row.calls)} nonzero=${row.nonzero} :: ${row.command}`,
-  );
+    printSection("Commands With Nonzero Exits");
+    printRows(report.sessions.failingCommands, (row) =>
+      `nonzero=${row.nonzero} exits=${JSON.stringify(row.exits)} tokens=${formatNumber(row.tokens)} :: ${row.command}`,
+    );
 
-  printSection("Commands With Nonzero Exits");
-  printRows(report.sessions.failingCommands, (row) =>
-    `nonzero=${row.nonzero} exits=${JSON.stringify(row.exits)} tokens=${formatNumber(row.tokens)} :: ${row.command}`,
-  );
+    printSection("Commands With Tool Errors");
+    printRows(report.sessions.errorCommands, (row) =>
+      `errors=${row.errors} tokens=${formatNumber(row.tokens)} :: ${row.command}`,
+    );
+  }
 
-  printSection("Commands With Tool Errors");
-  printRows(report.sessions.errorCommands, (row) =>
-    `errors=${row.errors} tokens=${formatNumber(row.tokens)} :: ${row.command}`,
-  );
+  const { source, entries, partial } = report.hookHistory;
+  process.stdout.write(`hook history: ${entries} ${entries === 1 ? "entry" : "entries"} (${source}${partial ? ", partial" : ""})\n`);
 
   printSection("Hook Summary");
   process.stdout.write(
@@ -558,7 +609,7 @@ async function main() {
   const report = {
     generatedAt: new Date().toISOString(),
     codexHome: options.codexHome,
-    sessions: await analyzeSessions(options.codexHome, options.sessionLimit, options.top),
+    sessions: options.hooksOnly ? null : await analyzeSessions(options.codexHome, options.sessionLimit, options.top),
     hookHistory: await analyzeHookHistory(options.codexHome, options.top),
   };
 

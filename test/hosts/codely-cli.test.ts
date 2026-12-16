@@ -115,6 +115,20 @@ describe.skipIf(process.platform === "win32")("Codely CLI integration", () => {
     expect((await doctorCodelyCliHook(path, local())).status).toBe("broken");
   });
 
+  it("reports a stale shell hook even when the right command exists under another matcher", async () => {
+    const { settingsPath, command } = await installCodelyCliHook(undefined, local());
+    const config = await readConfig(settingsPath);
+    const group = config.hooks.BeforeTool[0];
+    config.hooks.BeforeTool.unshift({ ...structuredClone(group), matcher: "read_file" });
+    group.hooks[0].command = command.replaceAll(launcher, join(home, "old", "tokenjuice"));
+    await writeFile(settingsPath, JSON.stringify(config));
+    const report = await doctorCodelyCliHook(settingsPath, local());
+    expect(report.status).toBe("broken");
+    expect(report.issues.join(" ")).toMatch(/duplicate.*matcher/u);
+    await installCodelyCliHook(undefined, local());
+    expect((await doctorCodelyCliHook(settingsPath, local())).status).toBe("ok");
+  });
+
   it("reports a changed matcher and repairs it without duplicating hooks", async () => {
     const { settingsPath } = await installCodelyCliHook(undefined, local());
     const config = await readConfig(settingsPath);

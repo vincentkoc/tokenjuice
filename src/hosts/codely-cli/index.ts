@@ -1,7 +1,7 @@
 import { homedir } from "node:os";
 import { join } from "node:path";
 
-import { findHookCommand, removeHookEntriesFromEvent, type HooksSettings } from "../shared/hooks-json-file.js";
+import { removeHookEntriesFromEvent, type HooksSettings } from "../shared/hooks-json-file.js";
 import { buildHookCommandDoctorFields, type HookCommandDoctorReport } from "../shared/hook-command-doctor.js";
 import { readSettingsFile, writeSettingsFile } from "../shared/settings-file.js";
 import { writeEmptyHookJsonLine, writeHookJsonLine } from "../shared/hook-output.js";
@@ -34,7 +34,7 @@ function parseSettings(data?: Buffer): HooksSettings {
   return { ...parsed, hooks };
 }
 
-function isOwnedHook(hook: unknown): boolean {
+function isOwnedHook(hook: unknown): hook is { command: string } {
   if (!isRecord(hook) || hook.type !== "command" || hook.name !== HOOK_NAME || typeof hook.command !== "string") return false;
   const { argv, launcherPath, runtimePath, subcommand } = parseTokenjuiceHookCommand(hook.command, "linux");
   return subcommand === SUBCOMMAND && argv.length === (runtimePath ? 5 : 4)
@@ -90,7 +90,11 @@ export async function doctorCodelyCliHook(
   const settings = await readSettingsFile(settingsPath);
   const config = parseSettings(settings.data);
   const expectedCommand = await buildHookCommand(options);
-  const detectedCommand = findHookCommand(hookGroups(config), isOwnedHook);
+  const installed = hookGroups(config).flatMap((group) => {
+    if (!isRecord(group) || !Array.isArray(group.hooks)) return [];
+    return (group.hooks as unknown[]).filter(isOwnedHook).map(({ command }) => ({ group, command }));
+  });
+  const detectedCommand = installed[0]?.command;
   const fields = await buildHookCommandDoctorFields({
     expectedCommand,
     detectedCommand,
@@ -99,9 +103,11 @@ export async function doctorCodelyCliHook(
     advisory: detectedCommand ? ADVISORY : "Codely CLI BeforeTool hook is not installed.",
     fixCommand: `tokenjuice install codely-cli${options.local ? " --local" : ""}`,
   });
-  if (detectedCommand && !hookGroups(config).some((group) => isRecord(group)
-    && group.matcher === "^run_shell_command$" && group.sequential === true
-    && Array.isArray(group.hooks) && group.hooks.some(isOwnedHook))) {
+  if (installed.length > 1) {
+    fields.status = "broken";
+    fields.issues.push("Codely CLI has duplicate tokenjuice hooks. Reinstall to keep one command.");
+  }
+  if (installed.some(({ group }) => group.matcher !== "^run_shell_command$" || group.sequential !== true)) {
     fields.status = "broken";
     fields.issues.push("Codely CLI tokenjuice hook has an unexpected matcher or execution order; reinstall it");
   }

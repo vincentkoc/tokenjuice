@@ -1,6 +1,6 @@
 # Codex CLI integration
 
-Use `tokenjuice wrap -- <command>` for compaction in Codex CLI 0.166.0. The native
+Use `tokenjuice wrap -- <command>` for compaction in Codex CLI 0.175.0. The native
 `PostToolUse` Bash payload supplies plain output without the command's exit
 status. Replacing that output could remove the failure status that Codex adds
 before its next model request. The hook therefore leaves these results intact
@@ -49,7 +49,7 @@ permitted`), including with the distribution's `bubblewrap` package. Linux nativ
 acceptance remains unqualified; see Codex's [sandbox setup guide](https://learn.chatgpt.com/docs/sandboxing)
 for its host requirements.
 
-The fixture runs pinned Codex CLI 0.166.0 against a loopback Responses API endpoint
+The fixture runs pinned Codex CLI 0.175.0 against a loopback Responses API endpoint
 in a disposable home and project. It captures the next model request after each
 real shell command, comparing baseline and installed sessions for a complete
 80-file listing, exact CRLF content, explicit wrapping, raw bypass, and a failed

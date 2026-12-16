@@ -176,7 +176,7 @@ enabled = false
   const version = (await run(host, ["--version"])).stdout.trim();
   const providerVersion = (await run(provider, ["--version"])).stdout.trim();
   assert.equal(version, "t3 v0.1.6");
-  assert.equal(providerVersion, "codex-cli 0.166.0");
+  assert.equal(providerVersion, "codex-cli 0.175.0");
   await writeFile(join(baseDir, "userdata", "settings.json"), JSON.stringify({ providerInstances: {
     "fixture-codex": { driver: "codex", enabled: true, config: {
       setupMode: "existing", binaryPath: provider, homePath: configDir, customModels: ["fixture"],

@@ -314,7 +314,7 @@ reasoning quality.
 
 `node scripts/claude-e2e.mjs /path/to/claude` runs the native CLI with a disposable
 home/workspace and a loopback Anthropic-compatible endpoint. CI pins Claude Code
-2.1.316 through `@anthropic-ai/claude-code-linux-x64`. No account credentials are
+2.1.340 through `@anthropic-ai/claude-code-linux-x64`. No account credentials are
 passed through; nonessential host traffic and automatic updates are disabled.
 
 The test runs a native session before installing tokenjuice, then installs the
@@ -335,7 +335,7 @@ model reasoning quality.
 
 `node scripts/codebuddy-e2e.mjs /path/to/codebuddy` runs two real CLI sessions in
 an isolated home/workspace, before and after installing tokenjuice. CI pins
-`@tencent-ai/codebuddy-code@2.179.0`. A custom model in `models.json` points to a
+`@tencent-ai/codebuddy-code@2.190.0`. A custom model in `models.json` points to a
 loopback OpenAI-compatible endpoint; no account credentials are passed through.
 Telemetry, error reporting, automatic updates, and the built-in marketplace are
 disabled for the fixture.
@@ -345,7 +345,9 @@ model requests: listing compaction, exact file bytes, raw bypass, and failing
 command output and exit status. The script also checks native exit/failure
 metadata in the CLI event stream. CodeBuddy wraps stdout/stderr/status in text
 and appends a reminder when a hook changes input; exact reads are checked inside
-the native stdout envelope, while raw results match the unhooked baseline.
+the native stdout envelope. Raw and failure comparisons check every byte of
+the baseline envelope except its variable trailing `Wall Time` duration. The
+failure case also requires the native reminder after the duration.
 
 The installed hook returns `hookSpecificOutput.updatedInput`; the pinned CLI
 silently ignores `modifiedInput`. Permission decisions remain with CodeBuddy.
@@ -355,7 +357,7 @@ model-visible delivery, rather than remote provider availability or reasoning.
 ### Droid session acceptance
 
 `node scripts/droid-e2e.mjs /path/to/droid` runs the native CLI in a disposable
-home/workspace. CI pins `droid@1.1.0`. A custom model in `settings.json` points
+home/workspace. CI pins `droid@1.30.0`. A custom model in `settings.json` points
 to a loopback OpenAI-compatible endpoint; no account credentials are passed
 through. Automatic updates are disabled and `DO_NOT_TRACK` is set.
 
@@ -363,11 +365,12 @@ The endpoint requests real Execute commands before and after hook installation
 and checks results in subsequent model requests: listing compaction, exact
 file bytes including whitespace, raw bypass, and failing-command stdout,
 stderr and exit status. Native tool events must retain their success/error
-flags and agree with the results delivered to the model. Droid appends a
+flags and agree with the results delivered to the model. The test matches each
+Execute command to its native call ID before checking its result. Droid appends a
 process-exit marker; the exact-read assertion keeps that native envelope.
 
-The fixture also checks that Low autonomy rejects the rewritten command before
-execution. Droid 1.1.0 requires High autonomy for this input rewrite, so the
+The fixture also checks that Low and Medium autonomy reject the rewritten
+command before execution. Droid 1.30.0 requires High autonomy for this input rewrite, so the
 installed session uses `--auto high` with only fixed disposable-fixture
 commands. The hook does not grant permission and the fixture does not disable
 host permission checks. This validates config discovery, hook execution,

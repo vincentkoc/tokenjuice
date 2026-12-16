@@ -7,7 +7,7 @@ a remote environment or external provider server. There is no separate
 
 | Provider | Setup | Configuration to match |
 | --- | --- | --- |
-| Codex | Explicit `tokenjuice wrap -- <command>` in native `0.166.0`; its hook lacks shell exit status and automatic compaction stays off. | The provider instance's selected `CODEX_HOME`; check shadow-home propagation separately. |
+| Codex | Explicit `tokenjuice wrap -- <command>` in native `0.175.0`; its hook lacks shell exit status and automatic compaction stays off. | The provider instance's selected `CODEX_HOME`; check shadow-home propagation separately. |
 | Claude Code | `tokenjuice install claude-code` | The instance's `CLAUDE_CONFIG_DIR`, including custom instances. |
 | OpenCode V1 | `tokenjuice install opencode` | The configuration directory on the OpenCode server's machine. |
 | OpenCode V2 | `tokenjuice install opencode-v2` | The V2 server's selected `OPENCODE_CONFIG_DIR`; V1 loading is separate. |
@@ -54,7 +54,7 @@ After building, run:
 node scripts/t3-codex-e2e.mjs /path/to/t3 /path/to/codex
 ```
 
-The fixture runs real T3 `0.1.6` and Codex `0.166.0`, with a private T3 base
+The fixture runs real T3 `0.1.6` and Codex `0.175.0`, with a private T3 base
 and HOME, a custom provider instance, an explicitly selected Codex home and a
 credential-free loopback Responses provider. It starts one local server and
 one fresh T3 thread through the native CLI. It does not use existing accounts,
@@ -83,7 +83,7 @@ After building, run:
 node scripts/t3-claude-e2e.mjs /path/to/t3 /path/to/claude
 ```
 
-Real T3 `0.1.6` starts three fresh threads through Claude Code `2.1.316`:
+Real T3 `0.1.6` starts three fresh threads through Claude Code `2.1.340`:
 baseline, installed and uninstalled. A private T3 base and HOME isolate the
 fixture. The selected custom instance sets `CLAUDE_CONFIG_DIR` without changing
 HOME and supplies its loopback Anthropic endpoint and disposable token through

@@ -374,12 +374,17 @@ require("node:fs").writeFileSync(${JSON.stringify(commandMarker)}, "called");
     expect((await stat(`${path}.bak.1`)).mode & 0o777).toBe(0o600);
   });
 
-  it("leaves absent and unrelated standalone hooks alone on removal", async () => {
+  it("leaves absent standalone hooks alone on removal", async () => {
     process.env.PATH = "";
     const home = await createTempDir();
     const path = join(home, "hooks.json");
     await uninstallCodexHook(path);
     expect(existsSync(path)).toBe(false);
+  });
+
+  it("preserves unrelated standalone hooks on removal", async () => {
+    process.env.PATH = "";
+    const path = join(await createTempDir(), "hooks.json");
     const original = '{"hooks":{}, "other":"keep"}\n';
     await writeFile(path, original, { flag: "wx" });
     expect((await uninstallCodexHook(path)).backupPath).toBeUndefined();

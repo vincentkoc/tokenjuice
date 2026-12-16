@@ -90,9 +90,9 @@ export async function localDeclaration(project: string): Promise<Declaration> {
     return "unreadable";
   }
   if (instructions === undefined) return "missing";
-  if (!isTable(instructions)) return "invalid";
+  if (!isTable(instructions)) return "unreadable";
   const { local: locals = [], imports = [] } = instructions;
-  if (!isBlockList(locals) || !isBlockList(imports)) return "invalid";
+  if (!isBlockList(locals) || !isBlockList(imports)) return "unreadable";
   const matches = locals.filter(selectsTokenjuiceFile);
   const match = matches[0];
   if (!match) return "missing";

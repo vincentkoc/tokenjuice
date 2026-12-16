@@ -49,7 +49,6 @@ describe("Agent Layer local instruction order", () => {
     ["a hexadecimal order collision", withImport("rules/other.md").replace("order = 5", "order = 0x28")],
     ["a fractional order", declaration.replace("40", "40.0")],
     ["a negative order", declaration.replace("40", "-1")],
-    ["a selector list", declaration.replace('"tokenjuice.md"', '"tokenjuice.md", "other.md"')],
     ["two selectors", declaration + declaration.replace("40", "41")],
   ])("leaves the project untouched for %s", async (_, text) => {
     await writeFile(config, text);
@@ -264,13 +263,15 @@ describe("Agent Layer local instruction order", () => {
     ["a single table", declaration.replace("[[instructions.local]]", "[instructions.local]")],
     ["a scalar selector", declaration.replace('["tokenjuice.md"]', '"tokenjuice.md"')],
     ["a filename list", '[instructions]\nlocal = ["tokenjuice.md"]\n'],
-  ])("preserves instructions when local uses %s", async (_, text) => {
+    ["a selector list", declaration.replace('"tokenjuice.md"', '"tokenjuice.md", "other.md"')],
+    ["a malformed import", '[instructions.imports]\nselectors = ["other.md"]\norder = 5\n'],
+  ])("reports the config error and preserves the file for %s", async (_, text) => {
     await writeFile(config, declaration);
     await installAgentLayerInstructions(undefined, { projectDir });
     const before = await readFile(path, "utf8");
     await writeFile(config, text);
-    await expect(installAgentLayerInstructions(path)).rejects.toThrow("unique nonnegative order");
-    await expect(uninstallAgentLayerInstructions(path)).rejects.toThrow("before uninstalling");
+    await expect(installAgentLayerInstructions(path)).rejects.toThrow("al doctor");
+    await expect(uninstallAgentLayerInstructions(path)).rejects.toThrow("al doctor");
     expect((await doctorAgentLayerInstructions(path)).status).toBe("broken");
     expect(await readFile(path, "utf8")).toBe(before);
     expect(await readFile(config, "utf8")).toBe(text);

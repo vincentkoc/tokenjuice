@@ -200,13 +200,16 @@ jobs:
         run: pnpm build
       - name: Install pinned MiniMax Code host
         run: |
-          curl --fail --location --retry 3 --output "$RUNNER_TEMP/minimax-code.tgz" https://github.com/MiniMax-AI/minimax-code/releases/download/v0.7.2/minimax-code-0.7.2.tar.gz
-          printf '%s  %s\n' aa055b696945286cbab62f8b748835de1428e4d08a598bbf5de4c8a5de71f4e4 "$RUNNER_TEMP/minimax-code.tgz" | sha256sum --check --status
+          curl --fail --location --retry 3 --output "$RUNNER_TEMP/minimax-code.tgz" https://github.com/MiniMax-AI/minimax-code/releases/download/v0.8.5/minimax-code-0.8.5.tar.gz
+          printf '%s  %s\n' d3704f09973bfb3504c6272a6f9370cf61bf22d1086e9500f2b20fcba8594e4f "$RUNNER_TEMP/minimax-code.tgz" | sha256sum --check --status
           mkdir -p "$RUNNER_TEMP/tokenjuice-minimax"
           printf '%s\n' '{"private":true,"allowScripts":{"better-sqlite3":true,"protobufjs":false}}' > "$RUNNER_TEMP/tokenjuice-minimax/package.json"
           npm install --prefix "$RUNNER_TEMP/tokenjuice-minimax" --ignore-scripts=false --no-audit --no-fund "$RUNNER_TEMP/minimax-code.tgz"
       - name: Verify native MiniMax plugin lifecycle and model-visible results
-        run: node scripts/minimax-e2e.mjs "$RUNNER_TEMP/tokenjuice-minimax/node_modules/.bin/mcode"
+        run: |
+          mcode="$RUNNER_TEMP/tokenjuice-minimax/node_modules/.bin/mcode"
+          node scripts/minimax-e2e.mjs "$mcode"
+          node scripts/minimax-e2e.mjs "$mcode" --no-ptc
 
   openhanako-native:
     runs-on: ubuntu-latest

@@ -7,11 +7,11 @@ import { readPositiveIntegerEnv } from "../../core/env.js";
 import { compactCopilotResult } from "../../core/integrations/compact-copilot-result.js";
 import { shellQuote } from "../shared/hook-command.js";
 import {
-  ensureHooksDir,
   findStrayTokenjuiceHookFiles,
   isRecord,
-  loadCopilotHooksConfigWithBackup,
+  loadHooksForInstall,
   readCopilotHooksConfig,
+  sanitizeCopilotHooksConfig,
   writeCopilotHooksConfigAtomic,
   type CopilotHooksConfig,
 } from "../shared/hooks-json-file.js";
@@ -174,9 +174,7 @@ export async function installCopilotCliHook(
   hooksPath = getDefaultHooksPath(),
   options: CopilotCliHookCommandOptions = {},
 ): Promise<InstallCopilotCliHookResult> {
-  const hooksDir = dirname(hooksPath);
-
-  const { config, backupPath } = await loadCopilotHooksConfigWithBackup(hooksPath, "copilot-cli");
+  const { config, save } = await loadHooksForInstall(hooksPath, "copilot-cli hooks", sanitizeCopilotHooksConfig);
   const command = await buildCopilotCliHookCommand(options);
   const postToolUse = Array.isArray(config.hooks.postToolUse) ? config.hooks.postToolUse : [];
   const retained = postToolUse.filter((hook) => !isTokenjuiceCopilotCliHook(hook));
@@ -186,8 +184,7 @@ export async function installCopilotCliHook(
     config.version = 1;
   }
 
-  await ensureHooksDir(hooksDir);
-  await writeCopilotHooksConfigAtomic(hooksPath, config);
+  const backupPath = await save();
 
   return {
     hooksPath,

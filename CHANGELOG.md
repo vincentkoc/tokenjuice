@@ -33,6 +33,7 @@
 - Keep command arguments out of artifact statistics, including the command selected during rule matching.
 - Keep the verdict for clean Ruff and ty checks, including `uv run`. Preserve diffs, findings, fixes and structured output.
 - Preserve previous Claude Code settings backups and skip the write when the installed hook already matches.
+- Preserve existing hook backups for Copilot CLI, Copilot agent and VS Code Copilot. Reinstalling unchanged hooks leaves the files alone.
 - Keep unchanged stderr output byte-for-byte in `wrap`, including the original line ending, and measure the text actually emitted.
 - Keep existing Codely CLI settings backups during install and removal. Skip the write when the hook already matches.
 - Preserve `wrap --raw` and `wrap --full` in post-tool hooks when a local build runs from `dist/cli/main.js` in a differently named checkout.

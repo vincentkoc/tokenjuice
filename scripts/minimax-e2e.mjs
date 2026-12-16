@@ -11,6 +11,8 @@ import { createProcessRunner, removeReadOnlyFixture } from "./e2e-process.mjs";
 const repo = fileURLToPath(new URL("..", import.meta.url));
 const cli = join(repo, "dist/cli/main.js");
 const host = process.argv[2] ? resolve(process.argv[2]) : "mcode";
+const programmatic = process.argv[3] !== "--no-ptc";
+const toolName = programmatic ? "run_code" : "bash";
 const root = await mkdtemp(join(tmpdir(), "tokenjuice-minimax-native-"));
 const home = join(root, "home");
 const project = join(root, "project");
@@ -44,6 +46,25 @@ const observed = new Map();
 let modelRequests = 0;
 let serverError;
 let receipt;
+
+function toolCall(item) {
+  const args = { command: item.command, description: `Disposable ${item.id} fixture` };
+  const input = programmatic
+    ? { code: `return await tools.bash(${JSON.stringify(args)});`, description: args.description }
+    : args;
+  return { name: toolName, arguments: JSON.stringify(input) };
+}
+
+function verifyProgramResult(content, child, exitCode) {
+  const notice = exitCode === 0 ? "" : `PTC Bash child ${child.id} completed with exit code ${exitCode}.\n`;
+  assert.ok(content.startsWith(notice), "failure notice must identify the native child and exit code");
+  const result = JSON.parse(content.slice(notice.length));
+  assert.equal(result.status, "complete");
+  assert.equal(result.data.exitCode, exitCode);
+  assert.equal(result.truncation.truncated, false);
+  return result.output;
+}
+
 const server = createServer(async (request, response) => {
   try {
     let body = "";
@@ -57,7 +78,7 @@ const server = createServer(async (request, response) => {
     }
     assert.equal(request.url, "/v1/chat/completions");
     assert.equal(payload.stream, true);
-    assert.ok(payload.tools.some(tool => tool.function?.name === "bash"));
+    assert.ok(payload.tools.some(tool => tool.function?.name === toolName));
     modelRequests++;
     assert.ok(modelRequests <= cases.length + 1, "native host must make progress");
     for (const message of payload.messages ?? []) {
@@ -69,9 +90,7 @@ const server = createServer(async (request, response) => {
     const next = cases.find(item => !observed.has(item.id));
     const delta = next ? {
       role: "assistant",
-      tool_calls: [{ index: 0, id: `call_${next.id}`, type: "function", function: {
-        name: "bash", arguments: JSON.stringify({ command: next.command, description: `Disposable ${next.id} fixture` }),
-      } }],
+      tool_calls: [{ index: 0, id: `call_${next.id}`, type: "function", function: toolCall(next) }],
     } : { role: "assistant", content: "fixture complete" };
     response.writeHead(200, { "Content-Type": "text/event-stream" });
     for (const [value, finishReason] of [[delta, null], [{}, next ? "tool_calls" : "stop"]]) {
@@ -92,7 +111,7 @@ async function session(model) {
   observed.clear();
   modelRequests = 0;
   const result = await run(host, [
-    "exec", "Run the disposable fixture shell tools.", "--model", model,
+    "exec", ...(programmatic ? [] : ["--no-ptc"]), "Run the disposable fixture shell tools.", "--model", model,
     // Full mode authorizes only this isolated test workspace; the plugin emits no permission verdict.
     "--permission", "full", "--max-steps", "8", "--timeout", "60s", "--output-format", "stream-json",
   ]);
@@ -104,13 +123,22 @@ async function session(model) {
   assert.equal(completed?.status, "succeeded");
   assert.equal(completed.output, "fixture complete");
   const tools = events.filter(event => event.type === "item.completed" && event.item?.type === "tool_call");
-  assert.equal(tools.length, cases.length);
+  assert.equal(tools.length, cases.length * (programmatic ? 2 : 1));
+  const calls = tools.map(event => event.item.toolCall);
   for (const item of cases) {
-    const output = tools.find(event => event.item.id === `call_${item.id}`)?.item.toolCall.output;
-    assert.ok(output, `${item.id}: native tool completion required`);
-    assert.equal(output.content.map(block => block.text ?? "").join(""), observed.get(item.id));
+    const parent = calls.find(call => call.id === `call_${item.id}`);
+    assert.equal(parent?.name, toolName);
+    const content = parent.output.content.map(block => block.text ?? "").join("");
+    assert.equal(content, observed.get(item.id), "the model must receive the complete host result");
+    const child = programmatic ? calls.find(call => call.parentToolCallId === parent.id) : parent;
+    assert.equal(child?.name, "bash");
+    const exitCode = item.id === "failure" ? 7 : 0;
+    const output = child.output;
+    const text = output.content.map(block => block.text ?? "").join("");
+    if (programmatic) assert.equal(verifyProgramResult(content, child, exitCode), text);
+    observed.set(item.id, text);
     const processOutput = output.details.processOutput;
-    assert.equal(processOutput.exitCode, item.id === "failure" ? 7 : 0);
+    assert.equal(processOutput.exitCode, exitCode);
     assert.equal(processOutput.stdoutTruncated, false);
     assert.equal(processOutput.stderrTruncated, false);
     if (item.id === "failure") {
@@ -137,11 +165,12 @@ try {
   await writeFile(join(project, "exact.txt"), exact);
   await new Promise(ready => server.listen(0, "127.0.0.1", ready));
   const version = (await run(host, ["--version"])).stdout.trim();
-  assert.equal(version, "0.7.2", "native acceptance is pinned to the verified release");
+  assert.equal(version, "0.8.5", "native acceptance is pinned to the verified release");
   await run(host, [
     "provider", "add", "--name", "tokenjuice-fixture", "--base-url", `http://127.0.0.1:${server.address().port}/v1`,
     "--api-format", "openai-completions", "--model", "fixture", "--api-key-env", "MCODE_PROVIDER_API_KEY",
-    "--context-limit", "32768", "--output-limit", "4096",
+    // Leave room for the programmatic tool catalog without triggering a separate context summary.
+    "--context-limit", "262144", "--output-limit", "4096",
   ]);
   const providers = JSON.parse((await run(host, ["provider", "list", "--json"])).stdout).providers;
   const provider = providers.find(provider => provider.name === "tokenjuice-fixture");
@@ -178,7 +207,7 @@ try {
   assert.deepEqual((await catalog()).installed, []);
   await assert.rejects(readFile(join(destination, ".minimax-plugin/plugin.json")), { code: "ENOENT" });
   assert.deepEqual(await session(model), baseline, "native removal must restore ordinary output");
-  receipt = { ok: true, host: "minimax-code", version, permission: "full", modelRequestsPerSession: modelRequests, results: [...installed.keys()], lifecycle: "enable-disable-remove" };
+  receipt = { ok: true, host: "minimax-code", version, toolName, permission: "full", modelRequestsPerSession: modelRequests, results: [...installed.keys()], lifecycle: "enable-disable-remove" };
 } finally {
   server.closeAllConnections();
   await new Promise(done => server.close(done));

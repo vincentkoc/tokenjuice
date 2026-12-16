@@ -33,7 +33,7 @@ this is deliberate:
 
 ## runtime response field
 
-CodeBuddy Code 2.179.0 reads command rewrites from
+CodeBuddy Code 2.190.0 reads command rewrites from
 `hookSpecificOutput.updatedInput`. Its [public hook guide](https://www.codebuddy.ai/docs/cli/hooks) still shows
 `modifiedInput`, which this runtime silently ignores. Tokenjuice uses the
 runtime-supported field and leaves `permissionDecision` unset so CodeBuddy keeps

@@ -6,10 +6,9 @@ import { inspectTokenjuiceHookCommand, type HookCommandDoctorReport } from "../s
 import { pathExists } from "../shared/host-command.js";
 import { shellQuote } from "../shared/hook-command.js";
 import {
-  ensureHooksDir,
   findStrayTokenjuiceHookFiles,
   isRecord,
-  loadCopilotHooksConfigWithBackup,
+  loadHooksForInstall,
   readCopilotHooksConfig,
   sanitizeCopilotHooksConfig,
   writeCopilotHooksConfigAtomic,
@@ -198,7 +197,7 @@ export async function installVscodeCopilotHook(
   const hooksDir = dirname(hooksPath);
   const migratedFromPath = await migrateLegacyInstall(hooksDir, hooksPath);
 
-  const { config, backupPath } = await loadCopilotHooksConfigWithBackup(hooksPath, "vscode-copilot");
+  const { config, save } = await loadHooksForInstall(hooksPath, "vscode-copilot hooks", sanitizeCopilotHooksConfig);
   const command = await buildVscodeCopilotHookCommand(options);
   const currentPreToolUse = Array.isArray(config.hooks.PreToolUse) ? config.hooks.PreToolUse : [];
   const legacyPreToolUse = Array.isArray(config.hooks.preToolUse) ? config.hooks.preToolUse : [];
@@ -214,8 +213,7 @@ export async function installVscodeCopilotHook(
     config.version = 1;
   }
 
-  await ensureHooksDir(hooksDir);
-  await writeCopilotHooksConfigAtomic(hooksPath, config);
+  const backupPath = await save();
 
   return {
     hooksPath,

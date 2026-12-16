@@ -12,10 +12,10 @@ import {
   type TokenjuiceHookCommandOptions,
 } from "../shared/host-command.js";
 import {
-  ensureHooksDir,
   isRecord,
-  loadCopilotHooksConfigWithBackup,
+  loadHooksForInstall,
   readCopilotHooksConfig,
+  sanitizeCopilotHooksConfig,
   writeCopilotHooksConfigAtomic,
   type CopilotHooksConfig,
 } from "../shared/hooks-json-file.js";
@@ -290,7 +290,7 @@ export async function installCopilotAgentHook(
   options: CopilotAgentHookCommandOptions = {},
 ): Promise<InstallCopilotAgentHookResult> {
   const resolvedHooksPath = hooksPath ?? await getDefaultHooksPath(options, true);
-  const { config, backupPath } = await loadCopilotHooksConfigWithBackup(resolvedHooksPath, "copilot-agent");
+  const { config, save } = await loadHooksForInstall(resolvedHooksPath, "copilot-agent hooks", sanitizeCopilotHooksConfig);
   const command = await buildCopilotAgentHookCommand(options);
   removeTokenjuiceCopilotAgentHooks(config);
   const retained = getPostToolUseHooks(config);
@@ -302,8 +302,7 @@ export async function installCopilotAgentHook(
     config.version = 1;
   }
 
-  await ensureHooksDir(dirname(resolvedHooksPath));
-  await writeCopilotHooksConfigAtomic(resolvedHooksPath, config);
+  const backupPath = await save();
   await uninstallStrayCopilotAgentHookFiles(dirname(resolvedHooksPath), resolvedHooksPath);
 
   return {

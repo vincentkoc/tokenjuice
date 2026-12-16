@@ -1,5 +1,8 @@
-import { mkdir, readFile, readdir, rename, writeFile } from "node:fs/promises";
+import { readFile, readdir, rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+
+import { findAvailableBackupPath, writeTextFileWithoutBackup } from "./instruction-file.js";
+import { readSettingsFile, writeSettingsBackup } from "./settings-file.js";
 
 export type HooksSettings = Record<string, unknown> & {
   hooks: Record<string, unknown>;
@@ -88,26 +91,34 @@ export async function readCopilotHooksConfig(
   }
 }
 
-export async function loadCopilotHooksConfigWithBackup(
-  hooksPath: string,
-  hostLabel: string,
-): Promise<{ config: CopilotHooksConfig; backupPath?: string }> {
+export async function loadHooksForInstall<Config>(
+  path: string,
+  label: string,
+  sanitize: (value: unknown) => Config,
+): Promise<{ config: Config; save: () => Promise<string | undefined> }> {
   try {
-    const rawText = await readFile(hooksPath, "utf8");
-    const parsed = JSON.parse(rawText) as unknown;
-    const config = sanitizeCopilotHooksConfig(parsed);
-    const backupPath = `${hooksPath}.bak`;
-    await writeFile(backupPath, rawText, "utf8");
-    return { config, backupPath };
+    const file = await readSettingsFile(path);
+    const config = sanitize(file.data ? JSON.parse(file.data.toString("utf8")) as unknown : undefined);
+    return {
+      config,
+      async save() {
+        const text = `${JSON.stringify(config, null, 2)}\n`;
+        if (file.data?.equals(Buffer.from(text))) {
+          return undefined;
+        }
+
+        let backupPath: string | undefined;
+        if (file.data) {
+          backupPath = await findAvailableBackupPath(path);
+          await writeSettingsBackup(file, backupPath);
+        }
+        // These installers replace the hook file itself, including when it is a link.
+        await writeTextFileWithoutBackup(path, text);
+        return backupPath;
+      },
+    };
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") {
-      return { config: { version: 1, hooks: {} } };
-    }
-    throw new Error(
-      `failed to load ${hostLabel} hooks from ${hooksPath}: ${
-        error instanceof Error ? error.message : String(error)
-      }`,
-    );
+    throw new Error(`failed to load ${label} from ${path}: ${error instanceof Error ? error.message : String(error)}`);
   }
 }
 
@@ -118,10 +129,6 @@ export async function writeCopilotHooksConfigAtomic(
   const tempPath = `${hooksPath}.tmp`;
   await writeFile(tempPath, `${JSON.stringify(config, null, 2)}\n`, "utf8");
   await rename(tempPath, hooksPath);
-}
-
-export async function ensureHooksDir(hooksDir: string): Promise<void> {
-  await mkdir(hooksDir, { recursive: true });
 }
 
 // Scan every sibling `*.json` in `hooksDir`, skipping the canonical

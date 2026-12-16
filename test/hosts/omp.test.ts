@@ -59,6 +59,30 @@ describe("oh-my-pi native extension", () => {
     expect(original).toEqual(before);
   });
 
+  it("keeps a verified OMP 19 timing notice outside the command result", async () => {
+    const original = event();
+    const footer = "\n\n[took 1.17s]";
+    original.content[0]!.text += footer;
+    const details = { ...original.details, wallTimeNoticeEmitted: true, wallTimeMs: 1167.83 };
+    const compact = vi.spyOn(compactor, "compactBashResult");
+    const result = await compactOmpResult({ ...original, details }, "/workspace");
+    expect(compact).toHaveBeenCalledWith(expect.objectContaining({ visibleText: output }));
+    expect(result?.content[0]?.text).toContain("raw artifact:");
+    expect(result?.content[0]?.text.endsWith(footer)).toBe(true);
+    expect(result?.content[0]?.text.length).toBeLessThan(output.length);
+    expect(result).not.toHaveProperty("details");
+  });
+
+  it.each([
+    [1200, "[took 1.21s]"], [950, "[took 0.95s]"], [Infinity, "[took Infinitys]"],
+    [1200, "Wall time: 1.20 seconds"], [1200, "[took 1.20s]\nmore output"],
+  ])("leaves unverified timing notices intact: %s, %s", async (wallTimeMs, footer) => {
+    const original = event();
+    original.content[0]!.text += `\n\n${footer}`;
+    const details = { ...original.details, wallTimeNoticeEmitted: true, wallTimeMs };
+    expect(await compactOmpResult({ ...original, details }, "/workspace")).toBeUndefined();
+  });
+
   it.each([
     { isError: true }, { isError: undefined }, { toolName: "read" },
     { input: {} }, { content: [{ type: "image", data: "image" }] },
@@ -70,7 +94,7 @@ describe("oh-my-pi native extension", () => {
 
   it.each([
     { wallTimeNoticeEmitted: true }, { async: { state: "running", jobId: "job" } },
-    { timedOut: true }, { exitCode: 7 }, { meta: { truncation: { totalLines: 1000 } } },
+    { timedOut: true }, { outputIncomplete: true }, { exitCode: 7 }, { meta: { truncation: { totalLines: 1000 } } },
     { meta: { minimized: { filter: "git" } } }, { requestedTimeoutSeconds: 900 },
     { replies: ["retained reply"] }, { spotlight: { experiment: true } },
   ])("preserves native notices and non-foreground metadata: %j", async (details) => {

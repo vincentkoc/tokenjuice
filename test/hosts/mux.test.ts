@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, readFile, rm, stat, symlink, writeFile } from "node:fs/promises";
+import { chmod, mkdir, mkdtemp, readFile, rm, stat, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -102,6 +102,7 @@ async function writeHook(home: string, body: string): Promise<string> {
   const path = join(home, ".mux", "tool_post");
   await mkdir(join(home, ".mux"), { recursive: true });
   await writeFile(path, body, { mode: 0o750 });
+  await chmod(path, 0o750);
   return path;
 }
 

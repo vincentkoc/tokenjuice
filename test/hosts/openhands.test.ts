@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, readFile, rm, stat, symlink, writeFile } from "node:fs/promises";
+import { chmod, mkdir, mkdtemp, readFile, rm, stat, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -32,6 +32,7 @@ const config = (hooks: unknown[]) => ({ theme: "dark", stop: [{ hooks: [{ comman
 async function writeConfig(path: string, value: unknown) {
   await mkdir(dirname(path), { recursive: true });
   await writeFile(path, JSON.stringify(value), { mode: 0o640 });
+  await chmod(path, 0o640);
 }
 
 describe("retired OpenHands additive hooks", () => {

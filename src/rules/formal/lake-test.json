@@ -1,0 +1,40 @@
+{
+  "id": "formal/lake-test",
+  "family": "lake-test",
+  "description": "Drop repeated Lean compiler invocation lines from successful Lake library test builds. Preserve custom driver output.",
+  "match": {
+    "toolNames": ["exec"],
+    "argvPrefixes": [
+      ["lake", "test"],
+      ["lake", "-v", "test"],
+      ["lake", "--verbose", "test"]
+    ]
+  },
+  "passthrough": {
+    "unlessSuccessful": true,
+    "unlessOutputMatches": "^ℹ \\[\\d+/\\d+\\] Replayed ",
+    "flags": ["--", "--json"],
+    "unlessEveryLineMatches": [
+      "✔ \\[\\d+/\\d+\\] Ran (?:job computation|\\S+:extraDep)",
+      "ℹ \\[\\d+/\\d+\\] Replayed \\S+",
+      "trace: \\.> LEAN_PATH=\\S+ (?:\\S+/)?lean \\S+\\.lean -o \\S+\\.olean(?: -i \\S+\\.ilean -c \\S+\\.c --setup \\S+\\.setup\\.json --json)?"
+    ]
+  },
+  "transforms": {
+    "stripAnsi": true,
+    "trimEmptyEdges": true
+  },
+  "filters": {
+    "skipPatterns": ["^trace: \\.> LEAN_PATH="]
+  },
+  "summarize": {
+    "head": 2,
+    "tail": 3
+  },
+  "counters": [
+    {
+      "name": "replay",
+      "pattern": "^ℹ \\[\\d+/\\d+\\] Replayed "
+    }
+  ]
+}

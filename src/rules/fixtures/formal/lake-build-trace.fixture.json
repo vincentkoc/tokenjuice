@@ -1,0 +1,15 @@
+{
+  "id": "formal-lake-build-trace",
+  "ruleId": "formal/lake-build",
+  "input": {
+    "toolName": "exec",
+    "command": "lake -v build",
+    "combinedText": "ℹ [2/4] Replayed Example.Basic\ntrace: .> LEAN_PATH=lib ./run-build --seed 42\nℹ [3/4] Replayed Example.Tests\nBuild completed successfully (4 jobs).\n",
+    "exitCode": 0
+  },
+  "expect": {
+    "matchedReducer": "formal/lake-build",
+    "family": "lake-build",
+    "inlineText": "ℹ [2/4] Replayed Example.Basic\ntrace: .> LEAN_PATH=lib ./run-build --seed 42\nℹ [3/4] Replayed Example.Tests\nBuild completed successfully (4 jobs).\n"
+  }
+}

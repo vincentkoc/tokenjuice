@@ -1,0 +1,31 @@
+{
+  "id": "formal/lake-lint",
+  "family": "lake-lint",
+  "description": "Count repeated notices that Lake ran no environment linters. Keep actual lint messages verbatim.",
+  "match": {
+    "toolNames": ["exec"],
+    "argvPrefixes": [
+      ["lake", "lint"]
+    ]
+  },
+  "passthrough": {
+    "unlessSuccessful": true,
+    "unlessOutputMatches": "^-- No environment linters were run for ",
+    "flags": ["--", "--json"],
+    "unlessEveryLineMatches": ["-- No environment linters were run for \\S+\\."]
+  },
+  "transforms": {
+    "stripAnsi": true,
+    "trimEmptyEdges": true
+  },
+  "summarize": {
+    "head": 2,
+    "tail": 2
+  },
+  "counters": [
+    {
+      "name": "notice",
+      "pattern": "^-- No environment linters were run for "
+    }
+  ]
+}

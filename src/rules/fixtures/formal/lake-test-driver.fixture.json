@@ -1,0 +1,15 @@
+{
+  "id": "formal-lake-test-driver",
+  "ruleId": "formal/lake-test",
+  "input": {
+    "toolName": "exec",
+    "command": "lake test",
+    "combinedText": "ℹ [2/4] Replayed Example.Basic\ntrace: .> LEAN_PATH=lib lean Example/Basic.lean -o lib/Basic.olean\ndriver output: 3 properties checked\nℹ [3/4] Replayed Example.Tests\n",
+    "exitCode": 0
+  },
+  "expect": {
+    "matchedReducer": "formal/lake-test",
+    "family": "lake-test",
+    "inlineText": "ℹ [2/4] Replayed Example.Basic\ntrace: .> LEAN_PATH=lib lean Example/Basic.lean -o lib/Basic.olean\ndriver output: 3 properties checked\nℹ [3/4] Replayed Example.Tests\n"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "id": "formal-lake-lint-diagnostic",
+  "ruleId": "formal/lake-lint",
+  "input": {
+    "toolName": "exec",
+    "command": "lake lint",
+    "combinedText": "-- No environment linters were run for Example.A.\nwarning: Example/B.lean:1:4: unused argument\n-- No environment linters were run for Example.C.\n",
+    "exitCode": 0
+  },
+  "expect": {
+    "matchedReducer": "formal/lake-lint",
+    "family": "lake-lint",
+    "inlineText": "-- No environment linters were run for Example.A.\nwarning: Example/B.lean:1:4: unused argument\n-- No environment linters were run for Example.C.\n"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "id": "formal-lake-lint-basic",
+  "ruleId": "formal/lake-lint",
+  "input": {
+    "toolName": "exec",
+    "command": "lake lint --builtin-only Example",
+    "combinedText": "-- No environment linters were run for Example.Part0.\n-- No environment linters were run for Example.Part1.\n-- No environment linters were run for Example.Part2.\n-- No environment linters were run for Example.Part3.\n-- No environment linters were run for Example.Part4.\n-- No environment linters were run for Example.Part5.\n-- No environment linters were run for Example.Part6.\n-- No environment linters were run for Example.Part7.\n",
+    "exitCode": 0
+  },
+  "expect": {
+    "matchedReducer": "formal/lake-lint",
+    "family": "lake-lint",
+    "contains": ["No environment linters were run", "Example.Part7", "omitted"],
+    "excludes": ["Part3"],
+    "facts": {
+      "notice": 8
+    }
+  }
+}

@@ -149,7 +149,7 @@ try {
   await new Promise((ready) => server.listen(0, "127.0.0.1", ready));
   const version = (await run(host, ["--version"])).stdout.trim();
   const providerVersion = (await run(provider, ["--version"])).stdout.trim();
-  assert.equal(version, "t3 v0.1.6");
+  assert.equal(version, "t3 v0.1.15");
   assert.equal(providerVersion, "2.1.340 (Claude Code)");
   await writeFile(join(configDir, "settings.json"), JSON.stringify({ permissions: { allow: ["Bash"] } }));
   const originalSettings = await readFile(join(configDir, "settings.json"), "utf8");

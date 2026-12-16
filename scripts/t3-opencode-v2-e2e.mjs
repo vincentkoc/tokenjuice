@@ -207,8 +207,8 @@ try {
   const originalConfig = await readFile(join(configDir, "opencode.json"), "utf8");
   const version = (await run(host, ["--version"])).stdout.trim();
   const providerVersion = (await run(provider, ["--version"])).stdout.trim();
-  assert.equal(version, "t3 v0.1.6");
-  assert.equal(providerVersion, "opencode v2.0.18");
+  assert.equal(version, "t3 v0.1.15");
+  assert.equal(providerVersion, "opencode v2.5.0");
   const baseline = await session("baseline");
   await configure(process.execPath, [cli, "install", "opencode-v2"]);
   const doctor = JSON.parse((await configure(process.execPath, [cli, "doctor", "opencode-v2", "--format", "json"])).stdout);
@@ -226,7 +226,7 @@ try {
     new Set(Array.from({ length: 80 }, (_, i) => `fixtures/example-${i}.txt`)));
   assert.ok(installed.get("failure").includes(Array.from({ length: 80 }, (_, i) => `failure-${i}`).join("\n")));
   assert.ok(installed.get("failure").includes("failure-stderr"));
-  assert.ok(installed.get("failure").includes("Exited with code 7"), "native failure status must reach the model");
+  assert.ok(installed.get("failure").includes("Exit code: 7"), "native failure status must reach the model");
   await configure(process.execPath, [cli, "uninstall", "opencode-v2"]);
   const removedDoctor = JSON.parse((await configure(process.execPath, [cli, "doctor", "opencode-v2", "--format", "json"])).stdout);
   assert.equal(removedDoctor.status, "disabled");

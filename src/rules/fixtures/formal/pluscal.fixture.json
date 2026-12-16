@@ -1,0 +1,16 @@
+{
+  "id": "formal-pluscal-basic",
+  "ruleId": "formal/pluscal",
+  "input": {
+    "toolName": "exec",
+    "command": "java -cp lib/tla2tools.jar pcal.trans Algorithm.tla",
+    "combinedText": "pcal.trans Version 1.12 of 01 July 2024\nParsing completed.\nTranslation completed.\nNew file Algorithm.tla written.\nNew file Algorithm.cfg written.\n",
+    "exitCode": 0
+  },
+  "expect": {
+    "matchedReducer": "formal/pluscal",
+    "family": "pluscal",
+    "contains": ["Translation completed.", "Algorithm.tla written.", "Algorithm.cfg written."],
+    "excludes": ["Parsing completed."]
+  }
+}

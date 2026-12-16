@@ -1,0 +1,16 @@
+{
+  "id": "formal-sany-basic",
+  "ruleId": "formal/sany",
+  "input": {
+    "toolName": "exec",
+    "command": "java -cp lib/tla2tools.jar tla2sany.SANY Counter.tla",
+    "combinedText": "****** SANY2 Version 2.2\nParsing file /project/Counter.tla\nParsing file /tools/Naturals.tla (jar:file:/tools/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)\nSemantic processing of module Naturals\nSemantic processing of module Counter\nLinting of module Counter\n",
+    "exitCode": 0
+  },
+  "expect": {
+    "matchedReducer": "formal/sany",
+    "family": "sany",
+    "contains": ["Parsing file /project/Counter.tla", "Linting of module Counter"],
+    "excludes": ["Semantic processing", "Naturals.tla"]
+  }
+}

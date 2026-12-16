@@ -17,7 +17,7 @@
 - Use Cargo’s finished profile line for clean builds, checks and Clippy runs. Preserve warnings, errors and machine-readable messages.
 - Restore OpenCode V2.5 compaction for successful foreground shell results while preserving exit status, timing, incomplete output and failures.
 - Let rules keep complete results for machine-readable flags, failed or partial runs, missing completion messages and unexpected lines in otherwise successful logs.
-- Keep the job count in short Lake summaries. Rules can use `filters.keepOnOverflow` to keep complete result lines when a summary would be cut off.
+- Keep the job count in short Lake summaries. Rules can use `filters.keepOnOverflow` to keep complete lines on overflow. Search results retain their context when they fit.
 - Explain how project trust and shell version selection affect Mistral Vibe when checking the installation.
 - Count only emitted Codex rewrites toward net character savings in the log analyzer, and report events without usable sizes separately.
 - Shorten Deno check, lint, format-check and passing test logs. Preserve test output, failures and format diffs.

@@ -338,6 +338,24 @@ describe("rules", () => {
     expect((await run(noVerdict, 8)).inlineText).toBe(noVerdict);
   });
 
+  it("keeps search context when the full result fits the inline limit", async () => {
+    const dir = await createTempDir();
+    await writeFile(join(dir, "search.json"), JSON.stringify({
+      id: "test/search-overflow",
+      family: "search",
+      match: { argv0: ["search-case"] },
+      filters: { keepOnOverflow: ["^hit:"] },
+    }));
+    const rules = await loadRules({ includeUser: false, projectRulesDir: dir });
+    const combinedText = "context\nhit: entry\nfooter";
+    const input = { toolName: "exec", command: "search-case", exitCode: 0, combinedText };
+    const run = (maxInlineChars: number) =>
+      reduceExecutionWithRules(input, rules, { maxInlineChars, recordStats: false });
+
+    expect((await run(combinedText.length)).inlineText).toBe(combinedText);
+    expect((await run("hit: entry".length)).inlineText).toBe("hit: entry");
+  });
+
   it("rejects malformed overflow filters", async () => {
     const dir = await createTempDir();
     const invalid = [[], [""], ["["], [1], "verdict", null];

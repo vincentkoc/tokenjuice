@@ -205,7 +205,7 @@ function applyRule(
     const fits = (text: string) => countTextChars(formatInline(
       { family: rule.family, matchedReducer: rule.id }, input, text, facts,
     )) <= maxInlineChars;
-    if (compacted.compaction || !fits(summary)) {
+    if (compacted.compaction?.authoritative || !fits(summary)) {
       // Select from the filtered lines before head/tail can drop a verdict in the middle.
       const kept = lines.filter((line) => priority.some((pattern) => pattern.test(line)));
       const text = kept.join("\n");

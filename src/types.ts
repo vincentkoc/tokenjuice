@@ -72,6 +72,13 @@ export type JsonRule = {
   matchOutput?: RuleOutputMatch[];
   counterSource?: "postKeep" | "preKeep";
   match: RuleMatch;
+  passthrough?: {
+    unlessSuccessful?: boolean;
+    unlessOutputMatches?: string;
+    unlessEveryLineMatches?: string[];
+    flags?: string[];
+    outputPatterns?: string[];
+  };
   filters?: RuleFilters;
   transforms?: RuleTransforms;
   summarize?: RuleSummarize;
@@ -86,6 +93,9 @@ export type CompiledRule = {
   source: RuleOrigin;
   path: string;
   compiled: {
+    requiredOutputPattern?: RegExp;
+    allowedLinePatterns?: RegExp[];
+    passthroughPatterns?: RegExp[];
     skipPatterns: RegExp[];
     keepPatterns: RegExp[];
     counters: Array<{

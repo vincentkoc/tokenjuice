@@ -268,6 +268,8 @@ jobs:
   zcode-native:
     runs-on: macos-15
     needs: quality
+    env:
+      ZCODE_SHA256: 0fd13032e3c24dc172615a0c6b3e9477b0af287d87af0c973129ee15c32f7d40
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -285,10 +287,25 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Build native fixture CLI
         run: pnpm build
+      - name: Restore pinned ZCode image
+        id: zcode-image
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/zcode.dmg
+          key: zcode-macos-arm64-${{ env.ZCODE_SHA256 }}
+      - name: Download pinned ZCode image
+        if: steps.zcode-image.outputs.cache-hit != 'true'
+        run: curl --fail --location --retry 3 --output "$RUNNER_TEMP/zcode.dmg" https://cdn-zcode.z.ai/zcode/electron/releases/3.18.2/macos-arm64/ZCode-3.18.2-mac-arm64.dmg
+      - name: Verify pinned ZCode image
+        run: printf '%s  %s\n' "$ZCODE_SHA256" "$RUNNER_TEMP/zcode.dmg" | shasum -a 256 --check --status
+      - name: Save verified ZCode image for subsequent runs
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.zcode-image.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/zcode.dmg
+          key: zcode-macos-arm64-${{ env.ZCODE_SHA256 }}
       - name: Extract pinned ZCode desktop agent
         run: |
-          curl --fail --location --retry 3 --output "$RUNNER_TEMP/zcode.dmg" https://cdn-zcode.z.ai/zcode/electron/releases/3.18.2/macos-arm64/ZCode-3.18.2-mac-arm64.dmg
-          printf '%s  %s\n' 0fd13032e3c24dc172615a0c6b3e9477b0af287d87af0c973129ee15c32f7d40 "$RUNNER_TEMP/zcode.dmg" | shasum -a 256 --check --status
           hdiutil attach -readonly -nobrowse -mountpoint "$RUNNER_TEMP/zcode-mount" "$RUNNER_TEMP/zcode.dmg"
           trap 'hdiutil detach "$RUNNER_TEMP/zcode-mount"' EXIT
           cp -R "$RUNNER_TEMP/zcode-mount/ZCode.app/Contents/Resources/glm" "$RUNNER_TEMP/zcode-agent"

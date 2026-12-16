@@ -7156,7 +7156,7 @@ exports[`host CLI commands > install, doctor, and uninstall mistral-vibe 1`] = `
 [stdout] issues:
 [stdout] - tokenjuice Mistral Vibe instructions are not installed
 [stdout] advisories:
-[stdout] - Mistral Vibe support is beta and instruction-based; Vibe loads root AGENTS.md but still owns command execution.
+[stdout] - Mistral Vibe support is beta and instruction-based. Vibe loads AGENTS.md in trusted projects. Check tokenjuice --version inside Vibe's shell.
 [stdout] repair: tokenjuice install mistral-vibe
 exit 0
 
@@ -7173,7 +7173,7 @@ $ tokenjuice doctor mistral-vibe
 [stdout] instructions path: <SANDBOX>/project/AGENTS.md
 [stdout] health: ok
 [stdout] advisories:
-[stdout] - Mistral Vibe support is beta and instruction-based; Vibe loads root AGENTS.md but still owns command execution.
+[stdout] - Mistral Vibe support is beta and instruction-based. Vibe loads AGENTS.md in trusted projects. Check tokenjuice --version inside Vibe's shell.
 [stdout] repair: tokenjuice install mistral-vibe
 exit 0
 
@@ -7183,7 +7183,7 @@ $ tokenjuice doctor mistral-vibe --format json
   "status": "ok",
   "issues": [],
   "advisories": [
-    "Mistral Vibe support is beta and instruction-based; Vibe loads root AGENTS.md but still owns command execution."
+    "Mistral Vibe support is beta and instruction-based. Vibe loads AGENTS.md in trusted projects. Check tokenjuice --version inside Vibe's shell."
   ],
   "fixCommand": "tokenjuice install mistral-vibe",
   "checkedPaths": [],
@@ -7216,7 +7216,7 @@ $ tokenjuice doctor mistral-vibe
 [stdout] issues:
 [stdout] - tokenjuice Mistral Vibe instructions are not installed
 [stdout] advisories:
-[stdout] - Mistral Vibe support is beta and instruction-based; Vibe loads root AGENTS.md but still owns command execution.
+[stdout] - Mistral Vibe support is beta and instruction-based. Vibe loads AGENTS.md in trusted projects. Check tokenjuice --version inside Vibe's shell.
 [stdout] repair: tokenjuice install mistral-vibe
 exit 0
 "
@@ -7229,7 +7229,7 @@ exports[`host CLI commands > install, doctor, and uninstall mistralvibe 1`] = `
 [stdout] issues:
 [stdout] - tokenjuice Mistral Vibe instructions are not installed
 [stdout] advisories:
-[stdout] - Mistral Vibe support is beta and instruction-based; Vibe loads root AGENTS.md but still owns command execution.
+[stdout] - Mistral Vibe support is beta and instruction-based. Vibe loads AGENTS.md in trusted projects. Check tokenjuice --version inside Vibe's shell.
 [stdout] repair: tokenjuice install mistral-vibe
 exit 0
 
@@ -7246,7 +7246,7 @@ $ tokenjuice doctor mistralvibe
 [stdout] instructions path: <SANDBOX>/project/AGENTS.md
 [stdout] health: ok
 [stdout] advisories:
-[stdout] - Mistral Vibe support is beta and instruction-based; Vibe loads root AGENTS.md but still owns command execution.
+[stdout] - Mistral Vibe support is beta and instruction-based. Vibe loads AGENTS.md in trusted projects. Check tokenjuice --version inside Vibe's shell.
 [stdout] repair: tokenjuice install mistral-vibe
 exit 0
 
@@ -7256,7 +7256,7 @@ $ tokenjuice doctor mistralvibe --format json
   "status": "ok",
   "issues": [],
   "advisories": [
-    "Mistral Vibe support is beta and instruction-based; Vibe loads root AGENTS.md but still owns command execution."
+    "Mistral Vibe support is beta and instruction-based. Vibe loads AGENTS.md in trusted projects. Check tokenjuice --version inside Vibe's shell."
   ],
   "fixCommand": "tokenjuice install mistral-vibe",
   "checkedPaths": [],
@@ -7289,7 +7289,7 @@ $ tokenjuice doctor mistralvibe
 [stdout] issues:
 [stdout] - tokenjuice Mistral Vibe instructions are not installed
 [stdout] advisories:
-[stdout] - Mistral Vibe support is beta and instruction-based; Vibe loads root AGENTS.md but still owns command execution.
+[stdout] - Mistral Vibe support is beta and instruction-based. Vibe loads AGENTS.md in trusted projects. Check tokenjuice --version inside Vibe's shell.
 [stdout] repair: tokenjuice install mistral-vibe
 exit 0
 "

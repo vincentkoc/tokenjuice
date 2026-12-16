@@ -21,7 +21,7 @@ export type MistralVibeDoctorReport = InstructionsDoctorReport;
 const TOKENJUICE_MISTRAL_VIBE_FIX_COMMAND = "tokenjuice install mistral-vibe";
 const TOKENJUICE_MISTRAL_VIBE_BEGIN = "<!-- tokenjuice:mistral-vibe begin -->";
 const TOKENJUICE_MISTRAL_VIBE_END = "<!-- tokenjuice:mistral-vibe end -->";
-const TOKENJUICE_MISTRAL_VIBE_ADVISORY = "Mistral Vibe support is beta and instruction-based; Vibe loads root AGENTS.md but still owns command execution.";
+const TOKENJUICE_MISTRAL_VIBE_ADVISORY = "Mistral Vibe support is beta and instruction-based. Vibe loads AGENTS.md in trusted projects. Check tokenjuice --version inside Vibe's shell.";
 
 const resolveProjectDir = createProjectDirResolver("MISTRAL_VIBE_PROJECT_DIR");
 

@@ -137,6 +137,8 @@ describe("mistral vibe instructions", () => {
 
     expect(installed.status).toBe("ok");
     expect(installed.advisories[0]).toContain("instruction-based");
+    expect(installed.advisories[0]).toContain("trusted projects");
+    expect(installed.advisories[0]).toContain("tokenjuice --version");
 
     const removed = await uninstallMistralVibeInstructions(instructionsPath);
     const disabled = await doctorMistralVibeInstructions(instructionsPath);

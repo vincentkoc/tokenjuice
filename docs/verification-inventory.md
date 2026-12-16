@@ -109,7 +109,7 @@ CLI compatibility; they are not E2E evidence.
 | [`kiro`](kiro-integration.md) | [File contract](../test/hosts/kiro.test.ts) | Unqualified; see guide. |
 | [`kilo`](kilo-integration.md) | [File contract](../test/hosts/kilo.test.ts) | Unqualified; see guide. |
 | [`mcp-agent`](mcp-agent-integration.md), `mcpagent` | [File contract](../test/hosts/mcp-agent.test.ts) | Unqualified; see guide. |
-| [`mistral-vibe`](mistral-vibe-integration.md), `mistralvibe` | [File contract](../test/hosts/mistral-vibe.test.ts) | Unqualified; see guide. |
+| [`mistral-vibe`](mistral-vibe-integration.md), `mistralvibe` | [Native fixture](../scripts/mistral-vibe-e2e.mjs) | Vibe 3.2.4 with project trust, explicit wrapping and a local scripted model. |
 | [`mimo-code`](mimo-code-integration.md) | [Native fixture](../scripts/mimo-e2e.mjs) | Pinned `0.1.18` CLI and loopback provider on macOS arm64 and in Linux x64 CI. |
 | [`mini-swe-agent`](mini-swe-agent-integration.md), `mini-sweagent` | [Native fixture](../scripts/mini-swe-agent-e2e.mjs) | CLI 2.4.6 with the installed observation template and a local scripted model. |
 | [`swe-agent`](swe-agent-integration.md), `sweagent` | [File contract](../test/hosts/swe-agent.test.ts) | Unqualified; see guide. |

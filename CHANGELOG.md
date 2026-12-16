@@ -47,6 +47,7 @@
 - Keep Oxfmt’s check result and configuration notices. Shorten long Knip unused-file inventories while retaining counts and hints.
 - Keep command arguments out of artifact statistics, including the command selected during rule matching.
 - Count simple one-column `eza` listings without shortening long-format output or errors.
+- Restore replaced Bito guidelines on uninstall. Keep the config reference when the guideline has local edits or its backup cannot be verified.
 - Keep the verdict for clean Ruff and ty checks, including `uv run`. Preserve diffs, findings, fixes and structured output.
 - Preserve previous Claude Code settings backups and skip the write when the installed hook already matches.
 - Use the Vite 8.4.1 development dependency already pinned in the manifest. Remove the older override that forced Vitest to use 8.3.5.

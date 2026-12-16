@@ -3,6 +3,7 @@ import { dirname, join, resolve } from "node:path";
 
 import { createSymlinkGuard, rejectSymlinkPathComponents, isInsideOrEqual, realpathExistingAncestor } from "../shared/path-ancestors.js";
 
+import { installDedicatedInstruction, uninstallDedicatedInstruction } from "../shared/dedicated-instruction.js";
 import { createProjectDirResolver } from "../shared/project-root.js";
 
 import {
@@ -20,8 +21,6 @@ import {
   assertSafeInstructionBackupPath,
   collectGuidanceIssues,
   readInstructionFile,
-  removeInstructionFile,
-  writeInstructionFile,
 } from "../shared/instruction-file.js";
 
 export type BitoGuidelinesOptions = {
@@ -249,8 +248,17 @@ export async function installBitoGuidelines(options: BitoGuidelinesOptions = {})
 
   await assertSafeInstructionBackupPath(paths.configPath);
   await assertSafeInstructionBackupPath(paths.guidelinesPath);
-  const guidelines = await writeInstructionFile(paths.guidelinesPath, TOKENJUICE_BITO_GUIDELINES);
-  const config = await installMarkerDelimitedBlock(paths.configPath, TOKENJUICE_BITO_CONFIG);
+  const previous = await readInstructionFile(paths.guidelinesPath);
+  const guidelines = await installDedicatedInstruction(paths.guidelinesPath, TOKENJUICE_BITO_GUIDELINES);
+  let config;
+  try {
+    config = await installMarkerDelimitedBlock(paths.configPath, TOKENJUICE_BITO_CONFIG);
+  } catch (error) {
+    if (!previous.exists || guidelines.backupPath) {
+      await uninstallDedicatedInstruction(paths.guidelinesPath, TOKENJUICE_BITO_GUIDELINES);
+    }
+    throw error;
+  }
   return {
     configPath: config.filePath,
     guidelinesPath: guidelines.filePath,
@@ -269,12 +277,17 @@ export async function uninstallBitoGuidelines(options: BitoGuidelinesOptions = {
     );
   }
 
-  const config = await uninstallMarkerDelimitedBlock(paths.configPath, TOKENJUICE_BITO_CONFIG);
   const existingGuidelines = await readInstructionFile(paths.guidelinesPath);
-  const guidelines = existingGuidelines.exists && hasTokenjuiceGuidelinesMarker(existingGuidelines.text)
-    ? await removeInstructionFile(paths.guidelinesPath)
-    : { filePath: paths.guidelinesPath, removed: false };
-  return { configPath: paths.configPath, guidelinesPath: paths.guidelinesPath, removed: config.removed || guidelines.removed };
+  if (!existingGuidelines.exists) {
+    const config = await uninstallMarkerDelimitedBlock(paths.configPath, TOKENJUICE_BITO_CONFIG);
+    return { ...paths, removed: config.removed };
+  }
+  const guidelines = await uninstallDedicatedInstruction(paths.guidelinesPath, TOKENJUICE_BITO_GUIDELINES, {
+    async beforeRemove() {
+      await uninstallMarkerDelimitedBlock(paths.configPath, TOKENJUICE_BITO_CONFIG);
+    },
+  });
+  return { ...paths, removed: guidelines.removed };
 }
 
 export async function doctorBitoGuidelines(options: BitoGuidelinesOptions = {}): Promise<BitoDoctorReport> {

@@ -253,7 +253,8 @@ Statistics use bounded metadata segments. `tokenjuice stats --limit 1000` report
 Set `TOKENJUICE_STATS=off` or pass `--no-stats` to disable metadata and hook-debug telemetry writes.
 
 Rules load from built-ins, `~/.config/tokenjuice/rules`, and `.tokenjuice/rules`.
-Later layers override earlier rules by ID. See [rule authoring](docs/rules.md).
+Later layers override earlier rules by ID. See [built-in checks for Lean, TLA+ and development tools](docs/rules.md#built-in-checks-and-proof-tools)
+or [write your own rule](docs/rules.md#shape).
 
 ## docs
 

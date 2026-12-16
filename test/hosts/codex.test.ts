@@ -371,7 +371,7 @@ require("node:fs").writeFileSync(${JSON.stringify(commandMarker)}, "called");
     await uninstallCodexHook(path);
     expect(existsSync(path)).toBe(false);
     const original = '{"hooks":{}, "other":"keep"}\n';
-    await writeFile(path, original);
+    await writeFile(path, original, { flag: "wx" });
     expect((await uninstallCodexHook(path)).backupPath).toBeUndefined();
     expect(await readFile(path, "utf8")).toBe(original);
     expect(existsSync(`${path}.bak`)).toBe(false);

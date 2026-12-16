@@ -306,7 +306,7 @@ See the [OMP guide](omp-integration.md) for the supported scope.
 
 ### MiMo Code session acceptance
 
-`node scripts/mimo-e2e.mjs /path/to/mimo` runs native MiMo Code 0.1.17 with an
+`node scripts/mimo-e2e.mjs /path/to/mimo` runs native MiMo Code 0.1.18 with an
 isolated home, config directory and Git workspace. CI verifies the official
 Linux x64 archive digest. A loopback OpenAI-compatible endpoint requests fixed
 Bash commands in baseline, installed and uninstalled sessions. Assertions check

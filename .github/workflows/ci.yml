@@ -133,8 +133,8 @@ jobs:
 
       - name: Extract pinned MiMo Code host
         run: |
-          curl --fail --location --retry 3 --output "$RUNNER_TEMP/mimo.tar.gz" https://github.com/XiaomiMiMo/MiMo-Code/releases/download/v0.1.17/mimocode-linux-x64.tar.gz
-          printf '%s  %s\n' 0e08c70e20a67995f0da7ed32af28a8f3621e7269213db6f29fd26cb64cd52b0 "$RUNNER_TEMP/mimo.tar.gz" | sha256sum --check --status
+          curl --fail --location --retry 3 --output "$RUNNER_TEMP/mimo.tar.gz" https://github.com/XiaomiMiMo/MiMo-Code/releases/download/v0.1.18/mimocode-linux-x64.tar.gz
+          printf '%s  %s\n' 89774d40aa5b9c298b2532781a9f682b895663534ef8943f93471e436a3ad854 "$RUNNER_TEMP/mimo.tar.gz" | sha256sum --check --status
           mkdir -p "$RUNNER_TEMP/tokenjuice-mimo"
           tar -xzf "$RUNNER_TEMP/mimo.tar.gz" -C "$RUNNER_TEMP/tokenjuice-mimo"
 

@@ -1,35 +1,33 @@
 # Aether integration
 
-`tokenjuice install aether` writes `.aether/tokenjuice.md` and adds that prompt
-source to every configured agent in `.aether/settings.json`.
+`tokenjuice install aether` writes `.aether/tokenjuice.md` and registers that
+file as a prompt source in `.aether/settings.json`. The project needs an
+Aether settings file before install.
 
-```bash
+```sh
 tokenjuice install aether
 tokenjuice doctor aether
+aether show-prompt -a Default
 ```
 
-The Aether project must already have `.aether/settings.json`; run `aether` once
-first if the project has not been initialized. After install, verify the active
-agent prompt:
+Replace `Default` with the name of your agent. Check its assembled prompt for
+`tokenjuice wrap -- <command>` and `tokenjuice wrap --raw -- <command>`.
 
-```bash
-aether show-prompt -a <agent>
-```
+## How Aether loads the guidance
 
-## behavior
+Tokenjuice appends the source to the top-level `prompts` list when one exists.
+Agents without their own list inherit it. Tokenjuice also adds the source to
+explicit per-agent lists and creates a list for an agent that has neither.
+Existing entries stay in place. Set `AETHER_PROJECT_DIR` to target a different
+project root.
 
-- Existing `.aether/tokenjuice.md` and `.aether/settings.json` content is backed
-  up before install.
-- Each configured agent gets `.aether/tokenjuice.md` appended to its `prompts`
-  array when missing.
-- `tokenjuice uninstall aether` removes the prompt source reference from
-  configured agents and deletes `.aether/tokenjuice.md`.
-- `AETHER_PROJECT_DIR` can point tests or managed installs at another project
-  root.
+`tokenjuice uninstall aether` removes the prompt references added by install.
+References that predate the install can keep the file in use. Check the
+assembled prompt again after removal.
 
-## limits
+## Verification
 
-Aether prompt sources are model instructions, not command hooks. This integration
-does not intercept shell output; it gives Aether agents stable guidance to use
-`tokenjuice wrap -- <command>` for noisy terminal commands and
-`tokenjuice wrap --raw -- <command>` when exact bytes are required.
+The [native fixture](../scripts/instruction-generation-e2e.mjs) uses Aether
+0.10.15 with the minimal Anthropic preset and its `Default` agent. It checks
+the output of `aether show-prompt` before install, after install and after
+removal. Aether receives an instruction. The agent decides when to follow it.

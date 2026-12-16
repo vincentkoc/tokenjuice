@@ -36,18 +36,18 @@ CLI compatibility; they are not E2E evidence.
 | [`snow-cli`](snow-cli-integration.md) | [Native fixture](../scripts/snow-cli-e2e.mjs) | Pinned Snow CLI; see the guide for the tested command and output boundaries. |
 | [`zcode`](zcode-integration.md) | [File and runtime contract](../test/hosts/zcode.test.ts), [native fixture](../scripts/zcode-e2e.mjs) | Pinned 3.18.2 macOS agent: discovery, model-visible output, cwd and uninstall; see guide for limits. |
 | [`adal`](adal-integration.md) | [File contract](../test/hosts/adal.test.ts) | Unqualified; see guide. |
-| [`aether`](aether-integration.md) | [File contract](../test/hosts/aether.test.ts) | Unqualified; see guide. |
+| [`aether`](aether-integration.md) | [File contract](../test/hosts/aether.test.ts) | [Generated guidance](../scripts/instruction-generation-e2e.mjs) · Aether 0.10.15 shows the guidance in the minimal preset’s Default prompt. |
 | [`aider`](aider-integration.md) | [File contract](../test/hosts/aider.test.ts) | [Native Aider 0.86.2](../scripts/aider-e2e.mjs) checks default prompts, both ways to load the convention and removal. Model adherence remains unqualified. |
 | [`aictl`](aictl-integration.md) | [File contract](../test/hosts/aictl.test.ts) | Unqualified; see guide. |
 | [`ai-memory-protocol`](ai-memory-protocol-integration.md), `aimemoryprotocol` | [File contract](../test/hosts/ai-memory-protocol.test.ts) | Unqualified; see guide. |
-| [`agent-layer`](agent-layer-integration.md) | [File contract](../test/hosts/agent-layer.test.ts) | Unqualified; see guide. |
+| [`agent-layer`](agent-layer-integration.md) | [File contract](../test/hosts/agent-layer.test.ts) | [Generated guidance](../scripts/instruction-generation-e2e.mjs) · Agent Layer 1.9.5 syncs an explicitly ordered local instruction to Codex. |
 | [`agentinit`](agentinit-integration.md), `agent-init` | [File contract](../test/hosts/agentinit.test.ts) | Unqualified; see guide. |
 | [`agentlink`](agentlink-integration.md) | [File contract](../test/hosts/agentlink.test.ts) | Unqualified; see guide. |
 | [`agentloom`](agentloom-integration.md) | [File contract](../test/hosts/agentloom.test.ts) | Unqualified; see guide. |
 | [`agents-cli`](agents-cli-integration.md) | [File contract](../test/hosts/agents-cli.test.ts) | Unqualified; see guide. |
 | [`agents-md`](agents-md-integration.md), `agentsmd` | [File contract](../test/hosts/agents-md.test.ts) | Unqualified; see guide. |
 | [`agentsge`](agentsge-integration.md) | [File contract](../test/hosts/agentsge.test.ts) | Unqualified; see guide. |
-| [`agentsmesh`](agentsmesh-integration.md) | [File contract](../test/hosts/agentsmesh.test.ts) | Unqualified; see guide. |
+| [`agentsmesh`](agentsmesh-integration.md) | [File contract](../test/hosts/agentsmesh.test.ts) | [Generated guidance](../scripts/instruction-generation-e2e.mjs) · AgentsMesh 0.44.0 generates Codex CLI instructions. |
 | [`amazon-q`](amazon-q-integration.md) | [File contract](../test/hosts/amazon-q.test.ts) | Unqualified; see guide. |
 | [`atomcode`](atomcode-integration.md) | [File contract](../test/hosts/atomcode.test.ts) | Project skill; native execution unqualified. |
 | [`amp`](amp-integration.md) | [File contract](../test/hosts/amp.test.ts) | Unqualified; see guide. |
@@ -138,7 +138,7 @@ CLI compatibility; they are not E2E evidence.
 | [`opencode-v2`](opencode-v2-integration.md) | [Native fixture](../scripts/opencode-v2-e2e.mjs) | Pinned CLI only; see the fixture and guide. |
 | [`roo`](roo-integration.md) | [File contract](../test/hosts/roo.test.ts) | Unqualified; see guide. |
 | [`rovo`](rovo-integration.md), `rovo-dev` | [File contract](../test/hosts/rovo.test.ts) | Unqualified; see guide. |
-| [`ruler`](ruler-integration.md) | [File contract](../test/hosts/ruler.test.ts) | Unqualified; see guide. |
+| [`ruler`](ruler-integration.md) | [File contract](../test/hosts/ruler.test.ts) | [Generated guidance](../scripts/instruction-generation-e2e.mjs) · Ruler 0.3.46 generates local Codex instructions. |
 | [`tabnine`](tabnine-integration.md) | [File contract](../test/hosts/tabnine.test.ts) | Unqualified; see guide. |
 | [`tabby`](tabby-integration.md) | [File contract](../test/hosts/tabby.test.ts) | Unqualified; see guide. |
 | [`trae`](trae-integration.md) | [File contract](../test/hosts/trae.test.ts) | Unqualified; see guide. |
@@ -163,6 +163,26 @@ CLI compatibility; they are not E2E evidence.
 | [Doubao Work](doubao-work-integration.md) | Packaged skill metadata only; personal importer and tool execution unqualified. |
 | [AutoClaw](autoclaw-integration.md) | Copyable workflow only; custom-skill creation/loading and runtime execution unqualified. |
 | [QClaw](qclaw-migration.md) | Migration guidance only; account migration does not qualify WorkBuddy. |
+
+## Generated guidance
+
+Run the [four-host fixture](../scripts/instruction-generation-e2e.mjs) on
+macOS in a disposable environment with outbound networking disabled. Build
+Tokenjuice first, then pass the executable paths for the versions in the
+table, in this order.
+
+```sh
+pnpm build
+node scripts/instruction-generation-e2e.mjs /path/to/aether /path/to/al /path/to/agentsmesh /path/to/ruler
+```
+
+The fixture creates a project per host. For Agent Layer it adds the local
+selector before install and removes the selector before uninstall. It checks
+that each source file appears and is later deleted. The original project
+instruction must survive both changes. The fixture looks for both wrap
+commands in the assembled Aether prompt or generated
+`AGENTS.md` only while the source is installed. These checks do not exercise a model or establish that it will
+follow the instructions.
 
 ## Finish native acceptance
 

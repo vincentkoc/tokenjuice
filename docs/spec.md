@@ -205,6 +205,14 @@ tokenjuice uninstall claude-code
 ```
 
 Install and uninstall preserve unrelated configuration within each adapter's documented ownership boundary.
+
+Pi records the backup filename suffix and checksum in the generated extension.
+When no extension existed before install, uninstall leaves old backups alone.
+If the recorded backup is missing or changed, reinstall and uninstall stop
+before replacing the extension. Restore the original backup bytes before
+retrying. Older generated extensions without this marker retain their previous
+lookup behavior.
+
 `doctor hooks` checks installed wiring, including stale Homebrew paths. A successful check does not establish native host execution.
 CodeBuddy doctor verifies persisted config, not active-session activation.
 Follow the [CodeBuddy activation steps](codebuddy-integration.md) after an external configuration change.

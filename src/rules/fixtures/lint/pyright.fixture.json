@@ -1,0 +1,16 @@
+{
+  "id": "lint-pyright-basic",
+  "ruleId": "lint/pyright",
+  "input": {
+    "toolName": "exec",
+    "command": "basedpyright --verbose src",
+    "combinedText": "Auto-excluding **/node_modules\nExecution environment: python\n  Python version: 3.14\n  Search paths:\n    /project/.venv/site-packages\nFound 2 source files\nbasedpyright 1.40.2\n0 errors, 0 warnings, 0 notes\nCompleted in 0.51sec\n",
+    "exitCode": 0
+  },
+  "expect": {
+    "matchedReducer": "lint/pyright",
+    "family": "pyright",
+    "contains": ["Python version: 3.14", "Found 2 source files", "0 errors, 0 warnings, 0 notes"],
+    "excludes": ["site-packages", "Auto-excluding"]
+  }
+}

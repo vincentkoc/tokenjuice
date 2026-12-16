@@ -1,0 +1,15 @@
+{
+  "id": "lint-pyright-warning",
+  "ruleId": "lint/pyright",
+  "input": {
+    "toolName": "exec",
+    "command": "basedpyright --verbose src",
+    "combinedText": "Found 1 source file\n/project/src/demo.py\n  /project/src/demo.py:1:5 - warning: Return type is unknown (reportUnknownParameterType)\n0 errors, 1 warning, 0 notes\nCompleted in 0.2sec\n",
+    "exitCode": 0
+  },
+  "expect": {
+    "matchedReducer": "lint/pyright",
+    "family": "pyright",
+    "inlineText": "Found 1 source file\n/project/src/demo.py\n  /project/src/demo.py:1:5 - warning: Return type is unknown (reportUnknownParameterType)\n0 errors, 1 warning, 0 notes\nCompleted in 0.2sec\n"
+  }
+}

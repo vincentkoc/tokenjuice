@@ -1,0 +1,41 @@
+{
+  "id": "lint/mypy",
+  "family": "mypy",
+  "description": "Retain mypy configuration, version and success total while discarding verbose cache walks.",
+  "match": {
+    "toolNames": ["exec"],
+    "argvPrefixes": [
+      ["mypy"],
+      ["python", "-m", "mypy"],
+      ["python3", "-m", "mypy"],
+      ["uv", "run", "mypy"],
+      ["uvx", "mypy"]
+    ]
+  },
+  "passthrough": {
+    "unlessSuccessful": true,
+    "unlessOutputMatches": "^Success: no issues found in \\d+ source files?$",
+    "flags": [
+      "--output",
+      "-O",
+      "--show-traceback",
+      "--junit-xml",
+      "--dump-type-stats",
+      "--inferstats",
+      "--any-exprs-report",
+      "--help-hidden"
+    ],
+    "unlessEveryLineMatches": ["LOG: .+", "LOG:", "Success: no issues found in \\d+ source files?"]
+  },
+  "transforms": {
+    "stripAnsi": true,
+    "trimEmptyEdges": true
+  },
+  "filters": {
+    "keepPatterns": ["^LOG:\\s+(?:Mypy Version|Config File|Build finished)", "^Success:"]
+  },
+  "summarize": {
+    "head": 4,
+    "tail": 4
+  }
+}

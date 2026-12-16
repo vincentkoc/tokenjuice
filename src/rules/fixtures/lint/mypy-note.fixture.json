@@ -1,0 +1,15 @@
+{
+  "id": "lint-mypy-note",
+  "ruleId": "lint/mypy",
+  "input": {
+    "toolName": "exec",
+    "command": "mypy -v src",
+    "combinedText": "LOG:  Mypy Version: 2.4.1\nsrc/demo.py:5: note: Revealed type is \"builtins.int\"\nSuccess: no issues found in 1 source file\n",
+    "exitCode": 0
+  },
+  "expect": {
+    "matchedReducer": "lint/mypy",
+    "family": "mypy",
+    "inlineText": "LOG:  Mypy Version: 2.4.1\nsrc/demo.py:5: note: Revealed type is \"builtins.int\"\nSuccess: no issues found in 1 source file\n"
+  }
+}

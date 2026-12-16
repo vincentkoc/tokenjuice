@@ -111,7 +111,7 @@ CLI compatibility; they are not E2E evidence.
 | [`mcp-agent`](mcp-agent-integration.md), `mcpagent` | [File contract](../test/hosts/mcp-agent.test.ts) | Unqualified; see guide. |
 | [`mistral-vibe`](mistral-vibe-integration.md), `mistralvibe` | [File contract](../test/hosts/mistral-vibe.test.ts) | Unqualified; see guide. |
 | [`mimo-code`](mimo-code-integration.md) | [Native fixture](../scripts/mimo-e2e.mjs) | Pinned `0.1.18` CLI and loopback provider on macOS arm64 and in Linux x64 CI. |
-| [`mini-swe-agent`](mini-swe-agent-integration.md), `mini-sweagent` | [File contract](../test/hosts/mini-swe-agent.test.ts) | Unqualified; see guide. |
+| [`mini-swe-agent`](mini-swe-agent-integration.md), `mini-sweagent` | [Native fixture](../scripts/mini-swe-agent-e2e.mjs) | CLI 2.4.6 with the installed observation template and a local scripted model. |
 | [`swe-agent`](swe-agent-integration.md), `sweagent` | [File contract](../test/hosts/swe-agent.test.ts) | Unqualified; see guide. |
 | [`stagewise`](stagewise-integration.md) | [File contract](../test/hosts/stagewise.test.ts) | Unqualified; see guide. |
 | [`muse-code`](muse-code-integration.md) | [File contract](../test/hosts/muse-code.test.ts) | Unqualified; project skill guidance only. |

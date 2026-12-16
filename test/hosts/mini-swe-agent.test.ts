@@ -108,6 +108,11 @@ describe("mini-SWE-agent config", () => {
     expect(config).toContain("tokenjuice mini-SWE-agent observation compaction guidance");
     expect(config).toContain("model:");
     expect(config).toContain("observation_template");
+    expect(config).toContain("output.output | length <= 10000");
+    expect(config).toContain("output.output | tojson");
+    expect(config).toContain("output.output[:5000] | tojson");
+    expect(config).toContain("output.output[-5000:] | tojson");
+    expect(config).toContain("output.exception_info | tojson");
     expect(config).toContain("tokenjuice wrap -- <command>");
     expect(config).toContain("tokenjuice wrap --raw -- <command>");
     expect(config).toContain("mini -c mini.yaml -c .mini-swe-agent/tokenjuice.yaml");
@@ -205,6 +210,28 @@ describe("mini-SWE-agent config", () => {
 
     expect(removed.removed).toBe(true);
     expect(disabled.status).toBe("disabled");
+  });
+
+  it("recognizes the legacy XML fragment and repairs it on reinstall", async () => {
+    const home = await createTempDir();
+    const configPath = join(home, "tokenjuice.yaml");
+    const original = [
+      "# tokenjuice mini-SWE-agent observation compaction guidance",
+      "# Load with: mini -c mini.yaml -c .mini-swe-agent/tokenjuice.yaml",
+      "model:",
+      "  observation_template: |",
+      "    <returncode>{{ output.returncode }}</returncode>",
+      "    <output>{{ output.output }}</output>",
+      "    tokenjuice wrap -- <command>",
+      "    tokenjuice wrap --raw -- <command>",
+    ].join("\n");
+    await writeFile(configPath, original);
+    const stale = await doctorMiniSweAgentConfig(configPath);
+    expect(stale.status).toBe("broken");
+    expect(stale.issues).toEqual(["configured mini-SWE-agent config is missing JSON observation encoding"]);
+
+    await installMiniSweAgentConfig(configPath);
+    expect((await doctorMiniSweAgentConfig(configPath)).status).toBe("ok");
   });
 
   it("reports broken configs when required guidance is stale", async () => {

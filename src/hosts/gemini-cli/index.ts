@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto";
-import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
+import { mkdir, rename, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { homedir } from "node:os";
 
-import { findHookCommand, removeHookEntriesFromEvent } from "../shared/hooks-json-file.js";
+import { findHookCommand, loadHooksForInstall, removeHookEntriesFromEvent } from "../shared/hooks-json-file.js";
 import { readStringField } from "../../core/record-fields.js";
 import { readPositiveIntegerEnv } from "../../core/env.js";
 import { compactBashResult } from "../../core/integrations/compact-bash-result.js";
@@ -50,20 +50,6 @@ function getGeminiCliHome(): string {
 
 function getDefaultSettingsPath(): string {
   return join(getGeminiCliHome(), "settings.json");
-}
-
-async function loadGeminiSettingsWithBackup(settingsPath: string): Promise<{ config: GeminiSettings; backupPath?: string }> {
-  try {
-    const rawText = await readFile(settingsPath, "utf8");
-    const backupPath = `${settingsPath}.bak`;
-    await writeFile(backupPath, rawText, "utf8");
-    return { config: sanitizeGeminiSettings(JSON.parse(rawText) as unknown), backupPath };
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") {
-      return { config: { hooks: {} } };
-    }
-    throw error;
-  }
 }
 
 async function writeGeminiSettings(settingsPath: string, config: GeminiSettings): Promise<void> {
@@ -125,11 +111,11 @@ export async function installGeminiCliHook(
   if (process.platform === "win32") {
     throw new Error("Gemini CLI pre-tool wrapping requires a POSIX shell; run Gemini CLI and tokenjuice in WSL.");
   }
-  const { config, backupPath } = await loadGeminiSettingsWithBackup(settingsPath);
+  const { config, save } = await loadHooksForInstall(settingsPath, "Gemini CLI settings", sanitizeGeminiSettings);
   const command = await buildWrapLauncherHookCommand({ ...options, subcommand: TOKENJUICE_GEMINI_CLI_SUBCOMMAND, hostName: "gemini-cli" });
   removeTokenjuiceGeminiHooks(config);
   config.hooks.BeforeTool = [...getHookGroups(config, "BeforeTool"), createGeminiCliHook(command)];
-  await writeGeminiSettings(settingsPath, config);
+  const backupPath = await save();
   return {
     settingsPath,
     ...(backupPath ? { backupPath } : {}),

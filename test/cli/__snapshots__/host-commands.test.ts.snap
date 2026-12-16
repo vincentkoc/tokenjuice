@@ -7887,7 +7887,7 @@ exports[`host CLI commands > install, doctor, and uninstall opencode-v2 1`] = `
 [stdout] issues:
 [stdout] - OpenCode V2 plugin is not installed
 [stdout] advisories:
-[stdout] - OpenCode V2 support is beta, pinned to v2.0.18. Doctor checks the plugin file, not server loading or execution.
+[stdout] - OpenCode V2 support is beta. Doctor checks the plugin file. Verify loading and execution in a fresh session.
 [stdout] repair: tokenjuice install opencode-v2
 exit 0
 
@@ -7903,7 +7903,7 @@ $ tokenjuice doctor opencode-v2
 [stdout] extension path: <SANDBOX>/home/.config/opencode/plugins/tokenjuice-v2/index.js
 [stdout] health: ok
 [stdout] advisories:
-[stdout] - OpenCode V2 support is beta, pinned to v2.0.18. Doctor checks the plugin file, not server loading or execution.
+[stdout] - OpenCode V2 support is beta. Doctor checks the plugin file. Verify loading and execution in a fresh session.
 [stdout] repair: tokenjuice install opencode-v2
 exit 0
 
@@ -7912,7 +7912,7 @@ $ tokenjuice doctor opencode-v2 --format json
   "extensionPath": "<SANDBOX>/home/.config/opencode/plugins/tokenjuice-v2/index.js",
   "fixCommand": "tokenjuice install opencode-v2",
   "advisories": [
-    "OpenCode V2 support is beta, pinned to v2.0.18. Doctor checks the plugin file, not server loading or execution."
+    "OpenCode V2 support is beta. Doctor checks the plugin file. Verify loading and execution in a fresh session."
   ],
   "checkedPaths": [
     "<SANDBOX>/home/.config/opencode/plugins/tokenjuice-v2/index.js"
@@ -7947,7 +7947,7 @@ $ tokenjuice doctor opencode-v2
 [stdout] issues:
 [stdout] - OpenCode V2 plugin is not installed
 [stdout] advisories:
-[stdout] - OpenCode V2 support is beta, pinned to v2.0.18. Doctor checks the plugin file, not server loading or execution.
+[stdout] - OpenCode V2 support is beta. Doctor checks the plugin file. Verify loading and execution in a fresh session.
 [stdout] repair: tokenjuice install opencode-v2
 exit 0
 "

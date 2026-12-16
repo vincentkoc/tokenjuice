@@ -20,6 +20,7 @@ export {
   getCommandName,
   getGitSubcommand,
   isFileContentInspectionCommand,
+  isRawTokenjuiceWrap,
   isRepositoryInspectionCommand,
   isVerbatimConfigInspectionCommand,
   normalizeCommandSignature,

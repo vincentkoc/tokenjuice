@@ -2171,7 +2171,10 @@ describe("runCodexPostToolUseHook", () => {
     expect(stderr).toBe("");
   });
 
-  it("honors tokenjuice raw bypass commands without re-compacting them", async () => {
+  it.each([
+    "tokenjuice wrap --raw -- bash -lc 'git show HEAD --stat'",
+    "node '/workspace/local build/dist/cli/main.js' wrap --full -- git show HEAD --stat",
+  ])("honors raw output without re-compacting it for %s", async (command) => {
     const home = await createTempDir();
     process.env.CODEX_HOME = home;
 
@@ -2179,7 +2182,7 @@ describe("runCodexPostToolUseHook", () => {
       hook_event_name: "PostToolUse",
       tool_name: "Bash",
       tool_input: {
-        command: "tokenjuice wrap --raw -- bash -lc 'git show HEAD --stat'",
+        command,
       },
       tool_response: [
         "commit abcdef",

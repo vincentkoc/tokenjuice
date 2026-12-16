@@ -14,6 +14,12 @@ function fixture() {
       content: [{ type: "text", text: stdout, extra: 9 }], metadata: { status: "completed", exit: 0, truncated: false }, extra: 11 } };
 }
 
+function v25Fixture() {
+  const event = fixture();
+  return { ...event, codemode: false,
+    result: { ...event.result, output: { exitCode: 0, wallTimeSeconds: 0.003, output: stdout } } };
+}
+
 describe("OpenCode V2 tool result plugin", () => {
   it("registers the V2 object API and disposes its hook", async () => {
     const dispose = vi.fn<() => Promise<void>>(async () => {});
@@ -40,6 +46,36 @@ describe("OpenCode V2 tool result plugin", () => {
     expect(original).toEqual(snapshot);
   });
 
+  it("uses V2.5 metadata to confirm completion and preserves native exit and timing fields", async () => {
+    const event = v25Fixture();
+    const original = event.result;
+    await onOpenCodeV2ToolResult(event);
+    expect(event.result.output.output.length).toBeLessThan(stdout.length);
+    expect(event.result.output).toEqual({ ...original.output, output: event.result.content[0]?.text });
+    expect(event.result.metadata).toBe(original.metadata);
+    expect(original.output.output).toBe(stdout);
+  });
+
+  it("leaves incomplete and conflicting V2.5 results untouched", async () => {
+    const event = v25Fixture();
+    const { output, metadata } = event.result;
+    const variants = [
+      ...[{ exitCode: null }, { exitCode: 7 }, { exit: 1 }, { signal: "SIGTERM" }, { pid: 33 },
+        { killed: "process stopped" }, { shellID: "background" }, { fullOutputPath: "partial.txt" },
+      ].map((patch) => ({ output: { ...output, ...patch } })),
+      ...[{ status: "running" }, { exit: 7 }, { timeout: true }, { truncated: true },
+        { truncated: undefined }, { exit: undefined }, { status: undefined }, { shellID: "background" },
+      ].map((patch) => ({ metadata: { ...metadata, ...patch } })),
+      { metadata: undefined },
+    ];
+    for (const variant of variants) {
+      const original = { ...event.result, ...variant };
+      const input = { ...event, result: original };
+      await onOpenCodeV2ToolResult(input);
+      expect(input.result).toBe(original);
+    }
+  });
+
   it.each([{ exit: 7 }, { signal: "SIGTERM" }, { timeout: true }, { truncated: true },
     { status: "running" }, { shellID: "background-id" }, { exit: undefined },
   ])("keeps unsuccessful, truncated and background output: %j", async (patch) => {
@@ -62,7 +98,7 @@ describe("OpenCode V2 tool result plugin", () => {
 
   it("preserves error events, unrelated tools, background inputs and altered content", async () => {
     const event = fixture();
-    const inputs = [null, [], { ...event, tool: "bash" }, { ...event, status: "error", error: { message: "denied" } },
+    const inputs = [null, [], { ...event, tool: "bash" }, { ...event, codemode: true }, { ...event, status: "error", error: { message: "denied" } },
       { ...event, input: { command: "git status", background: true } },
       { ...event, result: { ...event.result, content: [{ type: "text", text: "policy notice" }] } },
       { ...event, result: { ...event.result, content: [...event.result.content, { type: "image" }] } },

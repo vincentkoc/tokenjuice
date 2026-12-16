@@ -262,6 +262,11 @@ command and the command selected during classification are omitted from new
 segments and from stats reads of existing segments. existing files are unchanged.
 opt-in raw artifact sidecars can include the full command and its arguments.
 
+when stats are enabled, Codex writes the same diagnostic record to
+`tokenjuice-hook.last.json` and the daily `tokenjuice-hook.history-v1/`
+segments. both use `commandFamily` when available and omit the shell command.
+the hook launcher path and available session identifiers remain for diagnostics.
+
 legacy artifact sidecars remain readable through raw-artifact APIs. stats do not
 scan, migrate, rewrite, or delete them.
 

@@ -94,6 +94,50 @@ describe("result fidelity", () => {
     expect(result.stats.ratio).toBe(1);
   });
 
+  it.each([
+    { command: "git show HEAD:package.json" },
+    { command: "git -C repo --no-pager show :0:config.json" },
+    { command: "git show :package.json" },
+    { command: "bash -lc 'git show origin/main:package.json'" },
+    { command: "gh api /repos/example/project/contents/package.json?ref=main" },
+    { command: "ghx --no-cache api repos/example/project/contents" },
+    { command: "gh api repos/$GH_REPO/contents/file" },
+    { command: "ghx api repos/$FULL_NAME/git/blobs/$SHA" },
+    { command: "gh api repos/$FULL_NAME/contents/file -H 'Accept: application/vnd.github.raw+json'" },
+    { command: "gh api \"repos/$GH_REPO/contents/file\" --jq '.content // empty' | base64 -d" },
+    { command: "gh api \"$REPOSITORY_URL/git/blobs/$SHA\" --jq .content | base64 -d" },
+    { command: "gh api \"repos/$GH_REPO/contents/package.json\" --jq .content | base64 -d" },
+    { command: "ghx api \"$REPOSITORY_URL/contents/file\" --jq=.content | base64 --decode" },
+    { command: "gh api -iX GET repos/example/project/contents/file" },
+    { command: "ghx --no-cache api -iXGET repos/example/project/contents/file" },
+    { command: "gh api repos/example/project/contents/file -f ref=main --method=GET" },
+    { command: "ghx api -XGET -Fref=main repos/example/project/contents/file" },
+    { command: "(gh api repos/example/project/contents/file --jq '.content' | base64 -d)" },
+    { command: "bash -lc \"ghx api repos/example/project/contents/file --jq '.content' | base64 -d\"" },
+    { command: "gh api https://api.github.com/repos/example/project/contents/file --jq .content | base64 -d" },
+    { command: "ghx api https://example.org/api/v3/repos/example/project/contents/file?ref=main" },
+    { command: "gh api -H 'Accept: application/vnd.github.raw+json' -X GET --cache 1h repos/example/project/contents/file" },
+    { command: "ghx api repos/example/project/contents/src --jq '.[].path'" },
+    { command: "gh api --hostname github.com repos/example/project/git/blobs/abc123" },
+    { command: "ghx --repo example/project api repos/{owner}/{repo}/contents/file --jq .content | base64 -d" },
+    { argv: ["gh", "api", "repos/example/project/contents/package.json"] },
+  ])("keeps exact repository content for %j even with a small budget", async (input) => {
+    const combinedText = JSON.stringify({ name: "package.json", content: lockfileText }, null, 2) + "\n";
+    const result = await reduceExecution({ toolName: "exec", ...input, combinedText, exitCode: 0 }, { maxInlineChars: 240 });
+    expect(result.inlineText).toBe(combinedText);
+    expect(result.stats.ratio).toBe(1);
+  });
+
+  it("still summarizes a commit filtered by a path with a colon", async () => {
+    const combinedText = ["commit abcdef123", "    Update config", "diff --git a/a:b b/a:b", ...compilerProgress, " 1 file changed"].join("\n");
+    const result = await reduceExecution({
+      toolName: "exec", command: "git show HEAD -- a:b", combinedText, exitCode: 0,
+    }, { maxInlineChars: 240 });
+    expect(result.classification.matchedReducer).toBe("git/show");
+    expect(result.inlineText).toContain("commit abcdef123");
+    expect(result.inlineText.length).toBeLessThan(combinedText.length);
+  });
+
   it.each([{}, { noOmit: true }])("keeps cat package-lock.json byte-for-byte with options %j", async (options) => {
     for (const file of ["regular.json", "package-lock.json"]) {
       const result = await reduceExecution({ toolName: "exec", command: "cat " + file, combinedText: lockfileText, exitCode: 0 }, options);

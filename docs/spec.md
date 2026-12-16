@@ -137,6 +137,11 @@ the wrapper returns the captured output. `--tee` statistics include the streamed
 output as well as the final summary; expansion remains visible as negative
 savings. JSON and default library results continue to measure `inlineText`.
 
+Reading a file with `git show REV:path` or reading the GitHub repository
+contents or Git blob API with `gh` or `ghx` keeps the complete text, even
+when it looks like a JSON summary or a patch. Ordinary `git show` commit
+output can still be shortened.
+
 ### artifact
 
 inspect stored raw output:

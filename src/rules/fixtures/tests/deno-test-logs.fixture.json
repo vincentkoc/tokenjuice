@@ -1,0 +1,15 @@
+{
+  "id": "tests-deno-test-logs",
+  "ruleId": "tests/deno-test",
+  "input": {
+    "toolName": "exec",
+    "command": "deno test src/math_test.ts",
+    "combinedText": "Check src/math_test.ts\nrunning 1 test from ./src/math_test.ts\n------- output -------\nseed = 42\n----- output end -----\nadd ... ok (1ms)\n\nok | 1 passed | 0 failed (4ms)\n",
+    "exitCode": 0
+  },
+  "expect": {
+    "matchedReducer": "tests/deno-test",
+    "family": "test-results",
+    "inlineText": "Check src/math_test.ts\nrunning 1 test from ./src/math_test.ts\n------- output -------\nseed = 42\n----- output end -----\nadd ... ok (1ms)\n\nok | 1 passed | 0 failed (4ms)\n"
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "id": "tests/deno-test",
+  "family": "test-results",
+  "description": "Keep suite paths and Deno's final pass count when every test succeeded. Preserve failures, ignored tests and captured output.",
+  "match": {
+    "toolNames": ["exec"],
+    "argvPrefixes": [
+      ["deno", "test"]
+    ]
+  },
+  "passthrough": {
+    "unlessSuccessful": true,
+    "unlessOutputMatches": "^ok \\| \\d+ passed \\| 0 failed \\([^)]+\\)$",
+    "flags": [
+      "--reporter",
+      "--junit-path",
+      "--json",
+      "--watch",
+      "--coverage",
+      "--trace-leaks",
+      "--doc",
+      "--"
+    ],
+    "unlessEveryLineMatches": [
+      "Check .+",
+      "running \\d+ tests? from .+",
+      ".+ \\.\\.\\. ok \\([^)]+\\)",
+      "ok \\| \\d+ passed \\| 0 failed \\([^)]+\\)"
+    ]
+  },
+  "transforms": {
+    "stripAnsi": true,
+    "trimEmptyEdges": true
+  },
+  "filters": {
+    "skipPatterns": ["^Check ", " \\.\\.\\. ok \\([^)]+\\)$"]
+  },
+  "summarize": {
+    "head": 4,
+    "tail": 4
+  }
+}

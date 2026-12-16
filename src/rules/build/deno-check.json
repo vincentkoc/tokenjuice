@@ -1,0 +1,33 @@
+{
+  "id": "build/deno-check",
+  "family": "deno-check",
+  "description": "Count Deno's per-file check progress without shortening diagnostics, diffs or JSON reports.",
+  "match": {
+    "toolNames": ["exec"],
+    "argvPrefixes": [
+      ["deno", "check"],
+      ["deno", "lint"],
+      ["deno", "fmt", "--check"]
+    ]
+  },
+  "passthrough": {
+    "unlessSuccessful": true,
+    "unlessOutputMatches": "^(?:Check \\S|Checked \\d+ files?)",
+    "flags": ["--json", "--reporter", "--watch", "--fix", "--rules", "--log-level"],
+    "unlessEveryLineMatches": ["Check .+", "Checked \\d+ files?"]
+  },
+  "transforms": {
+    "stripAnsi": true,
+    "trimEmptyEdges": true
+  },
+  "summarize": {
+    "head": 2,
+    "tail": 3
+  },
+  "counters": [
+    {
+      "name": "file",
+      "pattern": "^Check "
+    }
+  ]
+}

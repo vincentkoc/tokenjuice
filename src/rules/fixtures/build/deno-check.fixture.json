@@ -1,0 +1,19 @@
+{
+  "id": "build-deno-check-basic",
+  "ruleId": "build/deno-check",
+  "input": {
+    "toolName": "exec",
+    "command": "deno check src/*.ts",
+    "combinedText": "Check src/item0.ts\nCheck src/item1.ts\nCheck src/item2.ts\nCheck src/item3.ts\nCheck src/item4.ts\nCheck src/item5.ts\nCheck src/item6.ts\nCheck src/item7.ts\nCheck src/item8.ts\nCheck src/item9.ts\nCheck src/item10.ts\n",
+    "exitCode": 0
+  },
+  "expect": {
+    "matchedReducer": "build/deno-check",
+    "family": "deno-check",
+    "contains": ["Check src/item0.ts", "Check src/item10.ts", "11 files", "omitted"],
+    "excludes": ["item6.ts"],
+    "facts": {
+      "file": 11
+    }
+  }
+}

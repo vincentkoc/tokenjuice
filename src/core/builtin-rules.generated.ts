@@ -5,6 +5,7 @@ import rule_archive_tar from "../rules/archive/tar.json" with { type: "json" };
 import rule_archive_unzip from "../rules/archive/unzip.json" with { type: "json" };
 import rule_archive_zip from "../rules/archive/zip.json" with { type: "json" };
 import rule_build_cmake from "../rules/build/cmake.json" with { type: "json" };
+import rule_build_deno_check from "../rules/build/deno-check.json" with { type: "json" };
 import rule_build_dotnet from "../rules/build/dotnet.json" with { type: "json" };
 import rule_build_esbuild from "../rules/build/esbuild.json" with { type: "json" };
 import rule_build_go_build from "../rules/build/go-build.json" with { type: "json" };
@@ -117,6 +118,7 @@ import rule_task_ruby from "../rules/task/ruby.json" with { type: "json" };
 import rule_task_uv from "../rules/task/uv.json" with { type: "json" };
 import rule_tests_bun_test from "../rules/tests/bun-test.json" with { type: "json" };
 import rule_tests_cargo_test from "../rules/tests/cargo-test.json" with { type: "json" };
+import rule_tests_deno_test from "../rules/tests/deno-test.json" with { type: "json" };
 import rule_tests_go_test from "../rules/tests/go-test.json" with { type: "json" };
 import rule_tests_jest from "../rules/tests/jest.json" with { type: "json" };
 import rule_tests_mocha from "../rules/tests/mocha.json" with { type: "json" };
@@ -137,6 +139,7 @@ export const BUNDLED_BUILTIN_RULES: JsonRule[] = [
   rule_archive_unzip as JsonRule, // rules/archive/unzip.json
   rule_archive_zip as JsonRule, // rules/archive/zip.json
   rule_build_cmake as JsonRule, // rules/build/cmake.json
+  rule_build_deno_check as JsonRule, // rules/build/deno-check.json
   rule_build_dotnet as JsonRule, // rules/build/dotnet.json
   rule_build_esbuild as JsonRule, // rules/build/esbuild.json
   rule_build_go_build as JsonRule, // rules/build/go-build.json
@@ -249,6 +252,7 @@ export const BUNDLED_BUILTIN_RULES: JsonRule[] = [
   rule_task_uv as JsonRule, // rules/task/uv.json
   rule_tests_bun_test as JsonRule, // rules/tests/bun-test.json
   rule_tests_cargo_test as JsonRule, // rules/tests/cargo-test.json
+  rule_tests_deno_test as JsonRule, // rules/tests/deno-test.json
   rule_tests_go_test as JsonRule, // rules/tests/go-test.json
   rule_tests_jest as JsonRule, // rules/tests/jest.json
   rule_tests_mocha as JsonRule, // rules/tests/mocha.json

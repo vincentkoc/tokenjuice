@@ -1,0 +1,15 @@
+{
+  "id": "formal-lake-build-warning",
+  "ruleId": "formal/lake-build",
+  "input": {
+    "toolName": "exec",
+    "command": "lake -v build",
+    "combinedText": "✔ [2/4] Built Example.Types (400ms)\nwarning: Example/Main.lean:1:14: Variable name `x` is not explicitly referenced.\n✔ [3/4] Built Example.Main (503ms)\nBuild completed successfully (4 jobs).\n",
+    "exitCode": 0
+  },
+  "expect": {
+    "matchedReducer": "formal/lake-build",
+    "family": "lake-build",
+    "inlineText": "✔ [2/4] Built Example.Types (400ms)\nwarning: Example/Main.lean:1:14: Variable name `x` is not explicitly referenced.\n✔ [3/4] Built Example.Main (503ms)\nBuild completed successfully (4 jobs).\n"
+  }
+}

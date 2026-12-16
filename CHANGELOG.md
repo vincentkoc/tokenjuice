@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Read current Codex hook segments in the log analyzer, flag partial data and add `--hooks-only` for audits without session access.
 - Count only emitted Codex rewrites toward net character savings in the log analyzer, and report events without usable sizes separately.
 - Use the same command family in the Codex last-event snapshot and history, omitting the full shell command from both.
 - Keep command arguments out of artifact statistics, including the command selected during rule matching.

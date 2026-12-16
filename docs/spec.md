@@ -273,6 +273,13 @@ reduce the net savings. missing or truncated measurements count as `unmeasured`
 and are excluded from size totals. older hooks measured text before formatting,
 so their character counts cannot establish model input tokens or cost savings.
 
+run `pnpm analyze:codex-logs --hooks-only --format json` to skip sessions.
+the analyzer reads one bounded page of up to 10,000 hook events, newest
+segment names first. it falls back to the legacy history file (up to 2 MiB)
+only if the segment read was empty and complete. check `source` and `partial`
+before comparing counts. a missing log does not establish zero usage.
+on Node versions without built-in TypeScript support, run `pnpm build` first.
+
 legacy artifact sidecars remain readable through raw-artifact APIs. stats do not
 scan, migrate, rewrite, or delete them.
 

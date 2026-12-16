@@ -75,9 +75,9 @@ async function matchesDirectory(directory: string, target: string): Promise<bool
   try {
     return !relative(await canonicalDirectory(directory), target);
   } catch (error) {
-    // The caller's target is already resolved. A broken candidate cannot name it.
+    // The requested directory resolved first. Only this additional lookup is optional.
     const code = (error as NodeJS.ErrnoException).code;
-    if (code === "ENOTDIR" || code === "ELOOP") return false;
+    if (code === "ENOTDIR" || code === "ELOOP" || code === "EACCES" || code === "EPERM") return false;
     throw error;
   }
 }

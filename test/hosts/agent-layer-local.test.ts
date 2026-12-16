@@ -1,4 +1,4 @@
-import { access, mkdir, mkdtemp, readdir, readFile, rm, symlink, writeFile } from "node:fs/promises";
+import { access, chmod, mkdir, mkdtemp, readdir, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 
@@ -226,6 +226,26 @@ describe("Agent Layer local instruction order", () => {
     await expect(installAgentLayerInstructions(undefined, options)).rejects.toThrow(/ENOTDIR|not initialized/u);
     expect(await readFile(join(other, ".agent-layer"), "utf8")).toBe("project notes\n");
   });
+
+  it.skipIf(process.platform === "win32" || process.getuid?.() === 0)(
+    "keeps an unrelated custom file usable when the default project is inaccessible",
+    async () => {
+      const root = join(projectDir, ".agent-layer");
+      const custom = join(projectDir, "notes", "tokenjuice.md");
+      await writeFile(config, declaration);
+      try {
+        await chmod(root, 0);
+        await installAgentLayerInstructions(custom, { projectDir });
+        expect((await doctorAgentLayerInstructions(custom, { projectDir })).status).toBe("ok");
+        expect((await uninstallAgentLayerInstructions(custom, { projectDir })).removed).toBe(true);
+        await expect(installAgentLayerInstructions(undefined, { projectDir })).rejects.toMatchObject({ code: "EACCES" });
+        await expect(installAgentLayerInstructions(path)).rejects.toMatchObject({ code: "EACCES" });
+      } finally {
+        await chmod(root, 0o700);
+      }
+      expect(await readFile(config, "utf8")).toBe(declaration);
+    },
+  );
 
   it("still manages a custom file separately from the declared instruction", async () => {
     const custom = join(projectDir, "extras", "tokenjuice.md");

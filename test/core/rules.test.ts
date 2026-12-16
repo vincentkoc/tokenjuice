@@ -89,6 +89,7 @@ describe("rules", () => {
       "filesystem/git-ls-files",
       "filesystem/ls",
       "filesystem/rg-files",
+      "formal/lake-build",
       "generic/help",
       "git/branch",
       "git/diff",

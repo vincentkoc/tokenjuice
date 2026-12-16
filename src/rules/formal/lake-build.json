@@ -1,0 +1,37 @@
+{
+  "id": "formal/lake-build",
+  "family": "lake-build",
+  "description": "Keep Lake's final job count and setup notices. Preserve build errors, warnings and custom target output verbatim.",
+  "match": {
+    "toolNames": ["exec"],
+    "argvPrefixes": [
+      ["lake", "build"],
+      ["lake", "-v", "build"],
+      ["lake", "--verbose", "build"]
+    ]
+  },
+  "passthrough": {
+    "unlessSuccessful": true,
+    "flags": ["--json", "--log-format", "--profile"],
+    "unlessOutputMatches": "^Build completed successfully \\(\\d+ jobs?\\)\\.$",
+    "unlessEveryLineMatches": [
+      "✔ \\[\\d+/\\d+\\] (?:Built|Ran|Replayed|Fetched) .+",
+      "ℹ \\[\\d+/\\d+\\] Replayed .+",
+      "trace: \\.> LEAN_PATH=.+",
+      "info: .+: no previous manifest, creating one from scratch",
+      "info: toolchain not updated; already up-to-date",
+      "Build completed successfully \\(\\d+ jobs?\\)\\."
+    ]
+  },
+  "transforms": {
+    "stripAnsi": true,
+    "trimEmptyEdges": true
+  },
+  "filters": {
+    "skipPatterns": ["^✔ \\[\\d+/\\d+\\] ", "^ℹ \\[\\d+/\\d+\\] Replayed ", "^trace: \\.> LEAN_PATH="]
+  },
+  "summarize": {
+    "head": 3,
+    "tail": 3
+  }
+}

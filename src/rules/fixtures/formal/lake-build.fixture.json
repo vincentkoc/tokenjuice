@@ -1,0 +1,16 @@
+{
+  "id": "formal-lake-build-basic",
+  "ruleId": "formal/lake-build",
+  "input": {
+    "toolName": "exec",
+    "command": "lake build",
+    "combinedText": "info: toolchain not updated; already up-to-date\n✔ [2/4] Built Example.Types (400ms)\n✔ [3/4] Built Example.Main (503ms)\nBuild completed successfully (4 jobs).\n",
+    "exitCode": 0
+  },
+  "expect": {
+    "matchedReducer": "formal/lake-build",
+    "family": "lake-build",
+    "contains": ["info: toolchain not updated", "Build completed successfully (4 jobs)."],
+    "excludes": ["Example.Types", "Example.Main"]
+  }
+}

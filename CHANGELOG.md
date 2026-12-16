@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Show the final job count for successful `lake build` runs. Keep warnings, failures and logs missing the completion message intact.
 - List available hosts and aliases from the CLI registries, including Empryo and SoulForge. Keep retired hooks visible for diagnosis and removal only.
 - Read current Codex hook segments in the log analyzer, flag partial data and add `--hooks-only` for audits without session access.
 - Restore OpenCode V2.5 compaction for successful foreground shell results while preserving exit status, timing, incomplete output and failures.

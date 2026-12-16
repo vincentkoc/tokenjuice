@@ -1,4 +1,4 @@
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -149,6 +149,32 @@ describe("devin hook", () => {
     expect(parsed.PreToolUse[1]?.hooks[0]?.command).toContain("devin-pre-tool-use");
     expect(parsed.PreToolUse[1]?.hooks[0]?.command).not.toContain("--old");
     expect(parsed.PreToolUse[1]?.hooks[0]?.timeout).toBe(10);
+  });
+
+  it("leaves older backups and unrelated Devin settings intact across reinstalls", async () => {
+    const path = join(await createTempDir(), "hooks.v1.json");
+    const original = '{"SessionStart":[{"matcher":"","hooks":[{"type":"command","command":"echo ready"}]}]}\r\n';
+    await writeFile(path, original);
+    await writeFile(`${path}.bak`, "earlier settings");
+    expect((await installDevinHook(path, { local: true })).backupPath).toBe(`${path}.bak.1`);
+    const installed = await readFile(path, "utf8");
+    const before = await stat(path);
+    expect((await installDevinHook(path, { local: true })).backupPath).toBeUndefined();
+    expect((await stat(path)).ino).toBe(before.ino);
+    expect(await readFile(path, "utf8")).toBe(installed);
+    await uninstallDevinHook(path);
+    expect(JSON.parse(await readFile(path, "utf8"))).toEqual(JSON.parse(original));
+    expect(await readFile(`${path}.bak`, "utf8")).toBe("earlier settings");
+    expect(await readFile(`${path}.bak.1`, "utf8")).toBe(original);
+  });
+
+  it("keeps the prior backup when project hooks cannot be parsed", async () => {
+    const path = join(await createTempDir(), "hooks.v1.json");
+    await writeFile(path, "{");
+    await writeFile(`${path}.bak`, "unmodified");
+    await expect(installDevinHook(path, { local: true })).rejects.toThrow("failed to load Devin hooks");
+    expect(await readFile(path, "utf8")).toBe("{");
+    expect(await readFile(`${path}.bak`, "utf8")).toBe("unmodified");
   });
 
   it("reports installed and uninstalled hook health", async () => {

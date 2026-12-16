@@ -7848,8 +7848,7 @@ exit 0
 
 $ tokenjuice install opencode --format json
 [stdout] {
-  "extensionPath": "<SANDBOX>/home/.config/opencode/plugins/tokenjuice.js",
-  "backupPath": "<SANDBOX>/home/.config/opencode/plugins/tokenjuice.js.bak"
+  "extensionPath": "<SANDBOX>/home/.config/opencode/plugins/tokenjuice.js"
 }
 exit 0
 

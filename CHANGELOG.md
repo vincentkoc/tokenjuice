@@ -8,6 +8,7 @@
 - Summarize clean SANY parser and PlusCal translation logs. Keep semantic errors even when SANY exits successfully.
 - Show the final job count for successful `lake build` runs. Keep warnings, failures and logs missing the completion message intact.
 - Show Apalache verification bounds, predicates and output locations. Keep counterexample and solver diagnostics intact.
+- Condense passing Quint tests and successful simulations. Keep the invariants, trace statistics and reproduction seed, and preserve failing traces.
 - Read current Codex hook segments in the log analyzer, flag partial data and add `--hooks-only` for audits without session access.
 - Use Cargo’s finished profile line for clean builds, checks and Clippy runs. Preserve warnings, errors and machine-readable messages.
 - Restore OpenCode V2.5 compaction for successful foreground shell results while preserving exit status, timing, incomplete output and failures.

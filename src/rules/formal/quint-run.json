@@ -1,0 +1,31 @@
+{
+  "id": "formal/quint-run",
+  "family": "quint-run",
+  "description": "Summarize successful Quint simulations while preserving invariants, trace bounds and replay seeds.",
+  "match": {
+    "toolNames": ["exec"],
+    "argvPrefixes": [
+      ["quint", "run"]
+    ]
+  },
+  "passthrough": {
+    "unlessSuccessful": true,
+    "unlessOutputMatches": "^\\[ok\\] No violation found\\b[\\s\\S]*^Use --seed=",
+    "flags": ["--out-itf", "--verbosity", "--output", "--trace-output", "--mbt"],
+    "outputPatterns": ["^(?:\\[violation\\]|\\[error\\]|[Ee]rror[: ]|[Ww]arning[: ]|\\s*❌)"]
+  },
+  "transforms": {
+    "stripAnsi": true,
+    "trimEmptyEdges": true
+  },
+  "filters": {
+    "keepPatterns": [
+      "^\\[ok\\]",
+      "^(?:Checked invariants:|Trace length statistics:|Use --seed=|You may increase |Checked expectations:|No invariants? )"
+    ]
+  },
+  "summarize": {
+    "head": 4,
+    "tail": 5
+  }
+}

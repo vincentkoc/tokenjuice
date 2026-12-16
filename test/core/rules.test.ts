@@ -94,6 +94,8 @@ describe("rules", () => {
       "formal/apalache",
       "formal/lake-build",
       "formal/pluscal",
+      "formal/quint-run",
+      "formal/quint-test",
       "formal/sany",
       "generic/help",
       "git/branch",

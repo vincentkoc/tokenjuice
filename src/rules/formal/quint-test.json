@@ -1,0 +1,28 @@
+{
+  "id": "formal/quint-test",
+  "family": "quint-test",
+  "description": "Retain Quint test suite names and passing totals. Preserve failures and their execution traces.",
+  "match": {
+    "toolNames": ["exec"],
+    "argvPrefixes": [
+      ["quint", "test"]
+    ]
+  },
+  "passthrough": {
+    "unlessSuccessful": true,
+    "unlessOutputMatches": "^  \\d+ passing \\([^\\r\\n]+\\)$",
+    "flags": ["--out-itf", "--verbosity", "--output"],
+    "unlessEveryLineMatches": ["  [\\w.]+", "    ok \\S+ passed \\d+ test\\(s\\)", "  \\d+ passing \\([^\\r\\n]+\\)"]
+  },
+  "transforms": {
+    "stripAnsi": true,
+    "trimEmptyEdges": true
+  },
+  "filters": {
+    "skipPatterns": ["^    ok \\S+ passed \\d+ test\\(s\\)$"]
+  },
+  "summarize": {
+    "head": 4,
+    "tail": 4
+  }
+}

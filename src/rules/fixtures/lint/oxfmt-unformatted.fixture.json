@@ -1,0 +1,15 @@
+{
+  "id": "lint-oxfmt-unformatted",
+  "ruleId": "lint/oxfmt",
+  "input": {
+    "toolName": "exec",
+    "command": "oxfmt --check src",
+    "combinedText": "Checking formatting...\n\nsrc/demo.ts (0ms)\n\nFormat issues found in above 1 files. Run without `--check` to fix.\nFinished in 1ms on 1 files using 4 threads.\n",
+    "exitCode": 1
+  },
+  "expect": {
+    "matchedReducer": "lint/oxfmt",
+    "family": "oxfmt",
+    "inlineText": "Checking formatting...\n\nsrc/demo.ts (0ms)\n\nFormat issues found in above 1 files. Run without `--check` to fix.\nFinished in 1ms on 1 files using 4 threads.\n"
+  }
+}

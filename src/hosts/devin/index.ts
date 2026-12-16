@@ -2,6 +2,7 @@ import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 
 import { inspectTokenjuiceHookCommand, type HookCommandDoctorReport } from "../shared/hook-command-doctor.js";
+import { loadHooksForInstall } from "../shared/hooks-json-file.js";
 import { isSetupWrapperSegment, splitTopLevelCommandChain, tokenizeCommand } from "../../core/command.js";
 import {
   buildWrapLauncherHookCommand,
@@ -84,20 +85,6 @@ async function readDevinHooksConfig(hooksPath: string): Promise<{ config: DevinH
       return { config: {}, exists: false };
     }
     throw new Error(`failed to read Devin hooks from ${hooksPath}: ${error instanceof Error ? error.message : String(error)}`);
-  }
-}
-
-async function loadDevinHooksConfigWithBackup(hooksPath: string): Promise<{ config: DevinHooksConfig; backupPath?: string }> {
-  try {
-    const rawText = await readFile(hooksPath, "utf8");
-    const backupPath = `${hooksPath}.bak`;
-    await writeFile(backupPath, rawText, "utf8");
-    return { config: sanitizeDevinHooksConfig(JSON.parse(rawText) as unknown), backupPath };
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") {
-      return { config: {} };
-    }
-    throw new Error(`failed to load Devin hooks from ${hooksPath}: ${error instanceof Error ? error.message : String(error)}`);
   }
 }
 
@@ -233,12 +220,12 @@ export async function installDevinHook(
   options: DevinHookCommandOptions = {},
 ): Promise<InstallDevinHookResult> {
   const resolvedHooksPath = hooksPath ?? getDefaultHooksPath(options);
-  const { config, backupPath } = await loadDevinHooksConfigWithBackup(resolvedHooksPath);
+  const { config, save } = await loadHooksForInstall(resolvedHooksPath, "Devin hooks", sanitizeDevinHooksConfig);
   const command = await buildDevinHookCommand(options);
   removeTokenjuiceDevinHooks(config);
   config.PreToolUse = [...getPreToolUseGroups(config), createTokenjuiceDevinHook(command)];
 
-  await writeDevinHooksConfig(resolvedHooksPath, config);
+  const backupPath = await save();
   return {
     hooksPath: resolvedHooksPath,
     ...(backupPath ? { backupPath } : {}),

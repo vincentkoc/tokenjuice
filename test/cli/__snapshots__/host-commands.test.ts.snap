@@ -4233,7 +4233,6 @@ exit 0
 $ tokenjuice install devin --format json
 [stdout] {
   "hooksPath": "<SANDBOX>/project/.devin/hooks.v1.json",
-  "backupPath": "<SANDBOX>/project/.devin/hooks.v1.json.bak",
   "command": "<NODE> '<LAUNCHER>' devin-pre-tool-use --wrap-launcher '<LAUNCHER>'"
 }
 exit 0

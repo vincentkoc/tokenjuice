@@ -168,7 +168,7 @@ jobs:
         run: pnpm build
 
       - name: Install pinned Codex host
-        run: npm install --prefix "$RUNNER_TEMP/tokenjuice-codex" --ignore-scripts --no-audit --no-fund @openai/codex@0.166.0
+        run: npm install --prefix "$RUNNER_TEMP/tokenjuice-codex" --ignore-scripts --no-audit --no-fund @openai/codex@0.175.0
 
       - name: Verify Codex model-visible tool results
         run: node scripts/codex-e2e.mjs "$RUNNER_TEMP/tokenjuice-codex/node_modules/.bin/codex"
@@ -268,6 +268,8 @@ jobs:
   zcode-native:
     runs-on: macos-15
     needs: quality
+    env:
+      ZCODE_SHA256: 0fd13032e3c24dc172615a0c6b3e9477b0af287d87af0c973129ee15c32f7d40
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -285,10 +287,25 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Build native fixture CLI
         run: pnpm build
+      - name: Restore pinned ZCode image
+        id: zcode-image
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/zcode.dmg
+          key: zcode-macos-arm64-${{ env.ZCODE_SHA256 }}
+      - name: Download pinned ZCode image
+        if: steps.zcode-image.outputs.cache-hit != 'true'
+        run: curl --fail --location --retry 3 --output "$RUNNER_TEMP/zcode.dmg" https://cdn-zcode.z.ai/zcode/electron/releases/3.18.2/macos-arm64/ZCode-3.18.2-mac-arm64.dmg
+      - name: Verify pinned ZCode image
+        run: printf '%s  %s\n' "$ZCODE_SHA256" "$RUNNER_TEMP/zcode.dmg" | shasum -a 256 --check --status
+      - name: Save verified ZCode image for subsequent runs
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.zcode-image.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/zcode.dmg
+          key: zcode-macos-arm64-${{ env.ZCODE_SHA256 }}
       - name: Extract pinned ZCode desktop agent
         run: |
-          curl --fail --location --retry 3 --output "$RUNNER_TEMP/zcode.dmg" https://cdn-zcode.z.ai/zcode/electron/releases/3.18.2/macos-arm64/ZCode-3.18.2-mac-arm64.dmg
-          printf '%s  %s\n' 0fd13032e3c24dc172615a0c6b3e9477b0af287d87af0c973129ee15c32f7d40 "$RUNNER_TEMP/zcode.dmg" | shasum -a 256 --check --status
           hdiutil attach -readonly -nobrowse -mountpoint "$RUNNER_TEMP/zcode-mount" "$RUNNER_TEMP/zcode.dmg"
           trap 'hdiutil detach "$RUNNER_TEMP/zcode-mount"' EXIT
           cp -R "$RUNNER_TEMP/zcode-mount/ZCode.app/Contents/Resources/glm" "$RUNNER_TEMP/zcode-agent"
@@ -319,7 +336,7 @@ jobs:
       - name: Build native fixture CLI
         run: pnpm build
       - name: Install pinned Codex host
-        run: npm install --prefix "$RUNNER_TEMP/tokenjuice-t3-codex" --ignore-scripts --no-audit --no-fund @openai/codex@0.166.0
+        run: npm install --prefix "$RUNNER_TEMP/tokenjuice-t3-codex" --ignore-scripts --no-audit --no-fund @openai/codex@0.175.0
       - name: Extract pinned T3 host
         run: |
           curl --fail --location --retry 3 --output "$RUNNER_TEMP/t3.tar.gz" https://github.com/pingdotgg/t3code/releases/download/v0.1.6/t3-0.1.6-linux-x64.tar.gz
@@ -329,7 +346,7 @@ jobs:
       - name: Verify native T3 custom Codex provider and model-visible tool results
         run: node scripts/t3-codex-e2e.mjs "$RUNNER_TEMP/tokenjuice-t3/t3" "$RUNNER_TEMP/tokenjuice-t3-codex/node_modules/.bin/codex"
       - name: Install pinned Claude Code host for T3
-        run: npm install --prefix "$RUNNER_TEMP/tokenjuice-t3-claude" --ignore-scripts --no-audit --no-fund @anthropic-ai/claude-code-linux-x64@2.1.316
+        run: npm install --prefix "$RUNNER_TEMP/tokenjuice-t3-claude" --ignore-scripts --no-audit --no-fund @anthropic-ai/claude-code-linux-x64@2.1.340
       - name: Verify native T3 custom Claude hook lifecycle and model-visible tool results
         run: node scripts/t3-claude-e2e.mjs "$RUNNER_TEMP/tokenjuice-t3/t3" "$RUNNER_TEMP/tokenjuice-t3-claude/node_modules/@anthropic-ai/claude-code-linux-x64/claude"
       - name: Install pinned OpenCode V2 host for T3
@@ -585,16 +602,16 @@ jobs:
         run: node scripts/gemini-e2e.mjs "$RUNNER_TEMP/tokenjuice-gemini/node_modules/@google/gemini-cli/bundle/gemini.js"
 
       - name: Install pinned Qwen Code host
-        run: npm install --prefix "$RUNNER_TEMP/tokenjuice-qwen" --ignore-scripts --no-audit --no-fund @qwen-code/qwen-code@0.26.4
+        run: npm install --prefix "$RUNNER_TEMP/tokenjuice-qwen" --ignore-scripts --no-audit --no-fund @qwen-code/qwen-code@0.29.7
 
       - name: Verify Qwen Code model-visible tool results
         run: node scripts/qwen-e2e.mjs "$RUNNER_TEMP/tokenjuice-qwen/node_modules/@qwen-code/qwen-code/cli-entry.js"
 
       - name: Install pinned OpenCode host
-        run: npm install --prefix "$RUNNER_TEMP/tokenjuice-opencode" --ignore-scripts --no-audit --no-fund opencode-linux-x64@1.19.5
+        run: npm install --prefix "$RUNNER_TEMP/tokenjuice-opencode" --ignore-scripts --no-audit --no-fund opencode-linux-x64@1.19.6
 
       - name: Verify OpenCode model-visible tool results
-        run: node scripts/opencode-e2e.mjs "$RUNNER_TEMP/tokenjuice-opencode/node_modules/opencode-linux-x64/bin/opencode"
+        run: node scripts/opencode-e2e.mjs "$RUNNER_TEMP/tokenjuice-opencode/node_modules/opencode-linux-x64/bin/opencode" --prepare-plugin
 
       - name: Install pinned OpenCode V2 host
         run: npm install --prefix "$RUNNER_TEMP/tokenjuice-opencode-v2" --ignore-scripts --no-audit --no-fund @opencode/cli-linux-x64@2.5.0
@@ -629,19 +646,19 @@ jobs:
         run: node scripts/pi-e2e.mjs "$RUNNER_TEMP/tokenjuice-pi/node_modules/@earendil-works/pi-coding-agent/dist/bundle/cli.js"
 
       - name: Install pinned Claude Code host
-        run: npm install --prefix "$RUNNER_TEMP/tokenjuice-claude" --ignore-scripts --no-audit --no-fund @anthropic-ai/claude-code-linux-x64@2.1.316
+        run: npm install --prefix "$RUNNER_TEMP/tokenjuice-claude" --ignore-scripts --no-audit --no-fund @anthropic-ai/claude-code-linux-x64@2.1.340
 
       - name: Verify Claude Code model-visible tool results
         run: node scripts/claude-e2e.mjs "$RUNNER_TEMP/tokenjuice-claude/node_modules/@anthropic-ai/claude-code-linux-x64/claude"
 
       - name: Install pinned CodeBuddy host
-        run: npm install --prefix "$RUNNER_TEMP/tokenjuice-codebuddy" --ignore-scripts --no-audit --no-fund @tencent-ai/codebuddy-code@2.179.0
+        run: npm install --prefix "$RUNNER_TEMP/tokenjuice-codebuddy" --ignore-scripts --no-audit --no-fund @tencent-ai/codebuddy-code@2.190.0
 
       - name: Verify CodeBuddy model-visible tool results
         run: node scripts/codebuddy-e2e.mjs "$RUNNER_TEMP/tokenjuice-codebuddy/node_modules/@tencent-ai/codebuddy-code/bin/codebuddy"
 
       - name: Install pinned Droid host
-        run: npm install --prefix "$RUNNER_TEMP/tokenjuice-droid" --ignore-scripts --no-audit --no-fund droid@1.1.0
+        run: npm install --prefix "$RUNNER_TEMP/tokenjuice-droid" --ignore-scripts --no-audit --no-fund droid@1.30.0
 
       - name: Verify Droid model-visible tool results
         run: node scripts/droid-e2e.mjs "$RUNNER_TEMP/tokenjuice-droid/node_modules/droid/bin/droid"

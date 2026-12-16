@@ -180,7 +180,7 @@ enabled = false
     input_modalities: ["text"],
   }] }));
   const version = (await run(host, ["--version"])).stdout.trim();
-  assert.equal(version, "codex-cli 0.166.0");
+  assert.equal(version, "codex-cli 0.175.0");
   const baseline = await session();
   await run(process.execPath, [cli, "install", "codex", "--local"]);
   const hooks = JSON.parse(await readFile(join(configDir, "hooks.json"), "utf8"));

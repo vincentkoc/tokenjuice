@@ -71,5 +71,8 @@ the desktop app. The pinned
 [official package](https://cdn-zcode.z.ai/zcode/electron/releases/3.18.2/macos-arm64/ZCode-3.18.2-mac-arm64.dmg)
 has SHA-256 `0fd13032e3c24dc172615a0c6b3e9477b0af287d87af0c973129ee15c32f7d40`.
 
+CI caches only the disk image under its SHA-256. Main builds populate the cache.
+Every run checks the digest before mounting the image, including cache hits.
+
 Other ZCode versions, desktop UI sessions, Linux/WSL, Windows, custom shell
 functions and aliases remain unqualified by this fixture.

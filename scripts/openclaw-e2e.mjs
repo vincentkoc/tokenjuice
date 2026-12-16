@@ -62,10 +62,15 @@ const server = createServer(async (request, response) => {
     const payload = JSON.parse(body);
     requests++;
     assert.ok(requests <= cases.length + 1);
-    for (const message of payload.messages) {
-      if (message.role === "tool") observed.set(message.tool_call_id, message.content);
+    // A later request may contain a rewritten version of the same tool result.
+    const previous = cases[requests - 2];
+    if (previous) {
+      const reply = payload.messages.find(m => m.role === "tool" && m.tool_call_id === previous.id);
+      assert.ok(reply, `missing ${previous.id} in the next model request`);
+      assert.equal(typeof reply.content, "string");
+      observed.set(previous.id, reply.content);
     }
-    const next = cases.find(item => !observed.has(item.id));
+    const next = cases[requests - 1];
     const shell = payload.tools?.find(t => t.function.name === "exec" || t.function.name === "bash");
     if (next) assert.ok(shell, "OpenClaw must expose its shell tool");
     const delta = next

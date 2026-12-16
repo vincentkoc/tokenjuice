@@ -213,7 +213,7 @@ or a generated config snapshot cannot substitute for this evidence.
 
 ### Gemini CLI session acceptance
 
-`node scripts/gemini-e2e.mjs /path/to/gemini` runs native Gemini CLI 0.66.0
+`node scripts/gemini-e2e.mjs /path/to/gemini` runs native Gemini CLI 0.73.0
 against a loopback Gemini API endpoint. Baseline and installed sessions execute
 shell commands in a disposable trusted workspace with an isolated
 `GEMINI_CLI_HOME` root. Assertions inspect follow-up model requests for listing
@@ -297,7 +297,7 @@ interactive permission modes need separate acceptance.
 
 `node scripts/pi-e2e.mjs /path/to/pi` runs Pi with an installed extension and a
 disposable home/workspace. A JavaScript CLI entry path is also accepted. CI pins
-`@earendil-works/pi-coding-agent@1.4.0` and passes its `dist/bundle/cli.js` entry.
+`@earendil-works/pi-coding-agent@1.8.0` and passes its `dist/bundle/cli.js` entry.
 A loopback OpenAI-compatible fixture requests real bash commands and checks the
 results in Pi's next model request: listing compaction, exact file bytes, raw
 bypass, and failure output and exit status. A listing exceeding Pi's output

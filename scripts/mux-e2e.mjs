@@ -137,7 +137,7 @@ try {
     providerType: "openai-compatible", baseUrl: `http://127.0.0.1:${server.address().port}/v1`, apiKey: "fixture-no-secret", models: ["fixture"],
   } }));
   const version = (await run(process.execPath, [host, "--version"])).stdout.trim();
-  assert.match(version, /^v0\.32\.1 /u);
+  assert.match(version, /^v0\.32\.5 /u);
   await run(process.execPath, [host, "trust", "--dir", project]);
   const baseline = await session();
   await mkdir(join(project, ".mux"));

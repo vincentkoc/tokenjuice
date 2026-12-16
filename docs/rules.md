@@ -77,6 +77,27 @@ example:
 - `failure`: more generous retention on failure
 - `counters`: named regex counters used in summaries
 
+### ordered arguments
+
+Use `argvPrefixes` for a subcommand or a wrapper whose argument order matters.
+Each alternative starts with the executable. The first item can match its full
+path or basename. The remaining arguments match literally, in order, and
+additional arguments may follow.
+
+```json
+{
+  "match": {
+    "toolNames": ["exec"],
+    "argvPrefixes": [["ruff", "check"], ["uv", "run", "ruff", "check"]]
+  }
+}
+```
+
+This matches `ruff check src` and `uv run ruff check src`. It leaves
+`ruff format check` and `echo ruff check` alone. Only the longest matching
+prefix contributes to the rule score. Unused alternatives add no weight.
+Use `argvIncludes` when the positions of the arguments do not matter.
+
 ## verify
 
 run:

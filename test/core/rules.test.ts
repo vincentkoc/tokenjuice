@@ -184,11 +184,6 @@ describe("rules", () => {
     expect(failed).toEqual([]);
   });
 
-  it("loads builtin fixtures successfully", async () => {
-    const fixtures = await loadBuiltinFixtures();
-    expect(fixtures).toHaveLength(136);
-  });
-
   it("keeps builtin fixture inventory aligned with builtin rules", async () => {
     const fixtures = await loadBuiltinFixtures();
     const rules = await loadBuiltinRules();

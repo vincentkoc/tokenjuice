@@ -573,7 +573,7 @@ jobs:
         run: node scripts/hook-contracts.mjs
 
       - name: Install pinned Kimi Code host
-        run: npm install --prefix "$RUNNER_TEMP/tokenjuice-kimi" --ignore-scripts --no-audit --no-fund @moonshot-ai/kimi-code@2.4.1
+        run: npm install --prefix "$RUNNER_TEMP/tokenjuice-kimi" --ignore-scripts --no-audit --no-fund @moonshot-ai/kimi-code@2.9.1
 
       - name: Verify Kimi Code model-visible tool results
         run: node scripts/kimi-e2e.mjs "$RUNNER_TEMP/tokenjuice-kimi/node_modules/@moonshot-ai/kimi-code/dist/main.mjs"
@@ -611,7 +611,7 @@ jobs:
         run: node scripts/copilot-cli-e2e.mjs "$RUNNER_TEMP/tokenjuice-copilot-cli/node_modules/@github/copilot-linux-x64/copilot" copilot-agent
 
       - name: Install pinned Xum host
-        run: npm install --prefix "$RUNNER_TEMP/tokenjuice-xum" --ignore-scripts --omit=dev --no-audit --no-fund @coder/xum@0.32.1
+        run: npm install --prefix "$RUNNER_TEMP/tokenjuice-xum" --ignore-scripts --omit=dev --no-audit --no-fund @coder/xum@0.32.5
 
       - name: Verify Mux/Xum model-visible tool results
         run: node scripts/mux-e2e.mjs "$RUNNER_TEMP/tokenjuice-xum/node_modules/@coder/xum/dist/cli/index.js"

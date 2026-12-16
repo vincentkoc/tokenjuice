@@ -1,0 +1,16 @@
+{
+  "id": "lint-mypy-basic",
+  "ruleId": "lint/mypy",
+  "input": {
+    "toolName": "exec",
+    "command": "python -m mypy -v src",
+    "combinedText": "LOG:  Mypy Version: 2.4.1\nLOG:  Config File: pyproject.toml\nLOG:  Metadata fresh for typing: file typing.pyi\nLOG:  Build finished in 0.04 seconds with 23 modules, and 0 errors\nSuccess: no issues found in 3 source files\n",
+    "exitCode": 0
+  },
+  "expect": {
+    "matchedReducer": "lint/mypy",
+    "family": "mypy",
+    "contains": ["Config File: pyproject.toml", "Success: no issues found in 3 source files"],
+    "excludes": ["Metadata fresh"]
+  }
+}

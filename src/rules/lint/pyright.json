@@ -1,0 +1,55 @@
+{
+  "id": "lint/pyright",
+  "family": "pyright",
+  "description": "Drop verbose resolver paths from clean Pyright and Basedpyright runs. Preserve type diagnostics, warnings and JSON.",
+  "match": {
+    "toolNames": ["exec"],
+    "argvPrefixes": [
+      ["pyright"],
+      ["uv", "run", "pyright"],
+      ["npx", "pyright"],
+      ["pnpm", "exec", "pyright"],
+      ["basedpyright"],
+      ["uv", "run", "basedpyright"],
+      ["npx", "basedpyright"],
+      ["pnpm", "exec", "basedpyright"]
+    ]
+  },
+  "passthrough": {
+    "unlessSuccessful": true,
+    "unlessOutputMatches": "^0 errors, 0 warnings, 0 (?:informations|notes)$",
+    "flags": [
+      "--outputjson",
+      "--stats",
+      "--dependencies",
+      "--verifytypes",
+      "--createstub",
+      "--watch",
+      "-w"
+    ],
+    "unlessEveryLineMatches": [
+      "Auto-excluding .+",
+      "Assuming Python version .+",
+      "Execution environment: .+",
+      "  (?:Extra paths:|Python version: .+|Python platform: .+|Search paths:)",
+      "    .+",
+      "Found \\d+ source files?",
+      "(?:basedpyright|pyright|based on pyright) [\\d.]+",
+      "0 errors, 0 warnings, 0 (?:informations|notes)",
+      "Completed in [\\d.]+sec"
+    ]
+  },
+  "transforms": {
+    "stripAnsi": true,
+    "trimEmptyEdges": true
+  },
+  "filters": {
+    "skipPatterns": [
+      "^(?:Auto-excluding |Assuming Python version |Execution environment: |  (?:Extra|Search) paths:|    )"
+    ]
+  },
+  "summarize": {
+    "head": 4,
+    "tail": 4
+  }
+}

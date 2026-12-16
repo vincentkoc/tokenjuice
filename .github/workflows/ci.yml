@@ -659,7 +659,7 @@ jobs:
         run: node scripts/mux-e2e.mjs "$RUNNER_TEMP/tokenjuice-xum/node_modules/@coder/xum/dist/cli/index.js"
 
       - name: Install pinned Cline CLI host
-        run: npm install --prefix "$RUNNER_TEMP/tokenjuice-cline" --ignore-scripts --no-audit --no-fund @cline/cli-linux-x64@3.0.76
+        run: npm install --prefix "$RUNNER_TEMP/tokenjuice-cline" --ignore-scripts --no-audit --no-fund @cline/cli-linux-x64@3.0.77
 
       - name: Verify Cline CLI model-visible tool results
         run: node scripts/cline-e2e.mjs "$RUNNER_TEMP/tokenjuice-cline/node_modules/@cline/cli-linux-x64/bin/cline"

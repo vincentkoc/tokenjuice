@@ -35,3 +35,11 @@ agentinit sync
 
 Set `AGENTINIT_PROJECT_DIR` to install or inspect the source instructions for
 another workspace.
+
+## Verify the Claude target
+
+With AgentInit 1.28.0, `agentinit sync --agent claude` copies the commands
+from `AGENTS.md` into `CLAUDE.md`. The [sync fixture](../scripts/rule-sync-e2e.mjs)
+checks both commands and the existing project instruction before and after
+installation and removal. To remove the generated guidance, sync again
+after `tokenjuice uninstall agentinit`.

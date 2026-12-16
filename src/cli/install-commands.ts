@@ -299,7 +299,7 @@ const installAgentsMdCommand = createFileInstallCommand(() => installAgentsMdIns
 const installAgentsgeCommand = createHostCommand(() => installAgentsGeRule(), (result) => {
   const details = [
     { label: "Rule", value: result.rulePath },
-    { label: "Beta", value: "agents.ge source rule; run agents sync to propagate it" },
+    { label: "Beta", value: "agents.ge source rule; generated entrypoints refer agents to .agents/rules/" },
     { label: "Sync", value: "agents sync" },
     { label: "Verify", value: "tokenjuice doctor agentsge" },
     { label: "Escape hatch", value: "tokenjuice wrap --raw -- <command>" },

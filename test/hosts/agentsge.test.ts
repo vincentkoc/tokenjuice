@@ -42,6 +42,7 @@ describe("agents.ge rule", () => {
     expect(rule).toContain("tokenjuice wrap -- <command>");
     expect(rule).toContain("tokenjuice wrap --raw -- <command>");
     expect(rule).toContain("agents sync");
+    expect(rule).toContain("read .agents/rules/");
     expect(rule).not.toContain("wrap --full");
   });
 
@@ -91,7 +92,7 @@ describe("agents.ge rule", () => {
     const installed = await doctorAgentsGeRule(rulePath);
 
     expect(installed.status).toBe("ok");
-    expect(installed.advisories[0]).toContain("rule-based");
+    expect(installed.advisories[0]).toContain("must read .agents/rules/");
     expect(installed.advisories[0]).toContain("agents sync");
 
     const removed = await uninstallAgentsGeRule(rulePath);

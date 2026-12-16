@@ -43,12 +43,12 @@ These checks cover CLI behavior. Native host evidence appears in the table.
 | [`aictl`](aictl-integration.md) | [File contract](../test/hosts/aictl.test.ts) | Unqualified; see guide. |
 | [`ai-memory-protocol`](ai-memory-protocol-integration.md), `aimemoryprotocol` | [File contract](../test/hosts/ai-memory-protocol.test.ts) | Unqualified; see guide. |
 | [`agent-layer`](agent-layer-integration.md) | [File contract](../test/hosts/agent-layer.test.ts) | [Generated guidance](../scripts/instruction-generation-e2e.mjs) · Agent Layer 1.9.5 syncs an explicitly ordered local instruction to Codex. |
-| [`agentinit`](agentinit-integration.md), `agent-init` | [File contract](../test/hosts/agentinit.test.ts) | Unqualified; see guide. |
+| [`agentinit`](agentinit-integration.md), `agent-init` | [File contract](../test/hosts/agentinit.test.ts) | [Native sync](../scripts/rule-sync-e2e.mjs) · AgentInit 1.28.0 generates Claude instructions from the project file. |
 | [`agentlink`](agentlink-integration.md) | [File contract](../test/hosts/agentlink.test.ts) | Unqualified; see guide. |
-| [`agentloom`](agentloom-integration.md) | [File contract](../test/hosts/agentloom.test.ts) | Unqualified; see guide. |
+| [`agentloom`](agentloom-integration.md) | [File contract](../test/hosts/agentloom.test.ts) | [Native sync](../scripts/rule-sync-e2e.mjs) · Agentloom 0.1.13 updates existing Codex and Claude files and generates a Cursor rule. |
 | [`agents-cli`](agents-cli-integration.md) | [File contract](../test/hosts/agents-cli.test.ts) | Unqualified; see guide. |
 | [`agents-md`](agents-md-integration.md), `agentsmd` | [File contract](../test/hosts/agents-md.test.ts) | Unqualified; see guide. |
-| [`agentsge`](agentsge-integration.md) | [File contract](../test/hosts/agentsge.test.ts) | Unqualified; see guide. |
+| [`agentsge`](agentsge-integration.md) | [File contract](../test/hosts/agentsge.test.ts) | [Native sync](../scripts/rule-sync-e2e.mjs) · agentsge 0.2.1 generates pointers to the rules directory. The agent must read the source rule. |
 | [`agentsmesh`](agentsmesh-integration.md) | [File contract](../test/hosts/agentsmesh.test.ts) | [Generated guidance](../scripts/instruction-generation-e2e.mjs) · AgentsMesh 0.44.0 generates Codex CLI instructions. |
 | [`amazon-q`](amazon-q-integration.md) | [File contract](../test/hosts/amazon-q.test.ts) | Unqualified; see guide. |
 | [`atomcode`](atomcode-integration.md) | [File contract](../test/hosts/atomcode.test.ts) | Project skill; native execution unqualified. |
@@ -185,6 +185,19 @@ instruction must survive both changes. The fixture looks for both wrap
 commands in the assembled Aether prompt or generated
 `AGENTS.md` only while the source is installed. These checks do not exercise a model or establish that it will
 follow the instructions.
+
+### Rule synchronization
+
+Run the [sync fixture](../scripts/rule-sync-e2e.mjs) on macOS with the npm
+executables for `agentinit@1.28.0`, `agentloom@0.1.13` and `agentsge@0.2.1`.
+Use disposable projects and block outbound networking. The fixture checks the
+generated files, including removal and preservation of unrelated instructions.
+Whether a particular agent reads and follows the result is a separate check.
+
+```sh
+pnpm build
+node scripts/rule-sync-e2e.mjs /path/to/agentinit /path/to/agentloom /path/to/agents
+```
 
 ## Finish native acceptance
 

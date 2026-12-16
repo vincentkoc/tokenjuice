@@ -33,7 +33,7 @@ export type AgentsGeDoctorReport = PathDoctorReport<"rulePath">;
 const TOKENJUICE_AGENTSGE_FIX_COMMAND = "tokenjuice install agentsge";
 const TOKENJUICE_AGENTSGE_RULE_MARKER = "tokenjuice terminal output compaction";
 const TOKENJUICE_AGENTSGE_ADVISORY =
-  "agents.ge support is beta and rule-based; run `agents sync` after install so generated agent entrypoints receive the rule.";
+  "Run `agents sync` to refresh entrypoints. Agents must read .agents/rules/ to see this rule.";
 
 const resolveProjectDir = createProjectDirResolver("AGENTSGE_PROJECT_DIR");
 
@@ -45,9 +45,9 @@ const TOKENJUICE_AGENTSGE_RULE = [
   "# tokenjuice terminal output compaction",
   "",
   ...buildTokenjuiceGuidanceBullets({
-    wrapBullet: `- When agents.ge syncs this rule into coding-agent entrypoints, prefer \`${TOKENJUICE_WRAP_COMMAND}\` for terminal commands likely to produce long output.`,
+    wrapBullet: `- When following this project’s agents.ge rules, prefer \`${TOKENJUICE_WRAP_COMMAND}\` for terminal commands likely to produce long output.`,
   }),
-  "- After editing this source rule, run `agents sync` so generated agent entrypoints receive the updated guidance.",
+  "- Run `agents sync` to refresh the entrypoints that tell agents to read .agents/rules/.",
   "",
 ].join("\n");
 

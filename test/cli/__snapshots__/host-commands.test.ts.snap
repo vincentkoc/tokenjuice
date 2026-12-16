@@ -732,7 +732,7 @@ exports[`host CLI commands > install, doctor, and uninstall agentsge 1`] = `
 [stdout] issues:
 [stdout] - tokenjuice agents.ge rule is not installed
 [stdout] advisories:
-[stdout] - agents.ge support is beta and rule-based; run \`agents sync\` after install so generated agent entrypoints receive the rule.
+[stdout] - Run \`agents sync\` to refresh entrypoints. Agents must read .agents/rules/ to see this rule.
 [stdout] repair: tokenjuice install agentsge
 exit 0
 
@@ -740,7 +740,7 @@ $ tokenjuice install agentsge
 [stdout] success: agentsge rule installed successfully
 
   Rule        : <SANDBOX>/project/.agents/rules/tokenjuice-agentsge.md
-  Beta        : agents.ge source rule; run agents sync to propagate it
+  Beta        : agents.ge source rule; generated entrypoints refer agents to .agents/rules/
   Sync        : agents sync
   Verify      : tokenjuice doctor agentsge
   Escape hatch: tokenjuice wrap --raw -- <command>
@@ -750,7 +750,7 @@ $ tokenjuice doctor agentsge
 [stdout] rule path: <SANDBOX>/project/.agents/rules/tokenjuice-agentsge.md
 [stdout] health: ok
 [stdout] advisories:
-[stdout] - agents.ge support is beta and rule-based; run \`agents sync\` after install so generated agent entrypoints receive the rule.
+[stdout] - Run \`agents sync\` to refresh entrypoints. Agents must read .agents/rules/ to see this rule.
 [stdout] repair: tokenjuice install agentsge
 exit 0
 
@@ -760,7 +760,7 @@ $ tokenjuice doctor agentsge --format json
   "status": "ok",
   "issues": [],
   "advisories": [
-    "agents.ge support is beta and rule-based; run \`agents sync\` after install so generated agent entrypoints receive the rule."
+    "Run \`agents sync\` to refresh entrypoints. Agents must read .agents/rules/ to see this rule."
   ],
   "fixCommand": "tokenjuice install agentsge",
   "checkedPaths": [],
@@ -793,7 +793,7 @@ $ tokenjuice doctor agentsge
 [stdout] issues:
 [stdout] - tokenjuice agents.ge rule is not installed
 [stdout] advisories:
-[stdout] - agents.ge support is beta and rule-based; run \`agents sync\` after install so generated agent entrypoints receive the rule.
+[stdout] - Run \`agents sync\` to refresh entrypoints. Agents must read .agents/rules/ to see this rule.
 [stdout] repair: tokenjuice install agentsge
 exit 0
 "

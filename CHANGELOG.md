@@ -38,6 +38,7 @@
 - Preserve existing hook backups for Copilot CLI, Copilot agent and VS Code Copilot. Reinstalling unchanged hooks leaves the files alone.
 - Keep unchanged stderr output byte-for-byte in `wrap`, including the original line ending, and measure the text actually emitted.
 - Keep existing Codely CLI settings backups during install and removal. Skip the write when the hook already matches.
+- Preserve earlier Cursor hook backups on reinstall. Skip rewriting an unchanged hooks file.
 - Preserve `wrap --raw` and `wrap --full` in post-tool hooks when a local build runs from `dist/cli/main.js` in a differently named checkout.
 - Trim verbose `golangci-lint run` progress. Retain the active linters, issue count and elapsed time on clean runs.
 - Keep earlier CodeBuddy, Droid and ZCode settings backups and avoid replacing an unchanged hook file.

@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
@@ -73,6 +73,24 @@ describe("installCursorHook", () => {
     expect(parsed.hooks.preToolUse[0]?.type).toBe("command");
     expect(parsed.hooks.preToolUse[0]?.command).toContain("cursor-pre-tool-use");
     expect(parsed.hooks.preToolUse[0]?.command).toContain("--wrap-launcher");
+  });
+
+  it("uses distinct backups for changed hooks and removal, skipping an unchanged reinstall", async () => {
+    const path = join(await createTempDir(), "hooks.json");
+    const original = '{"version":1,"hooks":{"postToolUse":[{"command":"echo keep"}]}}\r\n';
+    await writeFile(path, original);
+    await writeFile(`${path}.bak`, "earlier settings");
+    expect((await installCursorHook(path)).backupPath).toBe(`${path}.bak.1`);
+    const installed = await readFile(path, "utf8");
+    const before = await stat(path);
+    expect((await installCursorHook(path)).backupPath).toBeUndefined();
+    expect((await stat(path)).ino).toBe(before.ino);
+    expect(await readFile(path, "utf8")).toBe(installed);
+    expect((await uninstallCursorHook(path)).backupPath).toBe(`${path}.bak.2`);
+    expect(await readFile(`${path}.bak`, "utf8")).toBe("earlier settings");
+    expect(await readFile(`${path}.bak.1`, "utf8")).toBe(original);
+    expect(await readFile(`${path}.bak.2`, "utf8")).toBe(installed);
+    expect(JSON.parse(await readFile(path, "utf8"))).toEqual(JSON.parse(original));
   });
 
   it("prefers a stable tokenjuice launcher from PATH", async () => {

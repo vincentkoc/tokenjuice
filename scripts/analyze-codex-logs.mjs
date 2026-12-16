@@ -380,12 +380,19 @@ async function analyzeHookHistory(codexHome, top) {
   const weakReducers = [];
   const weakExamples = [];
   let rewrote = 0;
+  let unmeasured = 0;
   let rawChars = 0;
   let reducedChars = 0;
 
   for (const entry of entries) {
-    const raw = Number(entry.rawChars ?? 0);
-    const reduced = Number(entry.reducedChars ?? raw);
+    // Older hooks also logged the candidate size when they kept the original output.
+    const emitted = entry.rewrote === true;
+    const measured = Number.isSafeInteger(entry.rawChars) && entry.rawChars >= 0 &&
+      (!emitted || (Number.isSafeInteger(entry.reducedChars) && entry.reducedChars >= 0)) &&
+      entry.captureTruncated !== true;
+    if (!measured) unmeasured += 1;
+    const raw = measured ? entry.rawChars : 0;
+    const reduced = measured && emitted ? entry.reducedChars : raw;
     const ratio = raw > 0 ? reduced / raw : 1;
     const matchedReducer = entry.matchedReducer ?? "<none>";
     const skippedReason = entry.skipped ?? "<none>";
@@ -393,7 +400,7 @@ async function analyzeHookHistory(codexHome, top) {
 
     rawChars += raw;
     reducedChars += reduced;
-    rewrote += entry.rewrote ? 1 : 0;
+    rewrote += emitted ? 1 : 0;
     incrementMap(skipped, skippedReason);
     incrementMap(reducers, matchedReducer);
 
@@ -408,19 +415,19 @@ async function analyzeHookHistory(codexHome, top) {
     };
 
     existing.count += 1;
-    existing.rewrote += entry.rewrote ? 1 : 0;
+    existing.rewrote += emitted ? 1 : 0;
     existing.rawChars += raw;
     existing.reducedChars += reduced;
-    existing.savedChars += Math.max(raw - reduced, 0);
+    existing.savedChars += raw - reduced;
     incrementMap(existing.reducers, matchedReducer);
     incrementMap(existing.skipped, skippedReason);
     commandHeads.set(head, existing);
 
-    if (matchedReducer !== "<none>" && matchedReducer !== "generic/fallback" && raw >= 500 && ratio >= 0.65) {
+    if (emitted && matchedReducer !== "<none>" && matchedReducer !== "generic/fallback" && raw >= 500 && ratio >= 0.65) {
       weakReducers.push({ reducer: matchedReducer, ratio, rawChars: raw, command: sanitizeCommand(String(entry.command ?? "")) });
     }
 
-    if (raw > 0 && reduced >= raw) {
+    if (emitted && raw > 0 && reduced >= raw) {
       weakExamples.push({
         reducer: matchedReducer,
         ratio,
@@ -448,10 +455,11 @@ async function analyzeHookHistory(codexHome, top) {
     path,
     entries: entries.length,
     rewrote,
+    unmeasured,
     rewriteRate: entries.length > 0 ? rewrote / entries.length : 0,
     rawChars,
     reducedChars,
-    savedChars: Math.max(rawChars - reducedChars, 0),
+    savedChars: rawChars - reducedChars,
     avgRatio: rawChars > 0 ? reducedChars / rawChars : 1,
     skipped: sortMapEntries(skipped, top).map(([reason, count]) => ({ reason, count })),
     reducers: sortMapEntries(reducers, top).map(([reducer, count]) => ({ reducer, count })),
@@ -515,7 +523,7 @@ function emitText(report) {
 
   printSection("Hook Summary");
   process.stdout.write(
-    `rewriteRate=${formatPercent(report.hookHistory.rewriteRate)} avgRatio=${formatPercent(report.hookHistory.avgRatio)} saved=${formatNumber(report.hookHistory.savedChars)} raw=${formatNumber(report.hookHistory.rawChars)}\n`,
+    `rewriteRate=${formatPercent(report.hookHistory.rewriteRate)} avgRatio=${formatPercent(report.hookHistory.avgRatio)} saved=${formatNumber(report.hookHistory.savedChars)} raw=${formatNumber(report.hookHistory.rawChars)} unmeasured=${report.hookHistory.unmeasured}\n`,
   );
 
   printSection("Hook Skipped Reasons");

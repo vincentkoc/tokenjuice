@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Exclude AppleDouble files and extended attributes from CLI tarballs built on macOS.
 - Preserve verified OMP 19 timing notices when compacting successful Bash results and leave incomplete output untouched.
 - List available hosts and aliases from the CLI registries, including Empryo and SoulForge. Keep retired hooks visible for diagnosis and removal only.
 - Match Java main classes and runnable JAR names in rules. Count `argv0` aliases once so a generic executable list cannot outweigh a specific launch target.

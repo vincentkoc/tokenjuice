@@ -1,0 +1,44 @@
+{
+  "id": "build/cargo",
+  "family": "cargo",
+  "description": "Fold compiler progress into Cargo's own finished profile line on clean builds, checks and Clippy runs.",
+  "match": {
+    "toolNames": ["exec"],
+    "argvPrefixes": [
+      ["cargo", "check"],
+      ["cargo", "build"],
+      ["cargo", "clippy"],
+      ["cargo", "b"],
+      ["cargo", "c"]
+    ]
+  },
+  "passthrough": {
+    "unlessSuccessful": true,
+    "unlessOutputMatches": "^ +Finished .+ profile .+target\\(s\\) in ",
+    "flags": [
+      "--message-format",
+      "--timings",
+      "--future-incompat-report",
+      "--unit-graph",
+      "--build-plan",
+      "-v",
+      "-vv",
+      "--verbose"
+    ],
+    "unlessEveryLineMatches": [
+      " +(?:Checking|Compiling|Fresh) [\\w.-]+ v\\S+(?: \\(.+\\))?",
+      " +Finished .+ profile .+target\\(s\\) in .+"
+    ]
+  },
+  "transforms": {
+    "stripAnsi": true,
+    "trimEmptyEdges": true
+  },
+  "filters": {
+    "skipPatterns": ["^ +(?:Checking|Compiling|Fresh) "]
+  },
+  "summarize": {
+    "head": 4,
+    "tail": 4
+  }
+}

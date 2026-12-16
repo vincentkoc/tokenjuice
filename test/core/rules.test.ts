@@ -227,7 +227,7 @@ describe("rules", () => {
       id: "test/check",
       family: "check",
       match: { argv0: ["checker"] },
-      passthrough: { unlessSuccessful: true, flags: ["--format"], outputPatterns: ["^Error:"] },
+      passthrough: { unlessSuccessful: true, unlessOutputMatches: "^ok$", flags: ["--format"], outputPatterns: ["^Error:"] },
       filters: { skipPatterns: ["^progress"] },
     };
     await writeFile(join(dir, "check.json"), JSON.stringify(rule));
@@ -236,6 +236,8 @@ describe("rules", () => {
     const input = { toolName: "exec", command: "checker", exitCode: 0, combinedText: output };
     const options = { maxInlineChars: 40 };
     for (const patch of [
+      { combinedText: "progress\r\n".repeat(80) },
+      { combinedText: "progress\r\n".repeat(80) + "almost ok\r\n" },
       { command: "checker --format json" },
       { command: "cd src && checker --format=json" },
       { exitCode: 7 },
@@ -253,11 +255,14 @@ describe("rules", () => {
     expect((await reduceExecutionWithRules(missingStatus, rules, options)).inlineText).toBe(output);
     const success = { ...input, command: "checker --formatter" };
     expect((await reduceExecutionWithRules(success, rules, options)).inlineText).toBe("ok");
+    const colored = { ...input, combinedText: output.replace("ok", "\u001b[32mok\u001b[0m") };
+    expect((await reduceExecutionWithRules(colored, rules, options)).inlineText).toBe("\u001b[32mok\u001b[0m");
   });
 
   it("rejects malformed passthrough conditions before use", async () => {
     const dir = await createTempDir();
     const conditions = [null, {}, { flags: [] }, { flags: [""] }, { unlessSuccessful: "yes" },
+      { unlessOutputMatches: "" }, { unlessOutputMatches: 1 }, { unlessOutputMatches: "[" },
       { flag: ["--json"] }, { outputPatterns: [7] }, { outputPatterns: ["["] }];
     await Promise.all(conditions.map((passthrough, index) =>
       writeFile(join(dir, `${index}.json`), JSON.stringify({ id: `bad/${index}`, family: "test", match: {}, passthrough })),

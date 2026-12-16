@@ -47,6 +47,9 @@ function compileRule(descriptor: RuleDescriptor): CompiledRule {
     source: descriptor.source,
     path: descriptor.path,
     compiled: {
+      ...(descriptor.rule.passthrough?.unlessOutputMatches && {
+        requiredOutputPattern: new RegExp(descriptor.rule.passthrough.unlessOutputMatches, "mu"),
+      }),
       ...(descriptor.rule.passthrough?.outputPatterns && {
         passthroughPatterns: descriptor.rule.passthrough.outputPatterns.map((pattern) => new RegExp(pattern, "mu")),
       }),

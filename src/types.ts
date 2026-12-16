@@ -73,6 +73,7 @@ export type JsonRule = {
   match: RuleMatch;
   passthrough?: {
     unlessSuccessful?: boolean;
+    unlessOutputMatches?: string;
     flags?: string[];
     outputPatterns?: string[];
   };
@@ -90,6 +91,7 @@ export type CompiledRule = {
   source: RuleOrigin;
   path: string;
   compiled: {
+    requiredOutputPattern?: RegExp;
     passthroughPatterns?: RegExp[];
     skipPatterns: RegExp[];
     keepPatterns: RegExp[];

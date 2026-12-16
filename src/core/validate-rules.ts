@@ -83,6 +83,8 @@ function validatePassthrough(value: unknown): string[] {
     const path = `passthrough.${key}`;
     if (key === "unlessSuccessful") {
       if (typeof setting !== "boolean") errors.push(`${path} must be a boolean`);
+    } else if (key === "unlessOutputMatches") {
+      validateSafeString(setting, path, errors);
     } else if (key === "flags" || key === "outputPatterns") {
       if (Array.isArray(setting) && setting.length > 0) {
         setting.forEach((item, index) => validateSafeString(item, `${path}[${index}]`, errors));

@@ -57,6 +57,7 @@ function shouldPassThrough(rule: CompiledRule, input: ToolExecutionInput, plainT
   const options = rule.rule.passthrough;
   if (!options) return false;
   if (options.unlessSuccessful && (input.exitCode !== 0 || input.partial)) return true;
+  if (options.unlessOutputMatches && !rule.compiled.requiredOutputPattern?.test(plainText)) return true;
   if (options.flags?.some((flag) => input.argv?.some((arg) => arg === flag || arg.startsWith(`${flag}=`)))) {
     return true;
   }

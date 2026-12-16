@@ -1,0 +1,15 @@
+{
+  "id": "formal-tlapm-failure",
+  "ruleId": "formal/tlapm",
+  "input": {
+    "toolName": "exec",
+    "command": "tlapm --threads 1 Failed.tla",
+    "combinedText": "Zenon error: exhausted search space without finding a proof\nFile \"./Failed.tla\", line 4, characters 1-7:\n[ERROR]: Could not prove or check:\n  FALSE\nFile \"./Failed.tla\", line 1, character 1 to line 7, character 77:\n[ERROR]: 1/2 obligations failed.\n",
+    "exitCode": 3
+  },
+  "expect": {
+    "matchedReducer": "formal/tlapm",
+    "family": "tlapm",
+    "inlineText": "Zenon error: exhausted search space without finding a proof\nFile \"./Failed.tla\", line 4, characters 1-7:\n[ERROR]: Could not prove or check:\n  FALSE\nFile \"./Failed.tla\", line 1, character 1 to line 7, character 77:\n[ERROR]: 1/2 obligations failed.\n"
+  }
+}

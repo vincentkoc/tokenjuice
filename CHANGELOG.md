@@ -8,6 +8,7 @@
 - Match Java main classes and runnable JAR names in rules. Count `argv0` aliases once so a generic executable list cannot outweigh a specific launch target.
 - Summarize clean SANY parser and PlusCal translation logs. Keep semantic errors even when SANY exits successfully.
 - Keep the seed, final verdict and state counts for completed TLC searches. Preserve counterexamples and tool-mode output.
+- Keep module locations, prover availability and proof totals from `tlapm`. Preserve failed obligations and tool output.
 - Show the final job count for successful `lake build` runs. Keep warnings, failures and logs missing the completion message intact.
 - Show Apalache verification bounds, predicates and output locations. Keep counterexample and solver diagnostics intact.
 - Condense passing Quint tests and successful simulations. Keep the invariants, trace statistics and reproduction seed, and preserve failing traces.

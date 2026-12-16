@@ -1,0 +1,22 @@
+{
+  "id": "formal-apalache-basic",
+  "ruleId": "formal/apalache",
+  "input": {
+    "toolName": "exec",
+    "command": "apalache-mc check --inv=TypeOK --length=5 Typed.tla",
+    "combinedText": "# APALACHE version: 0.63.0\nOutput directory: ./_apalache-out/Typed\nPASS #0: SanyParser\nPASS #1: TypeCheckerSnowcat\n  > Set an invariant to TypeOK\nState 3: state invariant 0 holds.\nStep 4: picking a transition out of 1 transition(s)\nThe outcome is: NoError\nChecker reports no error up to computation length 5\nTotal time: 2.100 sec\nEXITCODE: OK\n",
+    "exitCode": 0
+  },
+  "expect": {
+    "matchedReducer": "formal/apalache",
+    "family": "apalache",
+    "contains": [
+      "Set an invariant to TypeOK",
+      "Output directory:",
+      "The outcome is: NoError",
+      "length 5",
+      "EXITCODE: OK"
+    ],
+    "excludes": ["SanyParser", "picking a transition", "State 3:"]
+  }
+}

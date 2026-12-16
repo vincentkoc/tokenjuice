@@ -1,0 +1,15 @@
+{
+  "id": "formal-apalache-multiple",
+  "ruleId": "formal/apalache",
+  "input": {
+    "toolName": "exec",
+    "command": "apalache-mc check --init=Init --next=Next --inv=Bound1,Bound2,Bound3,Bound4,Bound5,Bound6,Bound7,Bound8,Bound9,Bound10,Bound11,Bound12 --length=2 Many.tla",
+    "combinedText": "# APALACHE version: 0.63.0\nOutput directory: ./_apalache-out/Many\nPASS #0: SanyParser\nPASS #1: TypeCheckerSnowcat\n  > Set the initialization predicate to Init\n  > Set the transition predicate to Next\n  > Set an invariant to Bound1\n  > Set an invariant to Bound2\n  > Set an invariant to Bound3\n  > Set an invariant to Bound4\n  > Set an invariant to Bound5\n  > Set an invariant to Bound6\n  > Set an invariant to Bound7\n  > Set an invariant to Bound8\n  > Set an invariant to Bound9\n  > Set an invariant to Bound10\n  > Set an invariant to Bound11\n  > Set an invariant to Bound12\n  > No temporal property specified, nothing to encode\nStep 1: picking a transition out of 1 transition(s)\nThe outcome is: NoError\nChecker reports no error up to computation length 2\nTotal time: 4.754 sec\nEXITCODE: OK\n",
+    "exitCode": 0
+  },
+  "expect": {
+    "matchedReducer": "formal/apalache",
+    "family": "apalache",
+    "inlineText": "# APALACHE version: 0.63.0\nOutput directory: ./_apalache-out/Many\nPASS #0: SanyParser\nPASS #1: TypeCheckerSnowcat\n  > Set the initialization predicate to Init\n  > Set the transition predicate to Next\n  > Set an invariant to Bound1\n  > Set an invariant to Bound2\n  > Set an invariant to Bound3\n  > Set an invariant to Bound4\n  > Set an invariant to Bound5\n  > Set an invariant to Bound6\n  > Set an invariant to Bound7\n  > Set an invariant to Bound8\n  > Set an invariant to Bound9\n  > Set an invariant to Bound10\n  > Set an invariant to Bound11\n  > Set an invariant to Bound12\n  > No temporal property specified, nothing to encode\nStep 1: picking a transition out of 1 transition(s)\nThe outcome is: NoError\nChecker reports no error up to computation length 2\nTotal time: 4.754 sec\nEXITCODE: OK\n"
+  }
+}

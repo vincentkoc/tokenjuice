@@ -1,0 +1,48 @@
+{
+  "id": "formal/apalache",
+  "family": "apalache",
+  "description": "Retain Apalache's checked predicates, bound, output paths and outcome. Preserve counterexample traces and solver diagnostics.",
+  "match": {
+    "toolNames": ["exec"],
+    "argvPrefixes": [
+      ["apalache-mc", "parse"],
+      ["apalache-mc", "typecheck"],
+      ["apalache-mc", "check"],
+      ["apalache-mc", "simulate"],
+      ["apalache-mc", "test"],
+      ["apalache-mc", "transpile"]
+    ]
+  },
+  "passthrough": {
+    "unlessSuccessful": true,
+    "unlessOutputMatches": "^(?:Root module: |Type checker \\[OK\\]|Checker reports no error up to computation length |No example found|VMT constraints successfully generated at)[\\s\\S]*^EXITCODE: OK$",
+    "flags": [
+      "--debug",
+      "--profiling",
+      "--output-traces",
+      "--write-intermediate",
+      "--json",
+      "--output"
+    ],
+    "outputPatterns": [
+      "(?:^|\\s)[EW]@\\d{2}:",
+      "^(?:Check the trace in:|The outcome is: (?!NoError)|Found \\d+ error|EXITCODE: ERROR|Error:|Warning:|Exception|Counterexample|State \\d+:.+violated)",
+      "^  > Set (?:an invariant|a temporal property) [\\s\\S]*^  > Set (?:an invariant|a temporal property) "
+    ]
+  },
+  "transforms": {
+    "stripAnsi": true,
+    "trimEmptyEdges": true
+  },
+  "filters": {
+    "keepPatterns": [
+      "^(?:# APALACHE version:|Output directory:|Tuning:|Checker passOptions:|Type checking |Root module:|Type checker \\[|VMT constraints |The outcome is:|Checker reports |No example found|Total time:|EXITCODE:)",
+      "^  > (?:Set |No invariant |No temporal property |No deadlock )",
+      "\\.vmt(?:\\s|$)"
+    ]
+  },
+  "summarize": {
+    "head": 0,
+    "tail": 0
+  }
+}

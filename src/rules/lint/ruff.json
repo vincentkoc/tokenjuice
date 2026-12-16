@@ -1,0 +1,54 @@
+{
+  "id": "lint/ruff",
+  "family": "ruff",
+  "description": "Drop Ruff debug timings from clean checks and format runs. Keep findings, diffs and structured output intact.",
+  "match": {
+    "toolNames": ["exec"],
+    "argvPrefixes": [
+      ["ruff", "check"],
+      ["uv", "run", "ruff", "check"],
+      ["uvx", "ruff", "check"],
+      ["ruff", "format"],
+      ["uv", "run", "ruff", "format"],
+      ["uvx", "ruff", "format"],
+      ["python", "-m", "ruff", "check"],
+      ["python3", "-m", "ruff", "check"]
+    ]
+  },
+  "passthrough": {
+    "unlessSuccessful": true,
+    "unlessOutputMatches": "^(?:All checks passed!|\\d+ files? already formatted)$",
+    "flags": [
+      "--output-format",
+      "--output-file",
+      "--format",
+      "--diff",
+      "--statistics",
+      "--show-files",
+      "--show-settings",
+      "--show-fixes",
+      "--exit-zero",
+      "--fix",
+      "--fix-only",
+      "--add-noqa",
+      "--stdin-filename",
+      "--watch"
+    ],
+    "unlessEveryLineMatches": [
+      "\\[\\d{4}-\\d\\d-\\d\\d\\]\\[\\d\\d:\\d\\d:\\d\\d\\]\\[[^\\]]+\\]\\[DEBUG\\] .+",
+      "All checks passed!",
+      "\\d+ files? already formatted"
+    ]
+  },
+  "transforms": {
+    "stripAnsi": true,
+    "trimEmptyEdges": true
+  },
+  "filters": {
+    "skipPatterns": ["^\\[.+\\]\\[DEBUG\\] "]
+  },
+  "summarize": {
+    "head": 4,
+    "tail": 4
+  }
+}

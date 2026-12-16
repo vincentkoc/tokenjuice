@@ -1,0 +1,15 @@
+{
+  "id": "lint-ty-failure",
+  "ruleId": "lint/ty",
+  "input": {
+    "toolName": "exec",
+    "command": "uv run ty check src",
+    "combinedText": "error[invalid-explicit-return]: Return type does not match returned value\n --> src/demo.py:5:12\n  |\n5 |     return \"bad\"\n  |            ^^^^^ expected `int`, found `Literal[\"bad\"]`\n",
+    "exitCode": 1
+  },
+  "expect": {
+    "matchedReducer": "lint/ty",
+    "family": "ty",
+    "inlineText": "error[invalid-explicit-return]: Return type does not match returned value\n --> src/demo.py:5:12\n  |\n5 |     return \"bad\"\n  |            ^^^^^ expected `int`, found `Literal[\"bad\"]`\n"
+  }
+}

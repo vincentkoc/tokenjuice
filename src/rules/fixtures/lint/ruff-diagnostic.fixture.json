@@ -1,0 +1,15 @@
+{
+  "id": "lint-ruff-diagnostic",
+  "ruleId": "lint/ruff",
+  "input": {
+    "toolName": "exec",
+    "command": "ruff check --exit-zero src",
+    "combinedText": "F401 [*] `os` imported but unused\n --> src/demo.py:1:8\n  |\n1 | import os\n  |        ^^\nFound 1 error.\n",
+    "exitCode": 0
+  },
+  "expect": {
+    "matchedReducer": "lint/ruff",
+    "family": "ruff",
+    "inlineText": "F401 [*] `os` imported but unused\n --> src/demo.py:1:8\n  |\n1 | import os\n  |        ^^\nFound 1 error.\n"
+  }
+}

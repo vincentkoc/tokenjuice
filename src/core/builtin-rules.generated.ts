@@ -68,6 +68,8 @@ import rule_lint_biome from "../rules/lint/biome.json" with { type: "json" };
 import rule_lint_eslint from "../rules/lint/eslint.json" with { type: "json" };
 import rule_lint_oxlint from "../rules/lint/oxlint.json" with { type: "json" };
 import rule_lint_prettier_check from "../rules/lint/prettier-check.json" with { type: "json" };
+import rule_lint_ruff from "../rules/lint/ruff.json" with { type: "json" };
+import rule_lint_ty from "../rules/lint/ty.json" with { type: "json" };
 import rule_media_ffmpeg from "../rules/media/ffmpeg.json" with { type: "json" };
 import rule_media_mediainfo from "../rules/media/mediainfo.json" with { type: "json" };
 import rule_network_curl from "../rules/network/curl.json" with { type: "json" };
@@ -201,6 +203,8 @@ export const BUNDLED_BUILTIN_RULES: JsonRule[] = [
   rule_lint_eslint as JsonRule, // rules/lint/eslint.json
   rule_lint_oxlint as JsonRule, // rules/lint/oxlint.json
   rule_lint_prettier_check as JsonRule, // rules/lint/prettier-check.json
+  rule_lint_ruff as JsonRule, // rules/lint/ruff.json
+  rule_lint_ty as JsonRule, // rules/lint/ty.json
   rule_media_ffmpeg as JsonRule, // rules/media/ffmpeg.json
   rule_media_mediainfo as JsonRule, // rules/media/mediainfo.json
   rule_network_curl as JsonRule, // rules/network/curl.json

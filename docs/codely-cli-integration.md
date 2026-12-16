@@ -27,9 +27,10 @@ remains unchanged. Doctor reports disabled hooks as broken. Check Codely's
 in Codely as well.
 
 Existing settings and unrelated hooks are preserved. Settings symlinks and file
-permissions are retained; malformed settings and dangling links are rejected.
-The installer saves a settings backup before replacement. Avoid concurrent
-settings edits while installing or uninstalling.
+permissions are retained. Malformed settings and dangling links are rejected.
+Before changing an existing file, install and uninstall save a backup as
+`settings.json.bak`, then `settings.json.bak.1` and so on. Reinstalling an
+unchanged hook leaves the file and backups alone. Avoid concurrent edits.
 
 ```bash
 tokenjuice uninstall codely-cli

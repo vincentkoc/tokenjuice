@@ -19,6 +19,7 @@
 - Keep command arguments out of artifact statistics, including the command selected during rule matching.
 - Keep the verdict for clean Ruff and ty checks, including `uv run`. Preserve diffs, findings, fixes and structured output.
 - Keep unchanged stderr output byte-for-byte in `wrap`, including the original line ending, and measure the text actually emitted.
+- Keep existing Codely CLI settings backups during install and removal. Skip the write when the hook already matches.
 - Preserve `wrap --raw` and `wrap --full` in post-tool hooks when a local build runs from `dist/cli/main.js` in a differently named checkout.
 - Trim verbose `golangci-lint run` progress. Retain the active linters, issue count and elapsed time on clean runs.
 - Match exact command prefixes with `argvPrefixes` in built-in, project and user rules, including nested subcommands such as `uv run ruff check`.

@@ -7,6 +7,11 @@ Kiro support is beta.
 files from `.kiro/steering/`, so this gives Kiro IDE, CLI, and Web stable
 guidance for using tokenjuice when they run terminal commands.
 
+When install replaces a project file, it records the specific backup in
+the generated instructions. Uninstall restores that copy if both files
+are unchanged. It leaves local edits and unrelated files in place. A
+missing or modified backup stops restoration.
+
 ## Install
 
 ```bash

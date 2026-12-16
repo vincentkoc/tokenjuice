@@ -6,6 +6,11 @@ agents.ge support is beta.
 in the current workspace. agents.ge treats `.agents/` as the project memory
 source of truth and syncs rules into generated agent entrypoints.
 
+When install replaces a project file, it records the specific backup in
+the generated instructions. Uninstall restores that copy if both files
+are unchanged. It leaves local edits and unrelated files in place. A
+missing or modified backup stops restoration.
+
 ## Install
 
 ```bash

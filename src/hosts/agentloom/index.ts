@@ -7,7 +7,8 @@ import {
   buildTokenjuiceGuidanceBullets,
   TOKENJUICE_WRAP_COMMAND,
 } from "../shared/instruction-guidance.js";
-import { readInstructionFile, removeInstructionFile, writeInstructionFile } from "../shared/instruction-file.js";
+import { readInstructionFile } from "../shared/instruction-file.js";
+import { installDedicatedInstruction, uninstallDedicatedInstruction } from "../shared/dedicated-instruction.js";
 import {
   type PathDoctorReport,
   buildInstructionDoctorReportFields,
@@ -91,12 +92,7 @@ export async function installAgentloomRule(
   options: AgentloomRuleOptions = {},
 ): Promise<InstallAgentloomRuleResult> {
   const resolvedRulePath = rulePath ?? (await getDefaultRulePath(options));
-  const existing = await readInstructionFile(resolvedRulePath);
-  if (existing.exists && existing.text === TOKENJUICE_AGENTLOOM_RULE) {
-    return { rulePath: resolvedRulePath };
-  }
-
-  const result = await writeInstructionFile(resolvedRulePath, TOKENJUICE_AGENTLOOM_RULE);
+  const result = await installDedicatedInstruction(resolvedRulePath, TOKENJUICE_AGENTLOOM_RULE);
   return {
     rulePath: result.filePath,
     ...(result.backupPath ? { backupPath: result.backupPath } : {}),
@@ -108,7 +104,7 @@ export async function uninstallAgentloomRule(
   options: AgentloomRuleOptions = {},
 ): Promise<UninstallAgentloomRuleResult> {
   const resolvedRulePath = rulePath ?? (await getDefaultRulePath(options));
-  const result = await removeInstructionFile(resolvedRulePath);
+  const result = await uninstallDedicatedInstruction(resolvedRulePath, TOKENJUICE_AGENTLOOM_RULE);
   return { rulePath: result.filePath, removed: result.removed, syncCommand: "agentloom sync" };
 }
 

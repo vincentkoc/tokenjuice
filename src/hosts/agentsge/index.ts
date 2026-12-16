@@ -7,7 +7,8 @@ import {
   buildTokenjuiceGuidanceBullets,
   TOKENJUICE_WRAP_COMMAND,
 } from "../shared/instruction-guidance.js";
-import { readInstructionFile, removeInstructionFile, writeInstructionFile } from "../shared/instruction-file.js";
+import { readInstructionFile } from "../shared/instruction-file.js";
+import { installDedicatedInstruction, uninstallDedicatedInstruction } from "../shared/dedicated-instruction.js";
 import {
   type PathDoctorReport,
   buildInstructionDoctorReportFields,
@@ -56,11 +57,7 @@ export async function installAgentsGeRule(
   options: AgentsGeRuleOptions = {},
 ): Promise<InstallAgentsGeRuleResult> {
   const resolvedRulePath = rulePath ?? (await getDefaultRulePath(options));
-  const existing = await readInstructionFile(resolvedRulePath);
-  if (existing.exists && existing.text === TOKENJUICE_AGENTSGE_RULE) {
-    return { rulePath: resolvedRulePath };
-  }
-  const result = await writeInstructionFile(resolvedRulePath, TOKENJUICE_AGENTSGE_RULE);
+  const result = await installDedicatedInstruction(resolvedRulePath, TOKENJUICE_AGENTSGE_RULE);
   return {
     rulePath: result.filePath,
     ...(result.backupPath ? { backupPath: result.backupPath } : {}),
@@ -72,7 +69,7 @@ export async function uninstallAgentsGeRule(
   options: AgentsGeRuleOptions = {},
 ): Promise<UninstallAgentsGeRuleResult> {
   const resolvedRulePath = rulePath ?? (await getDefaultRulePath(options));
-  const result = await removeInstructionFile(resolvedRulePath);
+  const result = await uninstallDedicatedInstruction(resolvedRulePath, TOKENJUICE_AGENTSGE_RULE);
   return { rulePath: result.filePath, removed: result.removed };
 }
 

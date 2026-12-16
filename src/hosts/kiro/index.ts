@@ -5,7 +5,8 @@ import {
   buildTokenjuiceGuidanceBullets,
   TOKENJUICE_WRAP_COMMAND,
 } from "../shared/instruction-guidance.js";
-import { readInstructionFile, removeInstructionFile, writeInstructionFile } from "../shared/instruction-file.js";
+import { readInstructionFile } from "../shared/instruction-file.js";
+import { installDedicatedInstruction, uninstallDedicatedInstruction } from "../shared/dedicated-instruction.js";
 import {
   type PathDoctorReport,
   buildInstructionDoctorReportFields,
@@ -71,7 +72,7 @@ export async function installKiroSteering(
   options: KiroSteeringOptions = {},
 ): Promise<InstallKiroSteeringResult> {
   const resolvedSteeringPath = steeringPath ?? getDefaultSteeringPath(options);
-  const result = await writeInstructionFile(resolvedSteeringPath, TOKENJUICE_KIRO_STEERING);
+  const result = await installDedicatedInstruction(resolvedSteeringPath, TOKENJUICE_KIRO_STEERING);
   return {
     steeringPath: result.filePath,
     ...(result.backupPath ? { backupPath: result.backupPath } : {}),
@@ -83,13 +84,7 @@ export async function uninstallKiroSteering(
   options: KiroSteeringOptions = {},
 ): Promise<UninstallKiroSteeringResult> {
   const resolvedSteeringPath = steeringPath ?? getDefaultSteeringPath(options);
-  const existing = await readInstructionFile(resolvedSteeringPath);
-  if (existing.exists && !existing.text.includes(TOKENJUICE_KIRO_STEERING_MARKER)) {
-    return { steeringPath: resolvedSteeringPath, removed: false };
-  }
-  const result = existing.exists
-    ? await removeInstructionFile(resolvedSteeringPath)
-    : { filePath: resolvedSteeringPath, removed: false };
+  const result = await uninstallDedicatedInstruction(resolvedSteeringPath, TOKENJUICE_KIRO_STEERING);
   return { steeringPath: result.filePath, removed: result.removed };
 }
 

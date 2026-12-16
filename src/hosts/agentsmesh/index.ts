@@ -12,9 +12,8 @@ import {
 import {
   pathTargetExists as pathExists,
   readInstructionFile,
-  removeInstructionFile,
-  writeInstructionFile,
 } from "../shared/instruction-file.js";
+import { installDedicatedInstruction, uninstallDedicatedInstruction } from "../shared/dedicated-instruction.js";
 import {
   type PathDoctorReport,
   buildInstructionDoctorReportFields,
@@ -296,12 +295,7 @@ export async function installAgentsMeshRule(
     await assertInitializedAgentsMeshProject(projectDir);
     resolvedRulePath = join(projectDir, ".agentsmesh", "rules", "tokenjuice.md");
   }
-  const existing = await readInstructionFile(resolvedRulePath);
-  if (existing.exists && existing.text === TOKENJUICE_AGENTSMESH_RULE) {
-    return { rulePath: resolvedRulePath, syncCommand: "agentsmesh generate" };
-  }
-
-  const result = await writeInstructionFile(resolvedRulePath, TOKENJUICE_AGENTSMESH_RULE);
+  const result = await installDedicatedInstruction(resolvedRulePath, TOKENJUICE_AGENTSMESH_RULE);
   return {
     rulePath: result.filePath,
     syncCommand: "agentsmesh generate",
@@ -328,7 +322,7 @@ export async function uninstallAgentsMeshRule(
       `refusing to remove ${resolvedRulePath}; it does not look like the tokenjuice AgentsMesh rule. Review and remove it manually, or reinstall tokenjuice agentsmesh first.`,
     );
   }
-  const result = await removeInstructionFile(resolvedRulePath);
+  const result = await uninstallDedicatedInstruction(resolvedRulePath, TOKENJUICE_AGENTSMESH_RULE);
   return { rulePath: result.filePath, removed: result.removed, syncCommand: "agentsmesh generate" };
 }
 

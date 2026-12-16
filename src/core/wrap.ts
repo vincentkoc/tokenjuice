@@ -130,7 +130,7 @@ export async function runWrappedCommand(argv: string[], opts: WrapOptions = {}):
           const result = { ...reduced, ...(combined.truncated ? { captureTruncated: true } : {}), ...(ref ? { rawRef: ref } : {}) };
           if (!opts.includeCompactionNotice) return result;
           const decorated = decorateWrapInlineText(result, raw);
-          const candidate = raw || (stderr.text.length === 0 && decorated === stdout.text)
+          const candidate = raw || decorated === combined.text
             ? decorated
             : `${decorated}\n`;
           const keepRaw = result.compaction?.authoritative

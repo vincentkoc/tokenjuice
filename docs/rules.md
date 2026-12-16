@@ -206,6 +206,10 @@ that checks:
 
 ## keeping complete output
 
+The `cloud/gh` formatter keeps the original GitHub CLI response when an
+array or JSON Lines stream contains an error or an unsupported row. This
+preserves partial API errors and details such as branch commit identifiers.
+
 A rule can leave selected results untouched. This is useful for structured
 output, partial runs and tools that print diagnostics even when they exit 0.
 

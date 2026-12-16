@@ -130,7 +130,7 @@ function applyRule(
     lines = trimEmptyEdges(lines);
   }
 
-  if (!noOmit && rule.transforms?.dedupeAdjacent) {
+  if (!noOmit && rule.transforms?.dedupeAdjacent && rule.id !== "cloud/gh") {
     counterLines = dedupeAdjacent(counterLines);
     lines = dedupeAdjacent(lines);
   }
@@ -141,9 +141,11 @@ function applyRule(
   }
   const preRewriteLines = [...lines];
   if (rule.id === "cloud/gh") {
-    counterLines = rewriteGhLines(counterLines, input, noOmit).lines;
-    const rewritten = rewriteGhLines(lines, input, noOmit);
+    if (input.partial || input.metadata?.tokenjuiceCaptureTruncated === true) return undefined;
+    const rewritten = rewriteGhLines(lines, input, noOmit, rule.transforms?.dedupeAdjacent);
+    if (!rewritten) return undefined;
     lines = rewritten.lines;
+    counterLines = lines;
     rewriteCompaction = mergeCompactionMetadata(rewriteCompaction, rewritten.compaction);
   }
   if (rule.id === "git/diff") {

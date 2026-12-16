@@ -1,0 +1,16 @@
+{
+  "id": "build-cargo-basic",
+  "ruleId": "build/cargo",
+  "input": {
+    "toolName": "exec",
+    "command": "cargo check --workspace",
+    "combinedText": "    Checking core-lib v0.1.0 (/project/core-lib)\n   Compiling app v1.2.0 (/project/app)\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.23s\n",
+    "exitCode": 0
+  },
+  "expect": {
+    "matchedReducer": "build/cargo",
+    "family": "cargo",
+    "contains": ["Finished `dev` profile", "1.23s"],
+    "excludes": ["Checking core-lib", "Compiling app"]
+  }
+}

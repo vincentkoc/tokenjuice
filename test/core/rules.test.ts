@@ -47,6 +47,7 @@ describe("rules", () => {
       "archive/tar",
       "archive/unzip",
       "archive/zip",
+      "build/cargo",
       "build/cmake",
       "build/dotnet",
       "build/esbuild",

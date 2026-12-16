@@ -1,0 +1,15 @@
+{
+  "id": "build-cargo-warning",
+  "ruleId": "build/cargo",
+  "input": {
+    "toolName": "exec",
+    "command": "cargo clippy --workspace",
+    "combinedText": "    Checking demo v0.1.0 (/project/demo)\nwarning: unused variable: `item`\n --> src/lib.rs:1:10\n  |\n1 | fn check(item: u8) {}\n  |          ^^^^\nwarning: `demo` (lib) generated 1 warning\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.23s\n",
+    "exitCode": 0
+  },
+  "expect": {
+    "matchedReducer": "build/cargo",
+    "family": "cargo",
+    "inlineText": "    Checking demo v0.1.0 (/project/demo)\nwarning: unused variable: `item`\n --> src/lib.rs:1:10\n  |\n1 | fn check(item: u8) {}\n  |          ^^^^\nwarning: `demo` (lib) generated 1 warning\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.23s\n"
+  }
+}

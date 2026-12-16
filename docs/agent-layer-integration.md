@@ -1,40 +1,57 @@
 # Agent Layer integration
 
-Agent Layer support is beta.
-
-After `al init`, `tokenjuice install agent-layer` writes
-`.agent-layer/instructions/tokenjuice.md` in the current workspace. Agent Layer
-treats `.agent-layer/` as the source of truth and syncs instructions into
-generated client config files.
+Agent Layer support is beta. After `al init`, Tokenjuice can write guidance to
+`.agent-layer/instructions/tokenjuice.md`. Agent Layer reads this file when
+you run `al sync` and generates instructions for clients such as Codex.
+Each agent still decides whether to follow the guidance and wrap a command.
 
 ## Install
 
-```bash
-al init
-tokenjuice install agent-layer
-al sync
-tokenjuice doctor agent-layer
+Start in the project root. Run `al init` if this is a new Agent Layer project.
+
+**Agent Layer 1.x** requires an explicit order for every local instruction.
+Add the following table to `.agent-layer/config.toml` using an order that no
+other local or imported instruction uses. The number below is an example.
+Skip this step on 0.9.1.
+
+```toml
+[[instructions.local]]
+selectors = ["tokenjuice.md"]
+order = 40
 ```
+
+Run these commands together, before any other sync. Agent Layer expects
+every selected file to exist and every local instruction to have a declaration.
+
+```sh
+tokenjuice install agent-layer
+tokenjuice doctor agent-layer
+al sync
+```
+
+Check the generated `AGENTS.md` for `tokenjuice wrap -- <command>` and
+`tokenjuice wrap --raw -- <command>`. The latter requests raw output.
+If your project targets other clients, check their generated instructions.
+
+Tokenjuice expects a pin like `1.9.5` or `v1.9.5` in `.agent-layer/al.version`.
+Repair an empty or invalid pin before continuing. Tokenjuice reads the TOML and
+checks the order for the single `tokenjuice.md` selector. Tokenjuice leaves
+`config.toml` unchanged and backs up an existing instruction before replacing
+it. Running `al sync` checks the complete configuration and refreshes client
+files. See [Agent Layer’s instruction reference](https://agent-layer.dev/docs/reference/#git-backed-instructions)
+for import and ordering options.
 
 ## Uninstall
 
-```bash
+On Agent Layer 1.x, remove the `[[instructions.local]]` table that selects
+`tokenjuice.md` first. Leave other tables in place. Tokenjuice refuses to
+delete the file while that declaration still points to it.
+
+```sh
 tokenjuice uninstall agent-layer
 al sync
 ```
 
-## Behavior
-
-- The source instructions tell synced client configs to prefer `tokenjuice wrap -- <command>` for terminal commands likely to produce long output.
-- The source instructions tell downstream agents to treat compacted output as authoritative.
-- The only documented escape hatch is `tokenjuice wrap --raw -- <command>`.
-- Existing `.agent-layer/instructions/tokenjuice.md` content is backed up before install.
-- Install refuses to create `.agent-layer/` by itself; initialize the Agent Layer project with `al init` first.
-- Uninstall removes the source instructions; run `al sync` afterward so generated
-  client files drop any previously synced tokenjuice guidance.
-
-## Current beta caveat
-
-Agent Layer is a config sync layer, not a command runtime. This integration does
-not intercept shell output; it adds tokenjuice source instructions that Agent
-Layer can sync to generated client files.
+Check that the generated instructions no longer include the guidance. The
+install, sync and removal sequence was exercised with Agent Layer 0.9.1,
+1.0.0 and 1.9.5 on macOS. This test covers generated instructions only.

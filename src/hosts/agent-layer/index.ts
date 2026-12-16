@@ -1,6 +1,7 @@
 import { join } from "node:path";
 
 import { createProjectDirResolver } from "../shared/project-root.js";
+import { ACTIVE_DECLARATION, declarationIssue, localDeclaration } from "./declaration.js";
 
 import {
   collectTokenjuiceGuidanceIssues,
@@ -48,10 +49,6 @@ const TOKENJUICE_AGENT_LAYER_UNINITIALIZED_ISSUE =
 const AGENT_LAYER_REQUIRED_PROJECT_FILES = [".agent-layer/config.toml", ".agent-layer/al.version"] as const;
 
 const resolveProjectDir = createProjectDirResolver("AGENT_LAYER_PROJECT_DIR");
-
-async function getDefaultInstructionsPath(options: AgentLayerInstructionsOptions = {}): Promise<string> {
-  return join(await resolveProjectDir(options), ".agent-layer", "instructions", "tokenjuice.md");
-}
 
 async function getAgentLayerProjectState(projectDir: string): Promise<{
   checkedPaths: string[];
@@ -109,6 +106,8 @@ export async function installAgentLayerInstructions(
   if (!resolvedInstructionsPath) {
     const projectDir = await resolveProjectDir(options);
     await assertInitializedAgentLayerProject(projectDir);
+    const issue = declarationIssue(await localDeclaration(projectDir));
+    if (issue) throw new Error(issue);
     resolvedInstructionsPath = join(projectDir, ".agent-layer", "instructions", "tokenjuice.md");
   }
   const existing = await readInstructionFile(resolvedInstructionsPath);
@@ -128,7 +127,17 @@ export async function uninstallAgentLayerInstructions(
   instructionsPath?: string,
   options: AgentLayerInstructionsOptions = {},
 ): Promise<UninstallAgentLayerInstructionsResult> {
-  const resolvedInstructionsPath = instructionsPath ?? (await getDefaultInstructionsPath(options));
+  let resolvedInstructionsPath = instructionsPath;
+  if (resolvedInstructionsPath === undefined || resolvedInstructionsPath === null) {
+    const projectDir = await resolveProjectDir(options);
+    resolvedInstructionsPath = join(projectDir, ".agent-layer", "instructions", "tokenjuice.md");
+    if (!await pathExists(resolvedInstructionsPath)) {
+      return { instructionsPath: resolvedInstructionsPath, removed: false, syncCommand: "al sync" };
+    }
+    const declaration = await localDeclaration(projectDir);
+    if (declaration === "ready" || declaration === "invalid") throw new Error(ACTIVE_DECLARATION);
+    if (declaration !== "missing" && declaration !== "legacy") throw new Error(declarationIssue(declaration));
+  }
   const result = await removeInstructionFile(resolvedInstructionsPath);
   return { instructionsPath: result.filePath, removed: result.removed, syncCommand: "al sync" };
 }
@@ -142,6 +151,9 @@ export async function doctorAgentLayerInstructions(
   const resolvedInstructionsPath =
     instructionsPath ?? join(projectDir ?? (await resolveProjectDir(options)), ".agent-layer", "instructions", "tokenjuice.md");
   const isProjectInitialized = !projectState || projectState.missingPaths.length === 0;
+  const declaration = projectDir && isProjectInitialized ? await localDeclaration(projectDir) : "legacy";
+  const issue = declarationIssue(declaration);
+  const configurationIssues = issue ? [issue] : [];
   const fixCommand = isProjectInitialized ? TOKENJUICE_AGENT_LAYER_FIX_COMMAND : TOKENJUICE_AGENT_LAYER_INIT_FIX_COMMAND;
   const existing = await readInstructionFile(resolvedInstructionsPath);
   if (!existing.exists) {
@@ -149,9 +161,10 @@ export async function doctorAgentLayerInstructions(
       instructionsPath: resolvedInstructionsPath,
       ...withProjectState(
         buildInstructionDoctorReportFields({
-          status: "disabled",
+          status: declaration === "missing" || declaration === "legacy" ? "disabled" : "broken",
           issues: [
             "tokenjuice Agent Layer instructions are not installed",
+            ...configurationIssues,
             ...(isProjectInitialized ? [] : [TOKENJUICE_AGENT_LAYER_UNINITIALIZED_ISSUE]),
           ],
           advisory: TOKENJUICE_AGENT_LAYER_ADVISORY,
@@ -178,7 +191,7 @@ export async function doctorAgentLayerInstructions(
     ],
   });
 
-  const allIssues = [...issues, ...(isProjectInitialized ? [] : [TOKENJUICE_AGENT_LAYER_UNINITIALIZED_ISSUE])];
+  const allIssues = [...issues, ...configurationIssues, ...(isProjectInitialized ? [] : [TOKENJUICE_AGENT_LAYER_UNINITIALIZED_ISSUE])];
 
   return {
     instructionsPath: resolvedInstructionsPath,

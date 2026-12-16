@@ -1,0 +1,109 @@
+import { access, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+
+import {
+  doctorAgentLayerInstructions,
+  installAgentLayerInstructions,
+  uninstallAgentLayerInstructions,
+} from "../../src/hosts/agent-layer/index.js";
+
+const declaration = '[[instructions.local]]\nselectors = ["tokenjuice.md"]\norder = 40\n';
+
+describe("Agent Layer local instruction order", () => {
+  let projectDir: string;
+  let config: string;
+  let path: string;
+
+  beforeEach(async () => {
+    projectDir = await mkdtemp(join(tmpdir(), "tokenjuice-layer-order-"));
+    const root = join(projectDir, ".agent-layer");
+    await mkdir(root);
+    await writeFile(join(root, "al.version"), "1.9.5\n");
+    config = join(root, "config.toml");
+    path = join(root, "instructions", "tokenjuice.md");
+  });
+
+  afterEach(async () => {
+    await rm(projectDir, { recursive: true, force: true });
+  });
+
+  it.each([
+    ["template comments", declaration.replace(/^/gmu, "# ")],
+    ["an unrelated table", declaration.replace("instructions.local", "instructions.imports")],
+    ["a multiline string", 'message = """\n' + declaration + '"""\n'],
+    ["a missing order", declaration.replace("order = 40", "")],
+    ["a duplicate order", '[[instructions.imports]]\norder = 40\n' + declaration],
+    ["a hexadecimal order collision", '[[instructions.imports]]\norder = 0x28\n' + declaration],
+    ["a fractional order", declaration.replace("40", "40.0")],
+    ["a negative order", declaration.replace("40", "-1")],
+    ["a selector list", declaration.replace('"tokenjuice.md"', '"tokenjuice.md", "other.md"')],
+    ["two selectors", declaration + declaration.replace("40", "41")],
+  ])("leaves the project untouched for %s", async (_, text) => {
+    await writeFile(config, text);
+    await expect(installAgentLayerInstructions(undefined, { projectDir })).rejects.toThrow("unique nonnegative order");
+    await expect(access(path)).rejects.toMatchObject({ code: "ENOENT" });
+    expect(await readFile(config, "utf8")).toBe(text);
+  });
+
+  it("keeps an empty uninstall path distinct from the project default", async () => {
+    await writeFile(config, declaration);
+    await installAgentLayerInstructions(undefined, { projectDir });
+    await writeFile(config, "");
+    const result = await uninstallAgentLayerInstructions("", { projectDir });
+    expect(result).toMatchObject({ instructionsPath: "", removed: false });
+    expect(await readFile(path, "utf8")).toContain("tokenjuice wrap");
+  });
+
+  it("protects a quoted selector through install and removal", async () => {
+    const text = '[["instructions"."local"]]\n"selectors" = ["tokenjuice.md"]\n"order" = 0x28\n';
+    await writeFile(config, text);
+    await installAgentLayerInstructions(undefined, { projectDir });
+    expect((await doctorAgentLayerInstructions(undefined, { projectDir })).status).toBe("ok");
+    await expect(uninstallAgentLayerInstructions(undefined, { projectDir })).rejects.toThrow("before uninstalling");
+    expect(await readFile(config, "utf8")).toBe(text);
+    expect(await readFile(path, "utf8")).toContain("tokenjuice wrap");
+  });
+
+  it.each(["", "abc", "latest", "1.x", "0.9.1 garbage"])("protects a declared file with pin %j", async (pin) => {
+    await writeFile(config, declaration);
+    const version = join(projectDir, ".agent-layer", "al.version");
+    await writeFile(version, "v1.9.5\n");
+    await installAgentLayerInstructions(undefined, { projectDir });
+    const before = await readFile(path, "utf8");
+    await writeFile(version, pin);
+    await expect(installAgentLayerInstructions(undefined, { projectDir })).rejects.toThrow("al.version");
+    await expect(uninstallAgentLayerInstructions(undefined, { projectDir })).rejects.toThrow("al.version");
+    expect((await doctorAgentLayerInstructions(undefined, { projectDir })).status).toBe("broken");
+    expect(await readFile(path, "utf8")).toBe(before);
+  });
+
+  it("leaves the instruction in place if TOML cannot be parsed", async () => {
+    await writeFile(config, declaration);
+    await installAgentLayerInstructions(undefined, { projectDir });
+    const before = await readFile(path, "utf8");
+    await writeFile(config, declaration + "extra = [");
+    await expect(installAgentLayerInstructions(undefined, { projectDir })).rejects.toThrow("al doctor");
+    await expect(uninstallAgentLayerInstructions(undefined, { projectDir })).rejects.toThrow("al doctor");
+    expect((await doctorAgentLayerInstructions(undefined, { projectDir })).status).toBe("broken");
+    expect(await readFile(path, "utf8")).toBe(before);
+  });
+
+  it("checks both directions of the file and selector relationship", async () => {
+    const text = "[[instructions.local]] # custom order\r\norder = 2_000\r\nselectors = [\r\n  'tokenjuice.md',\r\n]\r\n";
+    await writeFile(config, text);
+    const doctor = () => doctorAgentLayerInstructions(undefined, { projectDir });
+    expect((await doctor()).status).toBe("broken");
+    await installAgentLayerInstructions(undefined, { projectDir });
+    expect((await doctor()).status).toBe("ok");
+    await expect(uninstallAgentLayerInstructions(undefined, { projectDir })).rejects.toThrow("before uninstalling");
+    expect(await readFile(config, "utf8")).toBe(text);
+    await writeFile(config, "# declaration removed\n");
+    expect((await doctor()).status).toBe("broken");
+    expect((await uninstallAgentLayerInstructions(undefined, { projectDir })).removed).toBe(true);
+    expect((await doctor()).status).toBe("disabled");
+    expect(await readFile(config, "utf8")).toBe("# declaration removed\n");
+  });
+});

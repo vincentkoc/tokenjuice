@@ -33,7 +33,7 @@ tokenjuice doctor crush
 
 ## Native verification
 
-`scripts/crush-e2e.mjs` runs the actual pinned Crush `0.99.0` CLI against a
+`scripts/crush-e2e.mjs` runs the actual pinned Crush `0.105.0` CLI against a
 deterministic loopback provider. It starts a private persistent server and Unix
 socket in an isolated HOME and project; it does not attach to a running user
 server. The fixture grants only its native `bash` and `view` tool permissions.

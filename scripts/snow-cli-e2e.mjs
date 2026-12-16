@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { createProcessRunner } from "./e2e-process.mjs";
 
 const host = resolve(process.argv[2] ?? "");
-assert.ok(process.argv[2], "pass the snow-ai@0.9.15 bundle/cli.mjs path");
+assert.ok(process.argv[2], "pass the snow-ai@0.9.20 bundle/cli.mjs path");
 const cli = resolve(dirname(fileURLToPath(import.meta.url)), "../dist/cli/main.js");
 const root = await mkdtemp(join(tmpdir(), "tokenjuice-snow-native-"));
 const project = join(root, "project");
@@ -118,7 +118,7 @@ try {
   await Promise.all(Array.from({ length: 80 }, (_, index) => writeFile(join(project, "fixtures", `example-${index}.json`), "{}\n")));
   await writeFile(join(project, "exact.txt"), exact);
   await writeFile(join(bin, "tokenjuice"), `#!/bin/sh\nexec ${quote(process.execPath)} ${quote(cli)} "$@"\n`, { mode: 0o755 });
-  assert.equal((await run(process.execPath, [host, "--version"])).stdout.trim(), "0.9.15");
+  assert.equal((await run(process.execPath, [host, "--version"])).stdout.trim(), "0.9.20");
   await new Promise((ready) => server.listen(0, "127.0.0.1", ready));
   await writeFile(join(config, "config.json"), JSON.stringify({ snowcfg: {
     baseUrl: `http://127.0.0.1:${server.address().port}/v1`, apiKey: "fixture", requestMethod: "chat",
@@ -165,7 +165,7 @@ process.exit(result.status ?? 2);
   const uninstalled = await phase();
   for (const item of cases) assert.deepEqual(stable(uninstalled.get(item.id)), stable(baseline.get(item.id)), `${item.id}: uninstall must restore native delivery`);
   assert.equal((await readFile(receipts, "utf8")).trim().split("\n").length, receipt.length, "uninstalled hook must no longer execute");
-  console.log("Snow CLI 0.9.15 native discovery, exit-1 replacement, next-model results and uninstall passed");
+  console.log("Snow CLI 0.9.20 native discovery, exit-1 replacement, next-model results and uninstall passed");
 } finally {
   server.closeAllConnections();
   await new Promise((done) => server.close(done));

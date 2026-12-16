@@ -81,6 +81,20 @@ function validateMatch(value: unknown, path: string): string[] {
   if ("commandIncludesAny" in value && !isStringArray(value.commandIncludesAny)) {
     errors.push(`${path}.commandIncludesAny must be an array of strings`);
   }
+  if ("argvPrefixes" in value) {
+    if (!Array.isArray(value.argvPrefixes) || value.argvPrefixes.length === 0) {
+      errors.push(`${path}.argvPrefixes must be a non-empty array`);
+    } else {
+      value.argvPrefixes.forEach((prefix, index) => {
+        const key = `${path}.argvPrefixes[${index}]`;
+        if (!Array.isArray(prefix) || prefix.length === 0) {
+          errors.push(`${key} must be a non-empty array`);
+          return;
+        }
+        prefix.forEach((part, offset) => validateSafeString(part, `${key}[${offset}]`, errors));
+      });
+    }
+  }
   if ("argvIncludes" in value) {
     if (!Array.isArray(value.argvIncludes) || !value.argvIncludes.every(isStringArray)) {
       errors.push(`${path}.argvIncludes must be an array of string arrays`);

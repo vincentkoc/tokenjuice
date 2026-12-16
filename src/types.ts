@@ -37,6 +37,7 @@ type RuleMatch = {
   };
   argv0?: string[];
   gitSubcommands?: string[];
+  argvPrefixes?: string[][];
   argvIncludes?: string[][];
   argvIncludesAny?: string[][];
   commandIncludes?: string[];

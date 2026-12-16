@@ -168,7 +168,7 @@ decision = "allow"
 pattern = "Bash"
 `);
   const version = (await run(host, ["--version"])).stdout.trim();
-  assert.equal(version, "2.4.1");
+  assert.equal(version, "2.9.1");
   const baseline = await session();
   const probe = join(root, "observation-hook.mjs");
   await writeFile(receiptsPath, "");

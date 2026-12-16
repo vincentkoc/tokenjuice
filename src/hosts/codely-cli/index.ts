@@ -114,7 +114,8 @@ export async function doctorCodelyCliHook(
   if (detectedCommand && (config.hooks.enabled !== true || config.hooks.mode === "disabled"
     || (Array.isArray(config.hooks.disabled) && config.hooks.disabled.includes(HOOK_NAME)))) {
     fields.status = "broken";
-    fields.issues.push("Codely CLI settings disable the configured tokenjuice hook; enable it in /hooks before use");
+    fields.issues.push("Codely CLI settings disable the configured tokenjuice hook");
+    fields.fixCommand = "review hooks.enabled, hooks.mode and hooks.disabled in Codely CLI settings, then enable tokenjuice-codely-cli in /hooks";
   }
   if (process.platform === "win32") {
     fields.status = detectedCommand ? "broken" : "disabled";

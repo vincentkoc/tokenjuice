@@ -94,6 +94,8 @@ describe.skipIf(process.platform === "win32")("Codely CLI integration", () => {
       const report = await doctorCodelyCliHook(path, local());
       expect(report.status).toBe("broken");
       expect(report.issues.join(" ")).toContain("disable");
+      expect(report.fixCommand).toContain("/hooks");
+      expect(report.fixCommand).not.toContain("install codely-cli");
     },
   );
 

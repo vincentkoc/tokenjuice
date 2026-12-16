@@ -31,6 +31,10 @@ type RuleOutputMatch = {
 
 type RuleMatch = {
   toolNames?: string[];
+  java?: {
+    mainClasses?: string[];
+    jarNames?: string[];
+  };
   argv0?: string[];
   gitSubcommands?: string[];
   argvIncludes?: string[][];

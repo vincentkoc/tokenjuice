@@ -12,6 +12,33 @@ the canonical JSON schema lives at `src/rules/tokenjuice-rule.schema.json`.
 
 tokenjuice also validates rules at runtime and compiles regex at load time, so bad rules fail early.
 
+## Java launchers
+
+Use `match.java` to select an exact Java main class or the basename passed to
+`java -jar`. For example, both invocations below run the TLA+ model checker.
+
+```json
+{
+  "match": {
+    "toolNames": ["exec"],
+    "java": { "mainClasses": ["tlc2.TLC"], "jarNames": ["tla2tools.jar"] }
+  }
+}
+```
+
+```sh
+java -Xmx2g -cp lib/tla2tools.jar tlc2.TLC Counter
+java -jar lib/tla2tools.jar Counter
+```
+
+The matcher recognizes `-cp`, `-classpath`, `--class-path`, `-D` properties,
+`-Xms`, `-Xmx`, `-Xss`, assertion switches, `-client`, `-server` and `--enable-preview`.
+The supported VM flags are `-XX:+UseParallelGC`, `-XX:+UseG1GC` and
+`-XX:ActiveProcessorCount=N` for positive N. Other switches, module launches
+and argument files before the target leave the rule unmatched.
+At equal priority, the launch target outweighs a plain `argv0` match. Alternative
+executable names in `argv0` now contribute to the score only once.
+
 ## precedence
 
 rule layers:

@@ -6,8 +6,7 @@ import { buildHookCommandDoctorFields, type HookCommandDoctorReport } from "../s
 import { readSettingsFile, writeSettingsFile } from "../shared/settings-file.js";
 import { writeEmptyHookJsonLine, writeHookJsonLine } from "../shared/hook-output.js";
 import { buildWrapLauncherHookCommand, buildWrappedCommand, commandAlreadyWrapped, isRecord, resolveHostShell } from "../shared/pre-tool-wrap.js";
-import { parseShellWords } from "../shared/hook-command.js";
-import type { TokenjuiceHookCommandOptions } from "../shared/host-command.js";
+import { parseTokenjuiceHookCommand, type TokenjuiceHookCommandOptions } from "../shared/host-command.js";
 
 export type CodelyCliHookCommandOptions = TokenjuiceHookCommandOptions;
 export type CodelyCliDoctorReport = HookCommandDoctorReport<"settingsPath">;
@@ -37,9 +36,10 @@ function parseSettings(data?: Buffer): HooksSettings {
 
 function isOwnedHook(hook: unknown): boolean {
   if (!isRecord(hook) || hook.type !== "command" || hook.name !== HOOK_NAME || typeof hook.command !== "string") return false;
-  const argv = parseShellWords(hook.command);
-  return (argv.length === 4 || argv.length === 5) && argv.at(-3) === SUBCOMMAND
-    && argv.at(-2) === "--wrap-launcher" && argv.at(-1) === argv.at(-4);
+  const { argv, launcherPath, runtimePath, subcommand } = parseTokenjuiceHookCommand(hook.command, "linux");
+  return subcommand === SUBCOMMAND && argv.length === (runtimePath ? 5 : 4)
+    && (!runtimePath || launcherPath?.endsWith(".js") === true)
+    && argv.at(-2) === "--wrap-launcher" && argv.at(-1) === launcherPath;
 }
 
 function hookGroups(config: HooksSettings): unknown[] {

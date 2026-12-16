@@ -59,9 +59,10 @@ describe.skipIf(process.platform === "win32")("Codely CLI integration", () => {
     expect(getAvailableHookIntegrationNames()).toContain("codely-cli");
   });
 
-  it("preserves custom settings and shared hooks when installing and uninstalling", async () => {
+  it.each(["echo codely-cli-before-tool", "echo example codely-cli-before-tool --wrap-launcher example"])(
+    "preserves a same-name custom command during install and uninstall: %s", async (command) => {
     const path = join(home, "settings.json");
-    const custom = { type: "command", name: "tokenjuice-codely-cli", command: "echo codely-cli-before-tool" };
+    const custom = { type: "command", name: "tokenjuice-codely-cli", command };
     await writeFile(path, JSON.stringify({ theme: "dark", hooks: {
       mode: "strict", BeforeTool: [{ matcher: "read_file", hooks: [custom] }],
       AfterTool: [{ hooks: [{ type: "command", command: "audit-tool" }] }],

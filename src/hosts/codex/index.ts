@@ -1249,29 +1249,23 @@ async function writeHookDebug(record: Record<string, unknown>): Promise<void> {
   try {
     const codexHome = getCodexHome();
     const debugPath = join(codexHome, CODEX_HOOK_LAST_LOG);
+    const { command, ...details } = record;
+    const commandFamily = typeof command === "string" ? getTelemetryCommandFamily({ command }) : undefined;
     const enrichedRecord: Record<string, unknown> & { eventId: string } = {
       eventId: randomUUID(),
       timestamp: new Date().toISOString(),
       tokenjuiceVersion: packageJson.version,
       hookCommandPath: process.argv[1],
-      ...record,
+      ...details,
+      ...(commandFamily ? { commandFamily } : {}),
     };
     await mkdir(dirname(debugPath), { recursive: true });
-    await writeFile(debugPath, `${JSON.stringify(enrichedRecord, null, 2)}\n`, "utf8");
-    const historyRecord = { ...enrichedRecord };
-    if (typeof historyRecord.command === "string") {
-      const command = historyRecord.command;
-      delete historyRecord.command;
-      const commandFamily = getTelemetryCommandFamily({ command });
-      if (commandFamily) {
-        historyRecord.commandFamily = commandFamily;
-      }
-    }
+    await writeFile(debugPath, `${JSON.stringify(enrichedRecord, null, 2)}\n`, { encoding: "utf8", mode: 0o600 });
     await appendBoundedJsonl(
       join(codexHome, CODEX_HOOK_HISTORY_DIRECTORY),
       CODEX_HOOK_HISTORY_PREFIX,
       enrichedRecord.eventId,
-      historyRecord,
+      enrichedRecord,
     );
   } catch {
     // A diagnostic side effect must never turn an otherwise optional hook into a failed tool call.

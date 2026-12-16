@@ -2413,7 +2413,7 @@ describe("runCodexPostToolUseHook", () => {
 
     const last = JSON.parse(await readFile(join(home, "tokenjuice-hook.last.json"), "utf8")) as {
       timestamp?: string;
-      command?: string;
+      commandFamily?: string;
       tokenjuiceVersion?: string;
       hookCommandPath?: string;
     };
@@ -2433,7 +2433,9 @@ describe("runCodexPostToolUseHook", () => {
     const gitEntry = history.find((entry) => entry.commandFamily === "git");
 
     expect(last.timestamp).toMatch(/^\d{4}-\d{2}-\d{2}T/);
-    expect(last.command).toBe("git status --short");
+    expect(last.commandFamily).toBe("git");
+    expect(last).not.toHaveProperty("command");
+    expect(last).toEqual(gitEntry);
     expect(last.tokenjuiceVersion).toBe(PACKAGE_VERSION);
     expect(typeof last.hookCommandPath).toBe("string");
     expect(last.hookCommandPath).not.toBe("");
@@ -2489,7 +2491,7 @@ describe("runCodexPostToolUseHook", () => {
     expect(history[0]?.skipped).toBe("file-content-inspection-command");
   });
 
-  it("redacts environment values and wrapper paths from hook history families", async () => {
+  it("omits environment values and wrapper paths from both hook logs", async () => {
     const home = await createTempDir();
     process.env.CODEX_HOME = home;
     const secret = "TOP_SECRET_VALUE";
@@ -2512,6 +2514,8 @@ describe("runCodexPostToolUseHook", () => {
     ).join("\n");
     expect(history).toHaveLength(1);
     expect(history[0]?.commandFamily).toBe("sed");
+    const lastText = await readFile(join(home, "tokenjuice-hook.last.json"), "utf8");
+    expect(JSON.parse(lastText)).toEqual(history[0]);
     expect(historyText).not.toContain(secret);
     expect(historyText).not.toContain(privatePath);
     expect(historyText).not.toContain("API_TOKEN");

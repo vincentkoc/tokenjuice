@@ -1,5 +1,5 @@
 import { existsSync, readFileSync } from "node:fs";
-import { mkdir, mkdtemp, readFile, readdir, realpath, rm, symlink, utimes, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, readdir, realpath, rm, stat, symlink, utimes, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 
@@ -362,6 +362,16 @@ require("node:fs").writeFileSync(${JSON.stringify(commandMarker)}, "called");
     expect(await readFile(`${path}.bak.1`, "utf8")).toBe(original);
     expect(await readFile(`${path}.bak.2`, "utf8")).toBe(installed);
     expect(existsSync(`${path}.bak.3`)).toBe(false);
+  });
+
+  it.skipIf(process.platform === "win32")("keeps standalone backup files private on install and removal", async () => {
+    process.env.PATH = "";
+    const path = join(await createTempDir(), "hooks.json");
+    await writeFile(path, "{}\n");
+    await installCodexHook(path);
+    await uninstallCodexHook(path);
+    expect((await stat(`${path}.bak`)).mode & 0o777).toBe(0o600);
+    expect((await stat(`${path}.bak.1`)).mode & 0o777).toBe(0o600);
   });
 
   it("leaves absent and unrelated standalone hooks alone on removal", async () => {

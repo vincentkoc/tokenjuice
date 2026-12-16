@@ -1,11 +1,11 @@
 import { execFile } from "node:child_process";
-import { mkdir, lstat, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
+import { mkdir, lstat, readFile, readdir, rename, rm, stat, writeFile } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 import { dirname, join } from "node:path";
 import { homedir } from "node:os";
 import packageJson from "../../../package.json" with { type: "json" };
 
-import { readSettingsFile, type SettingsFile, writeSettingsFile } from "../shared/settings-file.js";
+import { findAvailableBackupPath } from "../shared/instruction-file.js";
 import { readJsonHooksConfig } from "../shared/hooks-json-file.js";
 import { isRawTokenjuiceWrap, stripLeadingCdPrefix } from "../../core/command.js";
 import { getTelemetryCommandFamily, shouldRecordStats, storeArtifact, tryStoreArtifactMetadata } from "../../core/artifacts.js";
@@ -656,16 +656,22 @@ function sanitizeHooksConfig(raw: unknown): CodexHooksConfig {
 
 async function loadHooksConfig(hooksPath: string): Promise<{
   config: CodexHooksConfig;
-  settings: SettingsFile;
+  sourceText?: string;
 }> {
   try {
-    const settings = await readSettingsFile(hooksPath);
-    const parsed = settings.data ? JSON.parse(settings.data.toString("utf8")) as unknown : undefined;
-    return { config: sanitizeHooksConfig(parsed), settings };
+    const rawText = await readFile(hooksPath, "utf8");
+    const parsed = JSON.parse(rawText) as unknown;
+    const config = sanitizeHooksConfig(parsed);
+    return { config, sourceText: rawText };
   } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") {
+      return { config: { hooks: {} } };
+    }
     throw new Error(`failed to load codex hooks from ${hooksPath}: ${error instanceof Error ? error.message : String(error)}`);
   }
 }
+
+
 
 const UNSAFE_WINDOWS_BATCH_ARGUMENT = /["&|<>()^%!\u0000-\u001F\u007F]/u;
 
@@ -747,13 +753,44 @@ async function assertStandaloneHooksTarget(hooksPath: string): Promise<void> {
   }
 }
 
+async function assertHooksSourceUnchanged(hooksPath: string, sourceText: string | undefined): Promise<void> {
+  try {
+    const current = await readFile(hooksPath, "utf8");
+    if (current !== sourceText) {
+      throw new Error(`codex hooks changed during update at ${hooksPath}; no replacement`);
+    }
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT" && sourceText === undefined) {
+      return;
+    }
+    throw error;
+  }
+}
+
 async function writeStandaloneHooksConfig(
-  settings: SettingsFile,
+  hooksPath: string,
   config: CodexHooksConfig,
+  sourceText: string | undefined,
 ): Promise<string | undefined> {
   const text = `${JSON.stringify(config, null, 2)}\n`;
-  if (settings.data?.equals(Buffer.from(text))) return undefined;
-  return writeSettingsFile(settings, text, "preserve", { mode: 0o600 });
+  if (text === sourceText) return undefined;
+  await mkdir(dirname(hooksPath), { recursive: true });
+  const tempPath = `${hooksPath}.tmp.${process.pid}-${randomUUID()}`;
+  try {
+    await writeFile(tempPath, text, { encoding: "utf8", mode: 0o600 });
+    let backupPath: string | undefined;
+    if (sourceText !== undefined) {
+      await assertHooksSourceUnchanged(hooksPath, sourceText);
+      backupPath = await findAvailableBackupPath(hooksPath);
+      await writeFile(backupPath, sourceText, { encoding: "utf8", mode: 0o600, flag: "wx" });
+    }
+    await assertStandaloneHooksTarget(hooksPath);
+    await assertHooksSourceUnchanged(hooksPath, sourceText);
+    await rename(tempPath, hooksPath);
+    return backupPath;
+  } finally {
+    await rm(tempPath, { force: true });
+  }
 }
 
 async function readHooksConfig(hooksPath: string): Promise<{ config: CodexHooksConfig; exists: boolean }> {
@@ -959,13 +996,13 @@ export async function installCodexHook(
   }
 
   await assertStandaloneHooksTarget(hooksPath);
-  const { config, settings } = await loadHooksConfig(hooksPath);
+  const { config, sourceText } = await loadHooksConfig(hooksPath);
   const postToolUse = config.hooks.PostToolUse ?? [];
   const { retained } = splitTokenjuiceCodexHooks(postToolUse);
   retained.push(createTokenjuiceCodexHook(command));
   config.hooks.PostToolUse = retained;
 
-  const backupPath = await writeStandaloneHooksConfig(settings, config);
+  const backupPath = await writeStandaloneHooksConfig(hooksPath, config, sourceText);
 
   const featureFlag = await inspectCodexHooksFeatureFlag(options.featureFlagConfigPath);
 
@@ -1000,7 +1037,7 @@ export async function uninstallCodexHook(
   }
 
   await assertStandaloneHooksTarget(hooksPath);
-  const { config, settings } = await loadHooksConfig(hooksPath);
+  const { config, sourceText } = await loadHooksConfig(hooksPath);
   const postToolUse = config.hooks.PostToolUse ?? [];
   const { retained, removed } = splitTokenjuiceCodexHooks(postToolUse);
 
@@ -1010,7 +1047,7 @@ export async function uninstallCodexHook(
     delete config.hooks.PostToolUse;
   }
 
-  const backupPath = removed ? await writeStandaloneHooksConfig(settings, config) : undefined;
+  const backupPath = removed ? await writeStandaloneHooksConfig(hooksPath, config, sourceText) : undefined;
 
   return {
     hooksPath,

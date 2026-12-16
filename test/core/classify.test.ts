@@ -114,8 +114,7 @@ describe("argvPrefixes", () => {
     expect(validateRule(check).ok).toBe(true);
     for (const argvPrefixes of [[], [[]], null, ["ruff"], [["ruff", ""]], [["ruff", 1]], [["a\0b"]]]) {
       const result = validateRule({ ...check, match: { argvPrefixes } });
-      expect(result.ok).toBe(false);
-      if (!result.ok) expect(result.errors.join("\n")).toContain("match.argvPrefixes");
+      expect(result).toMatchObject({ ok: false, errors: [expect.stringContaining("match.argvPrefixes")] });
     }
   });
 });

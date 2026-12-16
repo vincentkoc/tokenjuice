@@ -4,6 +4,8 @@ import { join } from "node:path";
 
 import { afterEach, describe, expect, it } from "vitest";
 
+import { reduceExecutionWithRules } from "../../src/core/reduce.js";
+
 import {
   clearFixtureCache,
   clearRuleCache,
@@ -217,6 +219,52 @@ describe("rules", () => {
       throw new Error(summarizeFailures(failed));
     }
     expect(failed).toEqual([]);
+  });
+
+  it("leaves flagged, unsuccessful, partial and diagnostic results byte-for-byte intact", async () => {
+    const dir = await createTempDir();
+    const rule = {
+      id: "test/check",
+      family: "check",
+      match: { argv0: ["checker"] },
+      passthrough: { unlessSuccessful: true, flags: ["--format"], outputPatterns: ["^Error:"] },
+      filters: { skipPatterns: ["^progress"] },
+    };
+    await writeFile(join(dir, "check.json"), JSON.stringify(rule));
+    const rules = await loadRules({ includeUser: false, projectRulesDir: dir });
+    const output = "progress\r\n".repeat(80) + "ok\r\n";
+    const input = { toolName: "exec", command: "checker", exitCode: 0, combinedText: output };
+    const options = { maxInlineChars: 40 };
+    for (const patch of [
+      { command: "checker --format json" },
+      { command: "cd src && checker --format=json" },
+      { exitCode: 7 },
+      { partial: true },
+      { combinedText: output + "\x1b[31mError: failed\x1b[0m\r\n" + output },
+    ]) {
+      const example = { ...input, ...patch };
+      const result = await reduceExecutionWithRules(example, rules, options);
+      expect(result.classification.matchedReducer).toBe(rule.id);
+      expect(result.inlineText).toBe(example.combinedText);
+      expect(result.compaction).toEqual({ authoritative: false, kinds: [] });
+      expect(result.stats.ratio).toBe(1);
+    }
+    const missingStatus = { toolName: "exec", command: "checker", combinedText: output };
+    expect((await reduceExecutionWithRules(missingStatus, rules, options)).inlineText).toBe(output);
+    const success = { ...input, command: "checker --formatter" };
+    expect((await reduceExecutionWithRules(success, rules, options)).inlineText).toBe("ok");
+  });
+
+  it("rejects malformed passthrough conditions before use", async () => {
+    const dir = await createTempDir();
+    const conditions = [null, {}, { flags: [] }, { flags: [""] }, { unlessSuccessful: "yes" },
+      { flag: ["--json"] }, { outputPatterns: [7] }, { outputPatterns: ["["] }];
+    await Promise.all(conditions.map((passthrough, index) =>
+      writeFile(join(dir, `${index}.json`), JSON.stringify({ id: `bad/${index}`, family: "test", match: {}, passthrough })),
+    ));
+    const results = await verifyRules({ includeUser: false, projectRulesDir: dir });
+    const rejected = results.filter(({ source, ok }) => source === "project" && !ok);
+    expect(rejected).toHaveLength(conditions.length);
   });
 
   it("lets a project rule override a builtin by id", async () => {

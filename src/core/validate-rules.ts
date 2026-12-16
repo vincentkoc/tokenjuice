@@ -74,6 +74,28 @@ function validateMatch(value: unknown, path: string): string[] {
   return errors;
 }
 
+function validatePassthrough(value: unknown): string[] {
+  if (!isRecord(value) || Object.keys(value).length === 0) {
+    return ["passthrough must be a non-empty object"];
+  }
+  const errors: string[] = [];
+  for (const [key, setting] of Object.entries(value)) {
+    const path = `passthrough.${key}`;
+    if (key === "unlessSuccessful") {
+      if (typeof setting !== "boolean") errors.push(`${path} must be a boolean`);
+    } else if (key === "flags" || key === "outputPatterns") {
+      if (Array.isArray(setting) && setting.length > 0) {
+        setting.forEach((item, index) => validateSafeString(item, `${path}[${index}]`, errors));
+      } else {
+        errors.push(`${path} must be a non-empty array`);
+      }
+    } else {
+      errors.push(`unknown property ${path}`);
+    }
+  }
+  return errors;
+}
+
 function validateCounter(value: unknown, path: string): string[] {
   if (!isRecord(value)) {
     return [`${path} must be an object`];
@@ -175,6 +197,9 @@ export function validateRule(raw: unknown): ValidationResult {
     errors.push("match is required");
   } else {
     errors.push(...validateMatch(raw.match, "match"));
+  }
+  if ("passthrough" in raw) {
+    errors.push(...validatePassthrough(raw.passthrough));
   }
   if ("filters" in raw) {
     errors.push(...validateOptionalStringArrayObject(raw.filters, "filters", ["skipPatterns", "keepPatterns"]));

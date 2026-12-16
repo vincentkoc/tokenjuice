@@ -47,6 +47,9 @@ function compileRule(descriptor: RuleDescriptor): CompiledRule {
     source: descriptor.source,
     path: descriptor.path,
     compiled: {
+      ...(descriptor.rule.passthrough?.outputPatterns && {
+        passthroughPatterns: descriptor.rule.passthrough.outputPatterns.map((pattern) => new RegExp(pattern, "mu")),
+      }),
       skipPatterns: (descriptor.rule.filters?.skipPatterns ?? []).map((pattern) => new RegExp(pattern, "u")),
       keepPatterns: (descriptor.rule.filters?.keepPatterns ?? []).map((pattern) => new RegExp(pattern, "u")),
       counters: (descriptor.rule.counters ?? []).map((counter) => ({

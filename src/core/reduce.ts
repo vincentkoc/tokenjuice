@@ -53,6 +53,16 @@ function prettyPrintJsonIfPossible(text: string): string {
   return text;
 }
 
+function shouldPassThrough(rule: CompiledRule, input: ToolExecutionInput, plainText: string): boolean {
+  const options = rule.rule.passthrough;
+  if (!options) return false;
+  if (options.unlessSuccessful && (input.exitCode !== 0 || input.partial)) return true;
+  if (options.flags?.some((flag) => input.argv?.some((arg) => arg === flag || arg.startsWith(`${flag}=`)))) {
+    return true;
+  }
+  return rule.compiled.passthroughPatterns?.some((pattern) => pattern.test(plainText)) ?? false;
+}
+
 function applyRule(
   compiledRule: CompiledRule,
   input: ToolExecutionInput,
@@ -344,7 +354,8 @@ export async function reduceExecutionWithRules(
 ): Promise<CompactResult> {
   const normalizedInput = normalizeExecutionInput(input);
   const rawText = buildRawText(normalizedInput);
-  const measuredRawChars = countTextChars(stripAnsi(rawText));
+  const plainText = stripAnsi(rawText);
+  const measuredRawChars = countTextChars(plainText);
   const maxInlineChars = opts.maxInlineChars ?? 1200;
   const buildStats = (reducedChars: number): CompactResult["stats"] => ({
     rawChars: measuredRawChars,
@@ -386,7 +397,11 @@ export async function reduceExecutionWithRules(
   const buildFailure = needsBuildFailureSelection && !opts.raw
     ? buildNamedBuildFailureSummary(reducerInput.exitCode, rawText, maxInlineChars, opts.noOmit)
     : null;
-  const requiresVerbatimOutput = isMachineReadableGitInspectionCommand(input, rawText.includes("\0"))
+  const matchedRule = resolvedMatch?.rule
+    ?? rules.find((rule) => rule.rule.id === classification.matchedReducer)
+    ?? rules.find((rule) => rule.rule.id === "generic/fallback");
+  const requiresVerbatimOutput = (matchedRule && shouldPassThrough(matchedRule, reducerInput, plainText))
+    || isMachineReadableGitInspectionCommand(input, rawText.includes("\0"))
     || (!multipleSubstantiveCommands && isVerbatimConfigInspectionCommand(input))
     || (needsBuildFailureSelection && !buildFailure);
   if (opts.raw || requiresVerbatimOutput) {
@@ -518,9 +533,6 @@ export async function reduceExecutionWithRules(
       classification,
     };
   }
-
-  const matchedRule = rules.find((rule) => rule.rule.id === classification.matchedReducer)
-    ?? rules.find((rule) => rule.rule.id === "generic/fallback");
 
   if (!matchedRule) {
     throw new Error("missing generic fallback rule");

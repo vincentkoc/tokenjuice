@@ -291,6 +291,28 @@ describe.skipIf(process.platform !== "linux")("host CLI commands", () => {
     expect(await transcript(target)).toMatchSnapshot();
   });
 
+  it("lists available installs and aliases while keeping retired hooks discoverable for cleanup", async () => {
+    const root = await enterSandbox();
+    const main = await loadMain();
+    const help = await run(main, ["--help"], root);
+    const { installCommands } = await import("../../src/cli/install-commands.js");
+    const { uninstallCommands } = await import("../../src/cli/uninstall-commands.js");
+    const { doctorCommands } = await import("../../src/cli/doctor-commands.js");
+    const retired = new Set(["command-code", "commandcode", "grok-cli", "kimi", "mux", "openhands"]);
+    const listedNames = (action: string) => help.split("\n")
+      .filter((line) => line.startsWith(`  tokenjuice ${action} `))
+      .flatMap((line) => [line.trim().split(/\s+/u)[2], ...(line.match(/\(aliases: (.+)\)$/u)?.[1]?.split(", ") ?? [])])
+      .sort();
+    expect(listedNames("install")).toEqual([...installCommands.keys()].filter((name) => !retired.has(name)).sort());
+    expect(listedNames("uninstall")).toEqual([...uninstallCommands.keys()].sort());
+    expect(help).toContain(`doctor [file|${[...doctorCommands.keys()].sort().join("|")}]`);
+    expect(help).toContain("install empryo [--local] (aliases: soulforge)");
+    expect(help).toContain("install codex [--local] [--no-omit]");
+    expect(help).toContain("install pi [--local] [--skip-command <name>]");
+    expect(help).toContain("uninstall craft-agents <workspace-dir>");
+    expect(help).not.toContain("uninstall qoder-cli [--local]");
+  });
+
   it("rejects unknown or missing targets", async () => {
     const root = await enterSandbox();
     const main = await loadMain();

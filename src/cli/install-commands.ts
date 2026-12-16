@@ -1563,3 +1563,16 @@ export const installCommands: ReadonlyMap<string, HostCommandHandler> = new Map<
   ["zed", installZedCommand],
   ["zencoder", installZencoderCommand],
 ]);
+
+// Keep retired hooks in dispatch for their migration guidance, including aliases.
+const retiredInstallers = new Set<HostCommandHandler>([
+  installCommandCodeCommand,
+  installGrokCliCommand,
+  installKimiCommand,
+  installMuxCommand,
+  installOpenhandsCommand,
+]);
+
+export function supportedInstallCommands(): ReadonlyMap<string, HostCommandHandler> {
+  return new Map([...installCommands].filter(([, handler]) => !retiredInstallers.has(handler)));
+}

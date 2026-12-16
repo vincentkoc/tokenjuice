@@ -114,6 +114,12 @@ try {
     } },
   }));
   const version = (await run(host, ["--version"])).stdout.trim();
+  assert.equal(version, "1.19.6");
+  if (process.argv[3] === "--prepare-plugin") {
+    // OpenCode waits for its SDK before loading local plugins. Keep registry time outside the session.
+    await run("npm", ["install", "--prefix", configDir, "--save-exact", "--ignore-scripts",
+      "--no-audit", "--no-fund", "@opencode-ai/plugin@1.19.6"]);
+  }
   await run(process.execPath, [cli, "install", "opencode"]);
   const doctor = JSON.parse((await run(process.execPath, [cli, "doctor", "opencode", "--format", "json"])).stdout);
   assert.equal(doctor.status, "ok");
@@ -128,6 +134,8 @@ try {
   const raw = observed.get("raw");
   assert.equal(typeof raw, "string", "model must receive raw bypass output");
   assert.equal(raw.trimEnd().split("\n").length, 80, "raw bypass must retain all listing entries");
+  assert.deepEqual(new Set(raw.trimEnd().split("\n")),
+    new Set(Array.from({ length: 80 }, (_, i) => `fixtures/example-${i}.json`)));
   assert.ok(!raw.includes("tokenjuice"), "raw bypass must not add a compaction notice");
   assert.ok(observed.get("failure")?.includes("failure-output"), `model must receive failure output: ${JSON.stringify(observed.get("failure"))}`);
   const events = session.stdout.trim().split("\n").map((line) => JSON.parse(line));

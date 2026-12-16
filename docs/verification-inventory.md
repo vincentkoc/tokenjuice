@@ -110,7 +110,7 @@ CLI compatibility; they are not E2E evidence.
 | [`kilo`](kilo-integration.md) | [File contract](../test/hosts/kilo.test.ts) | Unqualified; see guide. |
 | [`mcp-agent`](mcp-agent-integration.md), `mcpagent` | [File contract](../test/hosts/mcp-agent.test.ts) | Unqualified; see guide. |
 | [`mistral-vibe`](mistral-vibe-integration.md), `mistralvibe` | [Native fixture](../scripts/mistral-vibe-e2e.mjs) | Vibe 3.2.4 with project trust, explicit wrapping and a local scripted model. |
-| [`mimo-code`](mimo-code-integration.md) | [Native fixture](../scripts/mimo-e2e.mjs) | Pinned Linux x64 CLI `0.1.17` with loopback provider; see guide. |
+| [`mimo-code`](mimo-code-integration.md) | [Native fixture](../scripts/mimo-e2e.mjs) | Pinned `0.1.18` CLI and loopback provider on macOS arm64 and in Linux x64 CI. |
 | [`mini-swe-agent`](mini-swe-agent-integration.md), `mini-sweagent` | [File contract](../test/hosts/mini-swe-agent.test.ts) | Unqualified; see guide. |
 | [`swe-agent`](swe-agent-integration.md), `sweagent` | [File contract](../test/hosts/swe-agent.test.ts) | Unqualified; see guide. |
 | [`stagewise`](stagewise-integration.md) | [File contract](../test/hosts/stagewise.test.ts) | Unqualified; see guide. |
@@ -154,9 +154,9 @@ CLI compatibility; they are not E2E evidence.
 
 | Product | Evidence and acceptance boundary |
 | --- | --- |
-| [MiniMax Code](minimax-code-integration.md) | [Native fixture](../scripts/minimax-e2e.mjs) checks the pinned `0.7.2` headless host on Ubuntu/Node 24: local plugin discovery, enable/disable/remove, and next-model compaction, exact/raw output and complete failure streams/status. Uses isolated loopback BYOK and explicit full permission mode; other permission modes/platforms remain unqualified. The host plugin manager owns lifecycle. |
+| [MiniMax Code](minimax-code-integration.md) | [Native fixture](../scripts/minimax-e2e.mjs) checks `0.8.5` on Ubuntu/Node 24 with default `run_code` and direct `bash`. Both cover local discovery, enable/disable/remove, compaction, exact/raw results and full failure output with exit status. Uses isolated loopback BYOK and explicit full permission mode; other permission modes/platforms remain unqualified. The host plugin manager owns lifecycle. |
 | [DeepSeek Harness](deepseek-harness-integration.md) | [Native fixture](../scripts/deepseek-e2e.mjs) covers its pinned CLI/profile. The native plugin activation route is separate from `tokenjuice install`. Other versions and PTC sessions require separate acceptance. |
-| [OpenClaw](spec.md) | Plugin adapter tests cover result handling. Native installation/loading and model delivery are unqualified; a package install or doctor is insufficient. |
+| [OpenClaw](integration-playbook.md#openclaw-plugin-acceptance) | [Native fixture](../scripts/openclaw-e2e.mjs) compares local 2026.12.12 plugin sessions with this build, enabled and disabled. Gateway installation and hosted providers remain unqualified. |
 | [T3 Code](t3-code-integration.md) | [Custom Codex fixture](../scripts/t3-codex-e2e.mjs) qualifies explicit wrapping through T3 `0.1.6` and Codex `0.175.0`. [Custom Claude fixture](../scripts/t3-claude-e2e.mjs) qualifies automatic hook loading/removal and native model-visible results with Claude Code `2.1.340`. [Managed OpenCode V2 fixture](../scripts/t3-opencode-v2-e2e.mjs) qualifies V2 `2.0.18` plugin loading/removal through T3. Shadow homes, OpenCode V1/other providers and existing shared/external servers and remote/desktop routes remain unqualified. |
 | [WorkBuddy](workbuddy-integration.md) | Packaged skill metadata only; desktop import, enablement and actual model-visible tool output unqualified. |
 | [QwenPaw](qwenpaw-integration.md) | [Packaged skill tests](../test/packaging/qwenpaw-skill.test.ts) cover dependency and command guidance. Native workspace import, enablement and model-visible output remain unqualified. |

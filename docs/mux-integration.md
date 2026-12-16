@@ -7,7 +7,7 @@ tokenjuice wrap -- find src -type f
 tokenjuice wrap --raw -- cat important.txt
 ```
 
-Mux is now Xum. The published `@coder/xum@0.32.1` package retains the `mux`
+Mux is now Xum. The published `@coder/xum@0.32.5` package retains the `mux`
 binary alias, `.mux` project metadata and `MUX_*` hook environment aliases.
 The rename alone does not break the old adapter.
 

@@ -77,6 +77,27 @@ example:
 - `failure`: more generous retention on failure
 - `counters`: named regex counters used in summaries
 
+### ordered arguments
+
+Use `argvPrefixes` for a subcommand or a wrapper whose argument order matters.
+Each alternative starts with the executable. The first item can match its full
+path or basename. The remaining arguments match literally, in order, and
+additional arguments may follow.
+
+```json
+{
+  "match": {
+    "toolNames": ["exec"],
+    "argvPrefixes": [["ruff", "check"], ["uv", "run", "ruff", "check"]]
+  }
+}
+```
+
+This matches `ruff check src` and `uv run ruff check src`. It leaves
+`ruff format check` and `echo ruff check` alone. Only the longest matching
+prefix contributes to the rule score. Unused alternatives add no weight.
+Use `argvIncludes` when the positions of the arguments do not matter.
+
 ## verify
 
 run:
@@ -96,6 +117,40 @@ that checks:
 
 - commands that keep falling back to `generic/fallback`
 - reducers that still save too little on real runs
+
+## keeping complete output
+
+A rule can leave selected results untouched. This is useful for structured
+output, partial runs and tools that print diagnostics even when they exit 0.
+
+```json
+{
+  "passthrough": {
+    "unlessSuccessful": true,
+    "unlessOutputMatches": "^Check completed$",
+    "flags": ["--json", "--output-format"],
+    "outputPatterns": ["^Error:", "^State [0-9]+:"]
+  }
+}
+```
+
+Any matching condition preserves the original text, including ANSI colors,
+whitespace and line endings, before filtering and inline limits. The rule ID
+stays in the classification and the reduction records no savings.
+
+- `unlessSuccessful` requires a complete result with exit status 0 to compact.
+  Partial results and captures cut off by `wrap` keep all available text.
+- `unlessOutputMatches` requires a match in the ANSI-stripped text before
+  compaction. Use a completion message to protect incomplete logs that still
+  carry exit status 0. The expression uses Unicode and multiline flags.
+- `unlessEveryLineMatches` accepts an array of Unicode regexes. Every
+  nonblank line must match a whole expression. TokenJuice ignores ANSI
+  colors and trailing whitespace for this check. For example,
+  `["Building .+", "Check completed"]` keeps the complete log if a new
+  diagnostic appears between build steps.
+- `flags` matches a whole argument or the same flag followed by `=value`.
+- `outputPatterns` searches ANSI-stripped text with Unicode and multiline
+  regex flags. Use `^` and `$` to match line boundaries.
 
 ## fixtures
 

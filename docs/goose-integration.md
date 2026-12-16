@@ -43,16 +43,18 @@ hint to follow when it decides how to run terminal commands.
 ## Native CLI verification
 
 Build tokenjuice, then run `node scripts/goose-e2e.mjs /path/to/goose` with
-Goose `1.57.0`. CI downloads that pinned Linux release and checks its SHA-256
+Goose `1.62.0`. CI downloads that pinned Linux release and checks its SHA-256
 before running the fixture. The fixture uses a disposable HOME and workspace,
 the Developer extension, Auto mode and a loopback OpenAI-compatible model endpoint.
 
 Fresh baseline, installed, filename-excluded and uninstalled sessions check
 the actual system prompt and follow-up model requests. The checks cover hint
 discovery, an 80-entry listing summary, raw bypass, native-normalized exact
-reads and complete failed output with exit 7. The failure command uses the
-explicit `--keep-failures` option. Existing custom hints survive install and
-uninstall.
+reads and complete failed output with exit 7. Goose converts CRLF to LF and
+trims trailing blank lines before sending shell output to the model. The
+installed result must match that baseline, including leading spaces. The
+failure command uses `--keep-failures`. Existing custom hints survive
+install and uninstall.
 
 Failure checks preserve every stdout and stderr byte and exit 7 while allowing
 the native host to merge the separate streams in either order.

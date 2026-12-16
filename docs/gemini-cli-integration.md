@@ -1,6 +1,6 @@
 # Gemini CLI integration
 
-Gemini CLI support is beta. Native session acceptance pins Gemini CLI 0.66.0.
+Gemini CLI support is beta. Native session acceptance pins Gemini CLI 0.73.0.
 
 `tokenjuice install gemini-cli` writes a user-level `BeforeTool` hook for
 `run_shell_command`. It routes shell commands through the shared `tokenjuice wrap`

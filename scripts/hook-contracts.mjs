@@ -249,6 +249,7 @@ const preToolHosts = [
   { host: "droid", dir: ".factory", file: "settings.json", envKey: "FACTORY_HOME", tool: "Execute" },
   { host: "claude-code", dir: ".claude", file: "settings.json", envKey: "CLAUDE_CONFIG_DIR" },
   { host: "codebuddy", dir: ".codebuddy", file: "settings.json", envKey: "CODEBUDDY_CONFIG_DIR" },
+  { host: "codely-cli", dir: ".codely-cli", file: "settings.json", event: "BeforeTool", tool: "run_shell_command" },
   { host: "cursor", dir: ".cursor", file: "hooks.json", envKey: "CURSOR_HOME", event: "preToolUse", tool: "Shell" },
   { host: "vscode-copilot", dir: ".copilot/hooks", file: "tokenjuice-vscode.json", tool: "run_in_terminal" },
 ];
@@ -269,6 +270,7 @@ async function runPreToolContracts(spec) {
   const payload = (command) => {
     const value = JSON.parse(preToolUsePayload(command, { shell: "/bin/bash", description: "contract fixture", timeout: 120000 }));
     value.tool_name = spec.tool ?? "Bash";
+    if (spec.host === "codely-cli") value.hook_event_name = spec.event;
     return JSON.stringify(value);
   };
   const rewrite = async (command) => {
@@ -279,7 +281,12 @@ async function runPreToolContracts(spec) {
       assert(output.hookSpecificOutput?.hookEventName === "PreToolUse", "droid: wrong hook event");
       assert(output.hookSpecificOutput?.permissionDecision === undefined, "droid: wrapper changed permission policy");
     }
-    const updated = spec.host === "cursor" ? output.updated_input : output.hookSpecificOutput?.updatedInput;
+    if (spec.host === "codely-cli") {
+      assert(output.hookSpecificOutput?.hookEventName === "BeforeTool", "codely-cli: wrong hook event");
+      assert(output.decision === undefined && output.hookSpecificOutput.permissionDecision === undefined, "codely-cli: wrapper changed permission policy");
+    }
+    const updated = spec.host === "cursor" ? output.updated_input
+      : spec.host === "codely-cli" ? output.hookSpecificOutput?.tool_input : output.hookSpecificOutput?.updatedInput;
     assert(updated?.description === "contract fixture" && updated.timeout === 120000, `${spec.host}: lost input fields`);
     assert(typeof updated.command === "string" && updated.command !== command, `${spec.host}: missing rewrite`);
     return updated.command;

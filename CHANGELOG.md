@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add beta Tuanjie Codely CLI `BeforeTool` wrapping for shell commands, with installer, diagnostics and removal support.
+
 ## 0.11.3 - 2026-12-02
 
 - Add a MiniMax Code plugin for native foreground Bash input wrapping, managed through the host's local plugin catalog, with native headless lifecycle and model-visible output coverage for `0.7.2`.

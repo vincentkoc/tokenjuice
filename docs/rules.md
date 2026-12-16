@@ -121,6 +121,11 @@ stays in the classification and the reduction records no savings.
 - `unlessOutputMatches` requires a match in the ANSI-stripped text before
   compaction. Use a completion message to protect incomplete logs that still
   carry exit status 0. The expression uses Unicode and multiline flags.
+- `unlessEveryLineMatches` accepts an array of Unicode regexes. Every
+  nonblank line must match a whole expression. TokenJuice ignores ANSI
+  colors and trailing whitespace for this check. For example,
+  `["Building .+", "Check completed"]` keeps the complete log if a new
+  diagnostic appears between build steps.
 - `flags` matches a whole argument or the same flag followed by `=value`.
 - `outputPatterns` searches ANSI-stripped text with Unicode and multiline
   regex flags. Use `^` and `$` to match line boundaries.

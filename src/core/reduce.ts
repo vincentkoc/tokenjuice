@@ -61,6 +61,10 @@ function shouldPassThrough(rule: CompiledRule, input: ToolExecutionInput, plainT
   if (options.flags?.some((flag) => input.argv?.some((arg) => arg === flag || arg.startsWith(`${flag}=`)))) {
     return true;
   }
+  const allowed = rule.compiled.allowedLinePatterns;
+  if (allowed && normalizeLines(plainText).some((line) => line && !allowed.some((pattern) => pattern.test(line)))) {
+    return true;
+  }
   return rule.compiled.passthroughPatterns?.some((pattern) => pattern.test(plainText)) ?? false;
 }
 

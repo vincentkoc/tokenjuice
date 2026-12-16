@@ -74,6 +74,7 @@ export type JsonRule = {
   passthrough?: {
     unlessSuccessful?: boolean;
     unlessOutputMatches?: string;
+    unlessEveryLineMatches?: string[];
     flags?: string[];
     outputPatterns?: string[];
   };
@@ -92,6 +93,7 @@ export type CompiledRule = {
   path: string;
   compiled: {
     requiredOutputPattern?: RegExp;
+    allowedLinePatterns?: RegExp[];
     passthroughPatterns?: RegExp[];
     skipPatterns: RegExp[];
     keepPatterns: RegExp[];

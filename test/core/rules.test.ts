@@ -259,10 +259,34 @@ describe("rules", () => {
     expect((await reduceExecutionWithRules(colored, rules, options)).inlineText).toBe("\u001b[32mok\u001b[0m");
   });
 
+  it("requires whole recognized lines before filtering a successful log", async () => {
+    const dir = await createTempDir();
+    await writeFile(join(dir, "check.json"), JSON.stringify({
+      id: "test/check",
+      family: "check",
+      match: { argv0: ["checker"] },
+      passthrough: { unlessEveryLineMatches: ["progress \\d+", "ok|done"] },
+      transforms: { stripAnsi: true, trimEmptyEdges: true },
+      filters: { skipPatterns: ["^progress"] },
+    }));
+    const rules = await loadRules({ includeUser: false, projectRulesDir: dir });
+    const progress = "\x1b[32mprogress 1\x1b[0m  \r\n".repeat(40);
+    for (const [middle, expected] of [
+      ["", "ok"], ["  ", "ok"], ["ok", "ok\nok"], ["done", "done\nok"],
+      ["not done", null], ["ok?", null], ["progress 2: generated files", null],
+    ] as const) {
+      const combinedText = progress + middle + "\r\n" + progress + "ok\r\n";
+      const input = { toolName: "exec", command: "checker", exitCode: 0, combinedText };
+      const result = await reduceExecutionWithRules(input, rules, { maxInlineChars: 40 });
+      expect(result.inlineText).toBe(expected ?? combinedText);
+    }
+  });
+
   it("rejects malformed passthrough conditions before use", async () => {
     const dir = await createTempDir();
     const conditions = [null, {}, { flags: [] }, { flags: [""] }, { unlessSuccessful: "yes" },
       { unlessOutputMatches: "" }, { unlessOutputMatches: 1 }, { unlessOutputMatches: "[" },
+      { unlessEveryLineMatches: [] }, { unlessEveryLineMatches: "ok" }, { unlessEveryLineMatches: ["["] },
       { flag: ["--json"] }, { outputPatterns: [7] }, { outputPatterns: ["["] }];
     await Promise.all(conditions.map((passthrough, index) =>
       writeFile(join(dir, `${index}.json`), JSON.stringify({ id: `bad/${index}`, family: "test", match: {}, passthrough })),

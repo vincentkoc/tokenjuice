@@ -101,6 +101,11 @@
           "minItems": 1,
           "items": { "type": "string", "minLength": 1, "pattern": "^[^\\u0000]+$" }
         },
+        "unlessEveryLineMatches": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1, "pattern": "^[^\\u0000]+$" }
+        },
         "outputPatterns": {
           "type": "array",
           "minItems": 1,

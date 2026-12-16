@@ -50,6 +50,9 @@ function compileRule(descriptor: RuleDescriptor): CompiledRule {
       ...(descriptor.rule.passthrough?.unlessOutputMatches && {
         requiredOutputPattern: new RegExp(descriptor.rule.passthrough.unlessOutputMatches, "mu"),
       }),
+      ...(descriptor.rule.passthrough?.unlessEveryLineMatches && {
+        allowedLinePatterns: descriptor.rule.passthrough.unlessEveryLineMatches.map((pattern) => new RegExp(`^(?:${pattern})$`, "u")),
+      }),
       ...(descriptor.rule.passthrough?.outputPatterns && {
         passthroughPatterns: descriptor.rule.passthrough.outputPatterns.map((pattern) => new RegExp(pattern, "mu")),
       }),

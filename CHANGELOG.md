@@ -21,6 +21,7 @@
 - Restore OpenCode V2.5 compaction for successful foreground shell results while preserving exit status, timing, incomplete output and failures.
 - Let rules keep complete results for machine-readable flags, failed or partial runs, missing completion messages and unexpected lines in otherwise successful logs.
 - Keep the job count in short Lake summaries. Rules can use `filters.keepOnOverflow` to keep complete lines on overflow. Search results retain their context when they fit.
+- Protect TLC verdicts, state counts and replay seeds, SANY source paths and PlusCal filenames from clipping.
 - Explain how project trust and shell version selection affect Mistral Vibe when checking the installation.
 - Check the local instruction declaration, order and filename conflicts for Agent Layer 1.x before install and removal, including explicit paths and directory aliases for the managed file.
 - Count only emitted Codex rewrites toward net character savings in the log analyzer, and report events without usable sizes separately.

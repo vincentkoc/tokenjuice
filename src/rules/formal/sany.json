@@ -22,6 +22,7 @@
     "trimEmptyEdges": true
   },
   "filters": {
+    "keepOnOverflow": ["^Parsing file ", "^Linting of module "],
     "skipPatterns": ["^Parsing file .+ \\(jar:file:", "^Semantic processing of module "]
   },
   "summarize": {

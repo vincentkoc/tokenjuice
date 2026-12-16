@@ -44,6 +44,14 @@
     "trimEmptyEdges": true
   },
   "filters": {
+    "keepOnOverflow": [
+      "^Running breadth-first search ",
+      "^Model checking completed\\.",
+      "^\\d+ states? generated,",
+      "^The depth of the complete state graph search is ",
+      "^Finished in ",
+      "^\\[ok\\] No violation found"
+    ],
     "skipPatterns": [
       "^\\[TLC\\] Compiling to TLA\\+",
       "^Parsing file ",

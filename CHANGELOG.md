@@ -14,6 +14,7 @@
 - Condense repeated `lake test` compiler traces and `lake lint` notices about inactive environment linters. Preserve custom test output and unrecognized driver commands in both test and build logs.
 - Show Apalache verification bounds, predicates and output locations. Keep counterexample and solver diagnostics intact.
 - Condense passing Quint tests and successful simulations. Keep the invariants, trace statistics and reproduction seed, and preserve failing traces.
+- Keep Quint simulation and verification verdicts with the replay seed. Preserve each test total on short summaries.
 - Summarize completed Quint checks with TLC. Preserve counterexamples, frontend diagnostics and compiled TLA+ or JSON output.
 - Read current Codex hook segments in the log analyzer, flag partial data and add `--hooks-only` for audits without session access.
 - Preserve earlier backups when updating standalone Codex hooks. Leave unchanged reinstalls and repeated removals alone.

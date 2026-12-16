@@ -19,6 +19,7 @@
     "trimEmptyEdges": true
   },
   "filters": {
+    "keepOnOverflow": ["^  \\d+ passing "],
     "skipPatterns": ["^    ok \\S+ passed \\d+ test\\(s\\)$"]
   },
   "summarize": {

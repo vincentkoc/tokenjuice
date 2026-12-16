@@ -267,6 +267,12 @@ when stats are enabled, Codex writes the same diagnostic record to
 segments. both use `commandFamily` when available and omit the shell command.
 the hook launcher path and available session identifiers remain for diagnostics.
 
+`pnpm analyze:codex-logs` measures the net character change for rewrites the
+hook emitted. a skipped candidate contributes zero savings. larger replacements
+reduce the net savings. missing or truncated measurements count as `unmeasured`
+and are excluded from size totals. older hooks measured text before formatting,
+so their character counts cannot establish model input tokens or cost savings.
+
 legacy artifact sidecars remain readable through raw-artifact APIs. stats do not
 scan, migrate, rewrite, or delete them.
 

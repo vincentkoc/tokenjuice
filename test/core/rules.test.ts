@@ -286,6 +286,7 @@ describe("rules", () => {
     const dir = await createTempDir();
     const conditions = [null, {}, { flags: [] }, { flags: [""] }, { unlessSuccessful: "yes" },
       { unlessOutputMatches: "" }, { unlessOutputMatches: 1 }, { unlessOutputMatches: "[" },
+      { unlessEveryLineMatches: ["ok)|(?:done"] },
       { unlessEveryLineMatches: [] }, { unlessEveryLineMatches: "ok" }, { unlessEveryLineMatches: ["["] },
       { flag: ["--json"] }, { outputPatterns: [7] }, { outputPatterns: ["["] }];
     await Promise.all(conditions.map((passthrough, index) =>

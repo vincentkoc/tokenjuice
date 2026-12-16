@@ -41,6 +41,12 @@ function mergeRegexFlags(flags?: string): string {
   return [...new Set(`u${flags ?? ""}`.split(""))].join("");
 }
 
+function compileLinePattern(pattern: string): RegExp {
+  // Parse first so an unmatched parenthesis cannot close the outer group.
+  const source = new RegExp(pattern, "u").source;
+  return new RegExp(`^(?:${source})$`, "u");
+}
+
 function compileRule(descriptor: RuleDescriptor): CompiledRule {
   return {
     rule: descriptor.rule,
@@ -51,7 +57,7 @@ function compileRule(descriptor: RuleDescriptor): CompiledRule {
         requiredOutputPattern: new RegExp(descriptor.rule.passthrough.unlessOutputMatches, "mu"),
       }),
       ...(descriptor.rule.passthrough?.unlessEveryLineMatches && {
-        allowedLinePatterns: descriptor.rule.passthrough.unlessEveryLineMatches.map((pattern) => new RegExp(`^(?:${pattern})$`, "u")),
+        allowedLinePatterns: descriptor.rule.passthrough.unlessEveryLineMatches.map(compileLinePattern),
       }),
       ...(descriptor.rule.passthrough?.outputPatterns && {
         passthroughPatterns: descriptor.rule.passthrough.outputPatterns.map((pattern) => new RegExp(pattern, "mu")),

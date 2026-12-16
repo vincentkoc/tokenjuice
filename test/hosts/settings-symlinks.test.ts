@@ -40,14 +40,22 @@ describe.skipIf(process.platform === "win32")("backups for pre-tool settings", (
       await writeFile(`${path}.bak`, "earlier settings\n");
       const options = { local: true, binaryPath: join(directory, "tokenjuice") };
       expect((await host.install(path, options)).backupPath).toBe(`${path}.bak.1`);
-      const before = await stat(path);
       expect((await host.install(path, options)).backupPath).toBeUndefined();
-      expect((await stat(path)).ino).toBe(before.ino);
       await expect(lstat(`${path}.bak.2`)).rejects.toMatchObject({ code: "ENOENT" });
       await host.uninstall(path);
       expect(JSON.parse(await readFile(path, "utf8")).env).toEqual({ EXAMPLE: "value" });
       expect(await readFile(`${path}.bak`, "utf8")).toBe("earlier settings\n");
       expect(await readFile(`${path}.bak.1`, "utf8")).toBe(original);
+    });
+
+    it(`${host.name} keeps the installed settings inode on a repeated install`, async () => {
+      const directory = await fixture();
+      const path = join(directory, "settings.json");
+      const options = { local: true, binaryPath: join(directory, "tokenjuice") };
+      await host.install(path, options);
+      const before = await stat(path);
+      expect((await host.install(path, options)).backupPath).toBeUndefined();
+      expect((await stat(path)).ino).toBe(before.ino);
     });
   }
 });

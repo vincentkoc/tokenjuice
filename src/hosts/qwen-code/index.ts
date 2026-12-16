@@ -1,7 +1,7 @@
-import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
+import { mkdir, rename, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 
-import { findHookCommand, removeHookEntriesFromEvent } from "../shared/hooks-json-file.js";
+import { findHookCommand, loadHooksForInstall, removeHookEntriesFromEvent } from "../shared/hooks-json-file.js";
 import type { TokenjuiceHookCommandOptions } from "../shared/host-command.js";
 import { type HookCommandDoctorReport, buildHookCommandDoctorFields } from "../shared/hook-command-doctor.js";
 import { writeEmptyHookJsonLine, writeHookJsonLine } from "../shared/hook-output.js";
@@ -37,20 +37,6 @@ function getProjectDir(options: QwenCodeHookCommandOptions = {}): string {
 
 function getDefaultSettingsPath(options: QwenCodeHookCommandOptions = {}): string {
   return join(getProjectDir(options), ".qwen", "settings.json");
-}
-
-async function loadQwenCodeSettingsWithBackup(settingsPath: string): Promise<{ config: QwenCodeSettings; backupPath?: string }> {
-  try {
-    const rawText = await readFile(settingsPath, "utf8");
-    const backupPath = `${settingsPath}.bak`;
-    await writeFile(backupPath, rawText, "utf8");
-    return { config: sanitizeQwenCodeSettings(JSON.parse(rawText) as unknown), backupPath };
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") {
-      return { config: { hooks: {} } };
-    }
-    throw error;
-  }
 }
 
 async function writeQwenCodeSettings(settingsPath: string, config: QwenCodeSettings): Promise<void> {
@@ -107,11 +93,11 @@ export async function installQwenCodeHook(
     throw new Error("Qwen Code pre-tool wrapping requires a POSIX shell; run Qwen Code and tokenjuice in WSL.");
   }
   const resolvedSettingsPath = settingsPath ?? getDefaultSettingsPath(options);
-  const { config, backupPath } = await loadQwenCodeSettingsWithBackup(resolvedSettingsPath);
+  const { config, save } = await loadHooksForInstall(resolvedSettingsPath, "Qwen Code settings", sanitizeQwenCodeSettings);
   const command = await buildWrapLauncherHookCommand({ ...options, subcommand: TOKENJUICE_QWEN_CODE_SUBCOMMAND, hostName: "qwen-code" });
   removeTokenjuiceQwenCodeHooks(config);
   config.hooks.PreToolUse = [...getHookGroups(config, "PreToolUse"), createQwenCodeHook(command)];
-  await writeQwenCodeSettings(resolvedSettingsPath, config);
+  const backupPath = await save();
   return {
     settingsPath: resolvedSettingsPath,
     ...(backupPath ? { backupPath } : {}),

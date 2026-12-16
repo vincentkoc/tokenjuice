@@ -6,6 +6,8 @@ import { describe, expect, it } from "vitest";
 
 import { installCopilotAgentHook, uninstallCopilotAgentHook } from "../../src/hosts/copilot-agent/index.js";
 import { installCopilotCliHook, uninstallCopilotCliHook } from "../../src/hosts/copilot-cli/index.js";
+import { installGeminiCliHook, uninstallGeminiCliHook } from "../../src/hosts/gemini-cli/index.js";
+import { installQwenCodeHook, uninstallQwenCodeHook } from "../../src/hosts/qwen-code/index.js";
 import { installVscodeCopilotHook, uninstallVscodeCopilotHook } from "../../src/hosts/vscode-copilot/index.js";
 
 async function readHookFile(path: string) {
@@ -20,6 +22,8 @@ async function readHookFile(path: string) {
 const hosts = [
   { name: "copilot-agent", install: installCopilotAgentHook, uninstall: uninstallCopilotAgentHook },
   { name: "copilot-cli", install: installCopilotCliHook, uninstall: uninstallCopilotCliHook },
+  { name: "gemini-cli", install: installGeminiCliHook, uninstall: uninstallGeminiCliHook },
+  { name: "qwen-code", install: installQwenCodeHook, uninstall: uninstallQwenCodeHook },
   { name: "vscode-copilot", install: installVscodeCopilotHook, uninstall: uninstallVscodeCopilotHook },
 ];
 

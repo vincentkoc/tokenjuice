@@ -5147,7 +5147,6 @@ exit 0
 $ tokenjuice install gemini-cli --format json
 [stdout] {
   "settingsPath": "<SANDBOX>/home/.gemini/settings.json",
-  "backupPath": "<SANDBOX>/home/.gemini/settings.json.bak",
   "command": "<NODE> '<LAUNCHER>' gemini-cli-before-tool --wrap-launcher '<LAUNCHER>'"
 }
 exit 0
@@ -8877,7 +8876,6 @@ exit 0
 $ tokenjuice install qwen-code --format json
 [stdout] {
   "settingsPath": "<SANDBOX>/project/.qwen/settings.json",
-  "backupPath": "<SANDBOX>/project/.qwen/settings.json.bak",
   "command": "<NODE> '<LAUNCHER>' qwen-code-pre-tool-use --wrap-launcher '<LAUNCHER>'"
 }
 exit 0

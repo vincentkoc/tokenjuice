@@ -1,0 +1,15 @@
+{
+  "id": "lint-knip-mixed",
+  "ruleId": "lint/knip",
+  "input": {
+    "toolName": "exec",
+    "command": "knip --no-progress --no-exit-code",
+    "combinedText": "Unused files (8)\nsrc/unused-1.ts\nsrc/unused-2.ts\nsrc/unused-3.ts\nsrc/unused-4.ts\nsrc/unused-5.ts\nsrc/unused-6.ts\nsrc/unused-7.ts\nsrc/unused-8.ts\nUnused dependencies (8)\nsample-1  package.json:6:6 \nsample-2  package.json:7:6 \nsample-3  package.json:8:6 \nsample-4  package.json:9:6 \nsample-5  package.json:10:6\nsample-6  package.json:11:6\nsample-7  package.json:12:6\nsample-8  package.json:13:6\n",
+    "exitCode": 0
+  },
+  "expect": {
+    "matchedReducer": "lint/knip",
+    "family": "knip",
+    "inlineText": "Unused files (8)\nsrc/unused-1.ts\nsrc/unused-2.ts\nsrc/unused-3.ts\nsrc/unused-4.ts\nsrc/unused-5.ts\nsrc/unused-6.ts\nsrc/unused-7.ts\nsrc/unused-8.ts\nUnused dependencies (8)\nsample-1  package.json:6:6 \nsample-2  package.json:7:6 \nsample-3  package.json:8:6 \nsample-4  package.json:9:6 \nsample-5  package.json:10:6\nsample-6  package.json:11:6\nsample-7  package.json:12:6\nsample-8  package.json:13:6\n"
+  }
+}

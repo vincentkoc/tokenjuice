@@ -1,0 +1,37 @@
+{
+  "id": "lint/oxfmt",
+  "family": "oxfmt",
+  "description": "Retain Oxfmt's format verdict and configuration notices. Preserve lists of files that need formatting.",
+  "match": {
+    "toolNames": ["exec"],
+    "argvPrefixes": [
+      ["oxfmt", "--check"],
+      ["npx", "oxfmt", "--check"],
+      ["pnpm", "exec", "oxfmt", "--check"],
+      ["bunx", "oxfmt", "--check"],
+      ["oxfmt", "--list-different"]
+    ]
+  },
+  "passthrough": {
+    "unlessSuccessful": true,
+    "unlessOutputMatches": "^All matched files use the correct format\\.$",
+    "flags": ["--write", "--list-different", "--stdin-filepath"],
+    "unlessEveryLineMatches": [
+      "Checking formatting\\.\\.\\.",
+      "All matched files use the correct format\\.",
+      "Finished in \\S+ on \\d+ files? using \\d+ threads?\\.",
+      "No config found, using defaults\\..+"
+    ]
+  },
+  "transforms": {
+    "stripAnsi": true,
+    "trimEmptyEdges": true
+  },
+  "filters": {
+    "skipPatterns": ["^Checking formatting", "^Finished in "]
+  },
+  "summarize": {
+    "head": 4,
+    "tail": 4
+  }
+}

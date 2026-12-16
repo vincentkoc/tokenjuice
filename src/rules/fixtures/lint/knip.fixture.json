@@ -1,0 +1,23 @@
+{
+  "id": "lint-knip-basic",
+  "ruleId": "lint/knip",
+  "input": {
+    "toolName": "exec",
+    "command": "knip --no-exit-code",
+    "combinedText": "Unused files (12)\nsrc/widget1.ts\nsrc/widget2.ts\nsrc/widget3.ts\nsrc/widget4.ts\nsrc/widget5.ts\nsrc/widget6.ts\nsrc/widget7.ts\nsrc/widget8.ts\nsrc/widget9.ts\nsrc/widget10.ts\nsrc/widget11.ts\nsrc/widget12.ts\nConfiguration hints (1)\n. (root)  Add entry and/or refine project files in knip.json (12 unused files)\n",
+    "exitCode": 0
+  },
+  "expect": {
+    "matchedReducer": "lint/knip",
+    "family": "knip",
+    "contains": [
+      "Unused files (12)",
+      "widget1.ts",
+      "omitted",
+      "widget12.ts",
+      "Configuration hints (1)",
+      "knip.json"
+    ],
+    "excludes": ["widget6.ts"]
+  }
+}

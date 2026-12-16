@@ -1,0 +1,43 @@
+{
+  "id": "lint/knip",
+  "family": "knip",
+  "description": "Shorten cleanly completed unused-file inventories and retain configuration hints. Keep other findings and reporter formats intact.",
+  "match": {
+    "toolNames": ["exec"],
+    "argvPrefixes": [
+      ["knip"],
+      ["npx", "knip"],
+      ["pnpm", "exec", "knip"],
+      ["bunx", "knip"]
+    ]
+  },
+  "passthrough": {
+    "unlessSuccessful": true,
+    "unlessOutputMatches": "^Unused files \\(\\d+\\)$",
+    "flags": [
+      "--debug",
+      "--fix",
+      "--reporter",
+      "--reporter-options",
+      "--trace",
+      "--trace-dependency",
+      "--trace-export",
+      "--trace-file",
+      "--watch"
+    ],
+    "unlessEveryLineMatches": [
+      "Unused files \\(\\d+\\)",
+      "[\\w@./+-]+\\.[a-zA-Z0-9]+",
+      "Configuration hints \\(1\\)",
+      "\\S+ \\(root\\) +Add entry and/or refine project files in .+ \\(\\d+ unused files\\)"
+    ]
+  },
+  "transforms": {
+    "stripAnsi": true,
+    "trimEmptyEdges": true
+  },
+  "summarize": {
+    "head": 4,
+    "tail": 4
+  }
+}

@@ -665,7 +665,7 @@ jobs:
         run: node scripts/cline-e2e.mjs "$RUNNER_TEMP/tokenjuice-cline/node_modules/@cline/cli-linux-x64/bin/cline"
 
       - name: Install pinned Pi host
-        run: npm install --prefix "$RUNNER_TEMP/tokenjuice-pi" --ignore-scripts --no-audit --no-fund @earendil-works/pi-coding-agent@1.8.0
+        run: npm install --prefix "$RUNNER_TEMP/tokenjuice-pi" --ignore-scripts --no-audit --no-fund @earendil-works/pi-coding-agent@1.10.0
 
       - name: Verify Pi model-visible tool results
         run: node scripts/pi-e2e.mjs "$RUNNER_TEMP/tokenjuice-pi/node_modules/@earendil-works/pi-coding-agent/dist/bundle/cli.js"

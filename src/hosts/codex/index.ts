@@ -6,7 +6,7 @@ import { homedir } from "node:os";
 import packageJson from "../../../package.json" with { type: "json" };
 
 import { readJsonHooksConfig } from "../shared/hooks-json-file.js";
-import { stripLeadingCdPrefix } from "../../core/command.js";
+import { isRawTokenjuiceWrap, stripLeadingCdPrefix } from "../../core/command.js";
 import { getTelemetryCommandFamily, shouldRecordStats, storeArtifact, tryStoreArtifactMetadata } from "../../core/artifacts.js";
 import { appendBoundedJsonl } from "../../core/bounded-jsonl.js";
 import type { CompactionMetadata } from "../../core/compaction-metadata.js";
@@ -14,7 +14,7 @@ import { readPositiveIntegerEnv, readNoOmissionFromEnv } from "../../core/env.js
 import { compactBashResult, getOutputAwareInspectionSkipReason } from "../../core/integrations/compact-bash-result.js";
 import { classifyOnly } from "../../core/reduce.js";
 import { countTextChars, sliceTextChars, stripAnsi } from "../../core/text.js";
-import { isNodeExecutablePath, parseShellWords } from "../shared/hook-command.js";
+import { parseShellWords } from "../shared/hook-command.js";
 import { buildTokenjuiceHookCommand, resolveCommandFromPath } from "../shared/host-command.js";
 import { inspectTokenjuiceHookCommand, type HookCommandPackageVersionMismatch, type HookCommandRuntimeMismatch } from "../shared/hook-command-doctor.js";
 
@@ -789,49 +789,6 @@ async function readHooksConfig(hooksPath: string): Promise<{ config: CodexHooksC
   return readJsonHooksConfig(hooksPath, "codex hooks", sanitizeHooksConfig, { hooks: {} });
 }
 
-function isTokenjuiceExecutableArg(value: string | undefined): boolean {
-  if (!value) {
-    return false;
-  }
-
-  const normalized = value.replace(/\\/gu, "/");
-  return normalized === "tokenjuice"
-    || normalized.endsWith("/tokenjuice")
-    || normalized.endsWith("/tokenjuice.exe")
-    || normalized.endsWith("/tokenjuice.cmd")
-    || normalized.endsWith("/tokenjuice.bat");
-}
-
-function commandRequestsTokenjuiceRawBypass(command: string): boolean {
-  const argv = parseShellWords(stripLeadingCdPrefix(command));
-  if (argv.length < 3) {
-    return false;
-  }
-
-  const first = argv[0];
-  const second = argv[1];
-  let wrapIndex = -1;
-  if (isTokenjuiceExecutableArg(first)) {
-    wrapIndex = 1;
-  } else if (
-    typeof first === "string"
-    && isNodeExecutablePath(first)
-    && typeof second === "string"
-    && second.endsWith(".js")
-    && argv.slice(1).some((part) => part.includes("tokenjuice"))
-  ) {
-    wrapIndex = 2;
-  }
-
-  if (wrapIndex === -1 || argv[wrapIndex] !== "wrap") {
-    return false;
-  }
-
-  const optionEndIndex = argv.indexOf("--", wrapIndex + 1);
-  const optionArgs = argv.slice(wrapIndex + 1, optionEndIndex === -1 ? undefined : optionEndIndex);
-  return optionArgs.includes("--raw") || optionArgs.includes("--full");
-}
-
 function buildCodexFeedback(
   inlineText: string,
   rawRefId?: string,
@@ -1417,7 +1374,7 @@ export async function runCodexPostToolUseHook(
     return 0;
   }
 
-  if (commandRequestsTokenjuiceRawBypass(command)) {
+  if (isRawTokenjuiceWrap(parseShellWords(stripLeadingCdPrefix(command)))) {
     await recordImmediateHookStats(executionInput, combinedText, storeRaw);
     const stats = buildImmediateSkipStats(combinedText);
     await writeDebug({

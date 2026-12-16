@@ -39,6 +39,8 @@ describe("compactBashResult", () => {
     "tokenjuice wrap --raw -- find fixtures -type f",
     "/usr/local/bin/tokenjuice wrap --full -- find fixtures -type f",
     "node '/workspace/tokenjuice/dist/cli/main.js' wrap --raw -- find fixtures -type f",
+    "'/opt/bin/node' '/workspace/local build/dist/cli/main.js' wrap --raw -- find fixtures -type f",
+    "node dist/cli/main.js wrap --full -- find fixtures -type f",
     "env DEBUG=1 bash -lc 'tokenjuice wrap --raw -- find fixtures -type f'",
   ])("preserves explicit raw output after the tool executes: %s", async (command) => {
     const text = Array.from({ length: 80 }, (_, index) => `fixtures/example-${index}.json`).join("\n");
@@ -51,6 +53,9 @@ describe("compactBashResult", () => {
     "tokenjuice wrap git diff --raw",
     "echo 'tokenjuice wrap --raw -- find fixtures'",
     "node /workspace/other.js wrap --raw -- find fixtures",
+    "node /workspace/other.js wrap --raw -- echo tokenjuice",
+    "node /workspace/notdist/cli/main.js wrap --raw -- find fixtures",
+    "node dist/cli/main.js wrap -- git diff --raw",
   ])("does not infer a raw bypass from command arguments: %s", async (command) => {
     const outcome = await compactBashResult({ source: "opencode", command, visibleText: "fixture output" });
     expect(outcome).not.toMatchObject({ reason: "raw-bypass" });

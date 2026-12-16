@@ -1,6 +1,7 @@
 import {
   getCommandName,
   getEffectiveCommandArgv,
+  isRawTokenjuiceWrap,
   stripLeadingCdPrefix,
   stripLeadingEnvAssignments,
   tokenizeCommand,
@@ -221,18 +222,7 @@ function commandRequestsRawBypass(command: string): boolean {
       argv = getEffectiveCommandArgv({ command: shellBody });
       continue;
     }
-    const name = getCommandName(argv)?.toLowerCase();
-    const wrapIndex = name && /^tokenjuice(?:\.(?:exe|cmd|bat))?$/u.test(name)
-      ? 1
-      : name && /^node(?:\.exe)?$/u.test(name) && argv[1]?.endsWith(".js") && argv[1].includes("tokenjuice")
-        ? 2
-        : -1;
-    if (wrapIndex !== -1 && argv[wrapIndex] === "wrap") {
-      const end = argv.indexOf("--", wrapIndex + 1);
-      if (end === -1) return false;
-      const options = argv.slice(wrapIndex + 1, end);
-      return options.includes("--raw") || options.includes("--full");
-    }
+    if (isRawTokenjuiceWrap(argv)) return true;
     const wrapped = getWrappedCommandArgv(argv);
     if (!wrapped?.length) return false;
     argv = wrapped;

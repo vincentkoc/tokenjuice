@@ -1,0 +1,15 @@
+{
+  "id": "formal-apalache-trace",
+  "ruleId": "formal/apalache",
+  "input": {
+    "toolName": "exec",
+    "command": "apalache-mc check --inv=Limit --length=5 Typed.tla",
+    "combinedText": "Output directory: ./_apalache-out/Typed\nState 3: Checking 1 state invariants\nCheck the trace in: ./_apalache-out/Typed/violation.itf.json\nState 3: state invariant 0 violated.\nFound 1 error(s)\nThe outcome is: Error\nChecker has found an error\nEXITCODE: ERROR (12)\n",
+    "exitCode": 12
+  },
+  "expect": {
+    "matchedReducer": "formal/apalache",
+    "family": "apalache",
+    "inlineText": "Output directory: ./_apalache-out/Typed\nState 3: Checking 1 state invariants\nCheck the trace in: ./_apalache-out/Typed/violation.itf.json\nState 3: state invariant 0 violated.\nFound 1 error(s)\nThe outcome is: Error\nChecker has found an error\nEXITCODE: ERROR (12)\n"
+  }
+}

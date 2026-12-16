@@ -108,6 +108,14 @@ function validateMatch(value: unknown, path: string): string[] {
   return errors;
 }
 
+function validatePatterns(value: unknown, path: string, errors: string[]): void {
+  if (!Array.isArray(value) || value.length === 0) {
+    errors.push(`${path} must be a non-empty array`);
+    return;
+  }
+  value.forEach((pattern, i) => validateSafeString(pattern, `${path}[${i}]`, errors));
+}
+
 function validatePassthrough(value: unknown): string[] {
   if (!isRecord(value) || Object.keys(value).length === 0) {
     return ["passthrough must be a non-empty object"];
@@ -120,11 +128,7 @@ function validatePassthrough(value: unknown): string[] {
     } else if (key === "unlessOutputMatches") {
       validateSafeString(setting, path, errors);
     } else if (key === "flags" || key === "outputPatterns" || key === "unlessEveryLineMatches") {
-      if (Array.isArray(setting) && setting.length > 0) {
-        setting.forEach((item, index) => validateSafeString(item, `${path}[${index}]`, errors));
-      } else {
-        errors.push(`${path} must be a non-empty array`);
-      }
+      validatePatterns(setting, path, errors);
     } else {
       errors.push(`unknown property ${path}`);
     }
@@ -239,6 +243,9 @@ export function validateRule(raw: unknown): ValidationResult {
   }
   if ("filters" in raw) {
     errors.push(...validateOptionalStringArrayObject(raw.filters, "filters", ["skipPatterns", "keepPatterns"]));
+    if (isRecord(raw.filters) && "keepOnOverflow" in raw.filters) {
+      validatePatterns(raw.filters.keepOnOverflow, "filters.keepOnOverflow", errors);
+    }
   }
   if ("transforms" in raw) {
     errors.push(...validateOptionalBooleanObject(raw.transforms, "transforms", [

@@ -56,7 +56,7 @@ exports[`allocation optimization equivalence > preserves every fixture's complet
   "formal-apalache-trace 8ecd13558b03a3c040d2f5fbf978c2699d58c57c758cb87cd0a339d4bb9937a9",
   "formal-apalache-basic 75ee73dcd3e0610542dfa573bbe27dfbe8e5f938587ccb41621739dfa8602c22",
   "formal-lake-build-warning 4a821c305018d9f6bf9c0758a1530c744675bde8b6dcf253777c0e134cabd683",
-  "formal-lake-build-basic 692eecb7de056d7c87383c8b05b45904b51763c4971b64920bbbbacf83600cba",
+  "formal-lake-build-basic 86962059df38763d9192efaa91ee1c91e486e90748fc8dd55b3f7f170cfde71e",
   "formal-pluscal-error ce71713929926678459f5ea3b55f392f1850fba47442a9d3350c4106948138b9",
   "formal-pluscal-basic cb1a740bd75006567299c926ae9dde51474bf50a4f1637bfebcfe3f022673f58",
   "formal-sany-semantic-error 18ab8fd306c7fa03ead2ec234e264718e52eb9d6d34aa44466c58a90e6036f45",

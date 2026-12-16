@@ -98,6 +98,7 @@ example:
 - `match`: command/tool matching conditions. `gitSubcommands` matches the parsed Git subcommand after global Git options such as `-C` and `--git-dir`.
 - `filters.skipPatterns`: lines to drop
 - `filters.keepPatterns`: lines to prefer
+- `filters.keepOnOverflow` selects complete lines from a successful run when the summary would be cut off.
 - `transforms`: output normalization toggles
 - `transforms.prettyPrintJson`: reformat parseable object/array JSON before line filters
 - `summarize`: head/tail retention on success
@@ -178,6 +179,28 @@ stays in the classification and the reduction records no savings.
 - `flags` matches a whole argument or the same flag followed by `=value`.
 - `outputPatterns` searches ANSI-stripped text with Unicode and multiline
   regex flags. Use `^` and `$` to match line boundaries.
+
+## Keeping a verdict under a small limit
+
+Use `filters.keepOnOverflow` to select the lines that matter most when a
+successful run exceeds the inline limit or the head and tail would omit
+lines. For example, `lake build` can keep the final job count on its own.
+
+```json
+{
+  "filters": {
+    "keepOnOverflow": ["^Build completed successfully "]
+  }
+}
+```
+
+Supply at least one Unicode regular expression. The filter runs on the lines
+that remain after normal filtering and removal of trailing whitespace.
+The shorter form shows only the selected lines. It keeps indentation, order
+and duplicates.
+If none match or they cannot all fit, TokenJuice returns the original output.
+The option only applies to line summaries with exit status zero. It leaves
+raw and no-omit requests alone.
 
 ## fixtures
 

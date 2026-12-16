@@ -4,16 +4,36 @@ import { loadBuiltinFixtures } from "../../src/core/fixtures.js";
 import { reduceExecutionWithRules } from "../../src/core/reduce.js";
 import { loadBuiltinRules } from "../../src/core/rules.js";
 
+function compactableExample(fixtures: Awaited<ReturnType<typeof loadBuiltinFixtures>>, id: string) {
+  return fixtures.find(({ fixture }) =>
+    fixture.ruleId === id && fixture.input.exitCode === 0 && fixture.expect.excludes?.length,
+  )?.fixture;
+}
+
 describe("built-in rules that require successful runs", () => {
+  it("returns whole lines or the original result for built-in overflow filters", async () => {
+    const rules = await loadBuiltinRules();
+    const fixtures = await loadBuiltinFixtures();
+    for (const { rule } of rules.filter(({ rule }) => rule.filters?.keepOnOverflow)) {
+      const sample = compactableExample(fixtures, rule.id);
+      if (!sample?.input.combinedText) throw new Error(`missing compactable example for ${rule.id}`);
+      const tiny = await reduceExecutionWithRules(sample.input, rules, { maxInlineChars: 4, recordStats: false });
+      expect(tiny.inlineText).toBe(sample.input.combinedText);
+      expect(tiny.compaction?.authoritative).toBe(false);
+      for (const maxInlineChars of [80, 256, 768]) {
+        const bounded = await reduceExecutionWithRules(sample.input, rules, { maxInlineChars, recordStats: false });
+        expect(bounded.compaction?.kinds.filter((kind) => kind.endsWith("truncation") || kind.endsWith("clip"))).toEqual([]);
+      }
+    }
+  });
+
   it("preserves incomplete, failed and explicitly unfiltered output before the inline limit", async () => {
     const rules = await loadBuiltinRules();
     const fixtures = await loadBuiltinFixtures();
     const guarded = rules.filter(({ rule }) => rule.passthrough?.unlessSuccessful);
     expect(guarded.length).toBeGreaterThan(0);
     for (const { rule } of guarded) {
-      const sample = fixtures.find(({ fixture }) =>
-        fixture.ruleId === rule.id && fixture.input.exitCode === 0 && fixture.expect.excludes?.length,
-      )?.fixture;
+      const sample = compactableExample(fixtures, rule.id);
       if (!sample?.input.command || !sample.input.combinedText) throw new Error(`missing compactable example for ${rule.id}`);
       const { exitCode, ...input } = sample.input;
       const combinedText = sample.input.combinedText.replace(/\r?\n/gu, "\r\n");

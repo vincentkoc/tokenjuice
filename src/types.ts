@@ -47,6 +47,7 @@ type RuleMatch = {
 type RuleFilters = {
   skipPatterns?: string[];
   keepPatterns?: string[];
+  keepOnOverflow?: string[];
 };
 
 type RuleTransforms = {
@@ -102,6 +103,7 @@ export type CompiledRule = {
     passthroughPatterns?: RegExp[];
     skipPatterns: RegExp[];
     keepPatterns: RegExp[];
+    keepOnOverflow?: RegExp[];
     counters: Array<{
       name: string;
       pattern: RegExp;

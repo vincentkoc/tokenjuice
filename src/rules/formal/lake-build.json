@@ -28,6 +28,7 @@
     "trimEmptyEdges": true
   },
   "filters": {
+    "keepOnOverflow": ["^Build completed successfully "],
     "skipPatterns": ["^✔ \\[\\d+/\\d+\\] ", "^ℹ \\[\\d+/\\d+\\] Replayed ", "^trace: \\.> LEAN_PATH="]
   },
   "summarize": {

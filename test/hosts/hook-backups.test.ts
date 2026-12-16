@@ -1,4 +1,4 @@
-import { mkdtemp, open, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -7,15 +7,7 @@ import { describe, expect, it } from "vitest";
 import { installCopilotAgentHook, uninstallCopilotAgentHook } from "../../src/hosts/copilot-agent/index.js";
 import { installCopilotCliHook, uninstallCopilotCliHook } from "../../src/hosts/copilot-cli/index.js";
 import { installVscodeCopilotHook, uninstallVscodeCopilotHook } from "../../src/hosts/vscode-copilot/index.js";
-
-async function readHookFile(path: string) {
-  const file = await open(path, "r");
-  try {
-    return { inode: (await file.stat()).ino, contents: await file.readFile("utf8") };
-  } finally {
-    await file.close();
-  }
-}
+import { readHookFile } from "./shared/hook-file-state.js";
 
 const hosts = [
   { name: "copilot-agent", install: installCopilotAgentHook, uninstall: uninstallCopilotAgentHook },

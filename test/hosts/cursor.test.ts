@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { doctorCursorHook, installCursorHook, runCursorPreToolUseHook, uninstallCursorHook } from "../../src/index.js";
 import { parseWrappedCommand } from "./shared/wrap-command.js";
+import { readHookFile } from "./shared/hook-file-state.js";
 
 const tempDirs: string[] = [];
 const originalPath = process.env.PATH;
@@ -81,15 +82,13 @@ describe("installCursorHook", () => {
     await writeFile(path, original);
     await writeFile(`${path}.bak`, "earlier settings");
     expect((await installCursorHook(path)).backupPath).toBe(`${path}.bak.1`);
-    const installed = await readFile(path, "utf8");
-    const before = await stat(path);
+    const installed = await readHookFile(path);
     expect((await installCursorHook(path)).backupPath).toBeUndefined();
-    expect((await stat(path)).ino).toBe(before.ino);
-    expect(await readFile(path, "utf8")).toBe(installed);
+    expect(await readHookFile(path)).toEqual(installed);
     expect((await uninstallCursorHook(path)).backupPath).toBe(`${path}.bak.2`);
     expect(await readFile(`${path}.bak`, "utf8")).toBe("earlier settings");
     expect(await readFile(`${path}.bak.1`, "utf8")).toBe(original);
-    expect(await readFile(`${path}.bak.2`, "utf8")).toBe(installed);
+    expect(await readFile(`${path}.bak.2`, "utf8")).toBe(installed.contents);
     expect(JSON.parse(await readFile(path, "utf8"))).toEqual(JSON.parse(original));
   });
 

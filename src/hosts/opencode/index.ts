@@ -4,6 +4,8 @@ import { homedir } from "node:os";
 import packageJson from "../../../package.json" with { type: "json" };
 
 import { loadExtensionRuntimeSource } from "../shared/bundle-runtime.js";
+import { findAvailableBackupPath } from "../shared/instruction-file.js";
+import { readSettingsFile, writeSettingsBackup } from "../shared/settings-file.js";
 
 export type OpenCodeExtensionCommandOptions = {
   local?: boolean;
@@ -87,15 +89,15 @@ export async function installOpenCodeExtension(
 
   await mkdir(dirname(extensionPath), { recursive: true });
 
+  const file = await readSettingsFile(extensionPath);
+  if (file.data?.equals(Buffer.from(extensionSource))) {
+    return { extensionPath };
+  }
+
   let backupPath: string | undefined;
-  try {
-    const existing = await readFile(extensionPath, "utf8");
-    backupPath = `${extensionPath}.bak`;
-    await writeFile(backupPath, existing, "utf8");
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== "ENOENT") {
-      throw error;
-    }
+  if (file.data) {
+    backupPath = await findAvailableBackupPath(extensionPath);
+    await writeSettingsBackup(file, backupPath, 0o600);
   }
 
   await writeAtomically(extensionPath, extensionSource);

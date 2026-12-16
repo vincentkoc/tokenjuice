@@ -21,6 +21,7 @@
 - Preserve earlier backups when updating standalone Codex hooks. Leave unchanged reinstalls and repeated removals alone.
 - Use Cargo’s finished profile line for clean builds, checks and Clippy runs. Preserve warnings, errors and machine-readable messages.
 - Restore OpenCode V2.5 compaction for successful foreground shell results while preserving exit status, timing, incomplete output and failures.
+- Keep existing OpenCode plugin backups and skip rewriting an unchanged plugin on reinstall.
 - Let rules keep complete results for machine-readable flags, failed or partial runs, missing completion messages and unexpected lines in otherwise successful logs.
 - Keep the job count in short Lake summaries. Rules can use `filters.keepOnOverflow` to keep complete lines on overflow. Search results retain their context when they fit.
 - Protect TLC verdicts, state counts and replay seeds, SANY source paths and PlusCal filenames from clipping.

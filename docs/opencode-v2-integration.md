@@ -68,7 +68,7 @@ notice. This establishes native plugin discovery and model-visible replacement
 for the pinned host, beyond the separate installed-bundle contract.
 
 A separate [T3 native fixture](t3-code-integration.md#native-managed-opencode-v2-acceptance)
-qualifies OpenCode `2.0.18` in a private managed server through T3 `0.1.6`. Remote provider
+qualifies OpenCode `2.5.0` in a private managed server through T3 `0.1.15`. Remote provider
 availability, other versions, interactive permissions and existing shared or
 external server propagation remain unqualified.
 V1 hooks do not run under V2; see the [official migration guide](https://dev.opencode.ai/v2/docs/build/plugins/migrate-v1).

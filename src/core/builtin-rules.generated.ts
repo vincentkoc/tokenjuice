@@ -51,6 +51,8 @@ import rule_filesystem_rg_files from "../rules/filesystem/rg-files.json" with { 
 import rule_formal_apalache from "../rules/formal/apalache.json" with { type: "json" };
 import rule_formal_lake_build from "../rules/formal/lake-build.json" with { type: "json" };
 import rule_formal_pluscal from "../rules/formal/pluscal.json" with { type: "json" };
+import rule_formal_quint_run from "../rules/formal/quint-run.json" with { type: "json" };
+import rule_formal_quint_test from "../rules/formal/quint-test.json" with { type: "json" };
 import rule_formal_sany from "../rules/formal/sany.json" with { type: "json" };
 import rule_generic_fallback from "../rules/generic/fallback.json" with { type: "json" };
 import rule_generic_help from "../rules/generic/help.json" with { type: "json" };
@@ -195,6 +197,8 @@ export const BUNDLED_BUILTIN_RULES: JsonRule[] = [
   rule_formal_apalache as JsonRule, // rules/formal/apalache.json
   rule_formal_lake_build as JsonRule, // rules/formal/lake-build.json
   rule_formal_pluscal as JsonRule, // rules/formal/pluscal.json
+  rule_formal_quint_run as JsonRule, // rules/formal/quint-run.json
+  rule_formal_quint_test as JsonRule, // rules/formal/quint-test.json
   rule_formal_sany as JsonRule, // rules/formal/sany.json
   rule_generic_fallback as JsonRule, // rules/generic/fallback.json
   rule_generic_help as JsonRule, // rules/generic/help.json

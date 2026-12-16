@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.11.3 - 2026-12-02
+
 - Add a MiniMax Code plugin for native foreground Bash input wrapping, managed through the host's local plugin catalog, with native headless lifecycle and model-visible output coverage for `0.7.2`.
 - Add an oh-my-pi native package extension for eligible successful Bash output; verify native package lifecycle, model-visible output and preserved replay metadata with OMP 18.20.0.
 - Add a pinned Snow CLI native acceptance fixture for exit-1 replacement, model-visible results and uninstall.
@@ -25,6 +27,8 @@
 - Add a beta DevEco Code native Bash-result plugin with owned-file lifecycle and successful, complete-output checks.
 - Document coverage and native integration gaps for the 38-agent Magpie catalog audit.
 - Add an Alma native plugin for foreground Bash wrapping on macOS and Linux, verified on Linux Alma Server 0.4.1176.
+- Preserve make and Docker build failure diagnostics, exact lockfile reads, and machine-readable Git status and NUL-separated inventories.
+- Keep OpenClaw shell output when the final compaction notice would erase the savings, and record savings against what was delivered.
 - Remove unreliable result counters from npm, pnpm, yarn and bun test wrappers; keep runner totals and failure diagnostics.
 - Add Tuanjie Codely CLI native BeforeTool wrapping with safe settings lifecycle and explicit native-acceptance limits.
 

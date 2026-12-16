@@ -70,6 +70,18 @@ async function canonicalDirectory(directory: string): Promise<string> {
   return join(parent.realPath, relative(parent.path, directory));
 }
 
+async function matchesDirectory(directory: string, target: string): Promise<boolean> {
+  if (directory === target) return true;
+  try {
+    return !relative(await canonicalDirectory(directory), target);
+  } catch (error) {
+    // The caller's target is already resolved. A broken candidate cannot name it.
+    const code = (error as NodeJS.ErrnoException).code;
+    if (code === "ENOTDIR" || code === "ELOOP") return false;
+    throw error;
+  }
+}
+
 async function instructionTarget(
   path: string | undefined,
   options: AgentLayerInstructionsOptions,
@@ -86,7 +98,7 @@ async function instructionTarget(
   for (const dir of new Set([dirname(resolve(file)), managedDir, canonical])) {
     const root = resolve(dir, "..", "..");
     if (relative(join(root, INSTRUCTION_DIR), dir)) continue;
-    if (dir !== canonical && relative(await canonicalDirectory(dir), canonical)) continue;
+    if (!await matchesDirectory(dir, canonical)) continue;
     if (dir !== managedDir) {
       const { missingPaths, checkedPaths } = await getAgentLayerProjectState(root);
       if (missingPaths.length === checkedPaths.length) continue;

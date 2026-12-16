@@ -205,6 +205,19 @@ describe("Agent Layer local instruction order", () => {
     expect((await uninstallAgentLayerInstructions(undefined, { projectDir })).removed).toBe(true);
   });
 
+  it("manages a custom path when the default project has no usable instruction directory", async () => {
+    const other = join(projectDir, "other");
+    await mkdir(other);
+    await writeFile(join(other, ".agent-layer"), "project notes\n", { flag: "wx" });
+    const options = { projectDir: other };
+    const custom = join(other, "notes", "tokenjuice.md");
+    await installAgentLayerInstructions(custom, options);
+    expect((await doctorAgentLayerInstructions(custom, options)).status).toBe("ok");
+    expect((await uninstallAgentLayerInstructions(custom, options)).removed).toBe(true);
+    await expect(installAgentLayerInstructions(undefined, options)).rejects.toThrow();
+    expect(await readFile(join(other, ".agent-layer"), "utf8")).toBe("project notes\n");
+  });
+
   it("still manages a custom file separately from the declared instruction", async () => {
     const custom = join(projectDir, "extras", "tokenjuice.md");
     await writeFile(config, declaration);

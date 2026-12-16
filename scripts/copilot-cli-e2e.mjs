@@ -169,7 +169,7 @@ try {
     models: [{ id: "fixture", provider: "fixture", maxPromptTokens: 128000, maxOutputTokens: 4096 }],
   }));
   const version = (await run(host, ["--version"])).stdout.split("\n")[0].trim();
-  assert.equal(version, "GitHub Copilot CLI 1.0.105.");
+  assert.equal(version, "GitHub Copilot CLI 1.0.123.");
   if (adapter === "copilot-agent") await run("git", ["init", "--quiet"]);
   const baseline = await session();
   await run(process.execPath, [cli, "install", adapter, "--local"]);
@@ -212,7 +212,7 @@ process.stdout.write(output);
   const entries = shellResult(baseline.get("listing")).output.split("\n");
   assert.equal(entries.length, 80);
   assert.deepEqual(new Set(entries), new Set(Array.from({ length: 80 }, (_, i) => `fixtures/example-${i}.json`)));
-  assert.equal(shellResult(baseline.get("exact")).output, exact.trim());
+  assert.equal(shellResult(baseline.get("exact")).output, exact.trimEnd());
   assert.equal(shellResult(baseline.get("raw")).output, shellResult(baseline.get("listing")).output);
   assert.ok(installed.get("listing").length < baseline.get("listing").length);
   assert.match(installed.get("listing"), /^80 matches\n/u);

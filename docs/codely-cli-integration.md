@@ -5,7 +5,7 @@ tokenjuice install codely-cli
 tokenjuice doctor codely-cli
 ```
 
-The integration uses Codely CLI's native `BeforeTool` hook to wrap
+This beta integration uses Codely CLI's native `BeforeTool` hook to wrap
 `run_shell_command` through `tokenjuice wrap --keep-failures`. It preserves the
 other tool arguments and leaves permission decisions to Codely. The host
 [rechecks its policy after an input rewrite](https://codely-docs.tuanjie.cn/en/features-introduction/Hooks/).
@@ -23,8 +23,7 @@ The installer enables hooks only when the switch is absent and no other hooks
 are configured. If you already have dormant hooks, review them before enabling
 the global switch. An explicit `false`, disabled mode, or disabled hook name
 remains unchanged. Doctor reports disabled hooks as broken. Check Codely's
-`/hooks` controls before use. Project and
-system settings can override the user scope, so check the effective hook state
+`/hooks` controls before use. Project and system settings can override the user scope, so check the effective hook state
 in Codely as well.
 
 Existing settings and unrelated hooks are preserved. Settings symlinks and file
@@ -64,7 +63,23 @@ Adapter tests cover custom settings, disable controls, symlinks and preservation
 of other tool arguments. `pnpm test:hook-contracts` invokes the installed command
 and executes rewritten commands in a disposable home. It checks listing
 compaction, exact reads, raw bypass, failure streams, exit status and removal.
-Native configuration discovery and model-visible results remain unverified.
+Run the native one-shot fixture after building with the pinned CLI installed.
+
+```bash
+node scripts/codely-cli-e2e.mjs /path/to/codely
+```
+
+Codely CLI 1.0.0-rc.75 discovers the user settings and runs the installed hook
+in `tool invoke run_shell_command`. In one-shot mode, `default` and `auto_edit`
+reject the rewritten command during the host's policy recheck. If that happens,
+use an explicit `tokenjuice wrap` invocation or uninstall the hook. Keep your
+usual approval policy.
+
+Only the disposable fixture uses `yolo` for fixed test commands. It compares
+the native tool response before installation and after removal, verifies
+compaction, exact reads and raw bypass, and checks all 120 failing output
+lines, the stderr marker and exit 7 in the native receipt. Codely combines
+output streams and adds a command envelope. This route has no model turn.
 
 A native probe used the public
 [`@unity-china/codely-cli@1.0.0-rc.75`](https://www.npmjs.com/package/@unity-china/codely-cli/v/1.0.0-rc.75)
@@ -89,8 +104,5 @@ endpoint received zero requests. Custom provider configuration therefore does
 not provide credential-free native acceptance for this release. No credentials
 or authentication state were fabricated for the probe.
 
-An authorized, authenticated Codely session must still verify settings and hook
-discovery, policy checks after rewriting, a noisy successful command, an exact
-read, raw bypass, a long failing command, and hook removal in subsequent model
-requests. These checks remain unverified. Cowork desktop requires its own
-acceptance session.
+Model-visible results in an authenticated session and Cowork desktop behavior
+remain unverified.

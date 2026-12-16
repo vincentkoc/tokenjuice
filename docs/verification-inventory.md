@@ -71,7 +71,7 @@ CLI compatibility; they are not E2E evidence.
 | [`codegen`](codegen-integration.md) | [File contract](../test/hosts/codegen.test.ts) | Unqualified; see guide. |
 | [`coder-agents`](coder-agents-integration.md), `coderagents` | [File contract](../test/hosts/coder-agents.test.ts) | Unqualified; see guide. |
 | [`codebuddy`](codebuddy-integration.md) | [Native fixture](../scripts/codebuddy-e2e.mjs) | Pinned CLI only; see the fixture and guide. |
-| [`codely-cli`](codely-cli-integration.md) | [Hook contract](../scripts/hook-contracts.mjs) | Beta. Native discovery and model-visible results require an authenticated Codely CLI session. |
+| [`codely-cli`](codely-cli-integration.md) | [Hook contract](../scripts/hook-contracts.mjs) | [One-shot CLI fixture](../scripts/codely-cli-e2e.mjs) checks discovery, policy, output and removal. Model delivery requires authentication. |
 | [`command-code`](command-code-integration.md), `commandcode` | [File contract](../test/hosts/command-code.test.ts) | Authentication blocks native tool execution; additive hook retired. |
 | [`continue`](continue-integration.md) | [File contract](../test/hosts/continue.test.ts) | Unqualified; see guide. |
 | [`copilot-agent`](copilot-agent-integration.md) | [Native fixture](../scripts/copilot-cli-e2e.mjs) | Local Copilot CLI repository hook only; cloud job unqualified. |

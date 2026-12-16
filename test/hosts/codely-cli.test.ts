@@ -43,7 +43,7 @@ async function hook(payload: unknown, wrapLauncher = "tokenjuice") {
   return { code, value: JSON.parse(output) };
 }
 
-describe("Codely CLI integration", () => {
+describe.skipIf(process.platform === "win32")("Codely CLI integration", () => {
   it("installs the native BeforeTool shape in the user config and is idempotent", async () => {
     const result = await installCodelyCliHook(undefined, local());
     expect(result.settingsPath).toBe(join(home, ".codely-cli", "settings.json"));
@@ -134,7 +134,7 @@ describe("Codely CLI integration", () => {
     },
   );
 
-  it.skipIf(process.platform === "win32")("preserves symlinks and target permissions", async () => {
+  it("preserves symlinks and target permissions", async () => {
     const target = join(home, "target.json");
     const path = join(home, "settings.json");
     await writeFile(target, "{}", { mode: 0o640 });
@@ -168,17 +168,17 @@ describe("Codely CLI integration", () => {
     expect(await hook(payload)).toEqual({ code: 0, value: {} });
   });
 
-  it("does not install or wrap on native Windows", async () => {
-    Object.defineProperty(process, "platform", { value: "win32" });
-    await expect(installCodelyCliHook(undefined, local())).rejects.toThrow("WSL");
-    expect(await hook({ hook_event_name: "BeforeTool", tool_name: "run_shell_command", tool_input: { command: "ls" } }))
-      .toEqual({ code: 0, value: {} });
-  });
-
   it("leaves input unchanged when no shell is available", async () => {
     process.env.TOKENJUICE_CODELY_CLI_SHELL = join(home, "missing-shell");
     process.env.PATH = "";
     expect(await hook({ hook_event_name: "BeforeTool", tool_name: "run_shell_command", tool_input: { command: "ls" } }))
       .toEqual({ code: 0, value: {} });
   });
+});
+
+it("does not install or wrap on native Windows", async () => {
+  Object.defineProperty(process, "platform", { value: "win32" });
+  await expect(installCodelyCliHook(undefined, local())).rejects.toThrow("WSL");
+  expect(await hook({ hook_event_name: "BeforeTool", tool_name: "run_shell_command", tool_input: { command: "ls" } }))
+    .toEqual({ code: 0, value: {} });
 });

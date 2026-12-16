@@ -146,6 +146,6 @@ See [FastMCP response middleware](https://gofastmcp.com/servers/middleware#modif
 
 ## verification and removal
 
-CI pins Hermes v0.22.5 (`bf0203a794a07aac3ff764972ab9087baa4e4f4e`), Copilot SDK 1.0.28, Mastra 1.81.0, LangChain 1.4.7, and FastMCP 4.1.4. `scripts/hermes-e2e.py` verifies native plugin doctor/discovery/removal and Agent model requests. `scripts/frameworks-node-e2e.mjs` inspects follow-up native SDK/Agent model requests through a loopback provider. `scripts/frameworks-python-e2e.py` inspects sync/async LangChain model requests and FastMCP proxy client results. No external model credentials are needed.
+CI pins Hermes v0.22.5 (`bf0203a794a07aac3ff764972ab9087baa4e4f4e`), Copilot SDK 1.0.34, Mastra 1.87.0, LangChain 1.5.3, and FastMCP 4.2.7. `scripts/hermes-e2e.py` verifies native plugin doctor/discovery/removal and Agent model requests. `scripts/frameworks-node-e2e.mjs` inspects follow-up native SDK/Agent model requests through a loopback provider. `scripts/frameworks-python-e2e.py` inspects sync/async LangChain model requests and FastMCP proxy client results. No external model credentials are needed.
 
 Remove SDK hooks, middleware, or output processors from the owning application to disable the integration. Uninstall the optional Python distribution with `python -m pip uninstall tokenjuice-integrations` in that environment. Hermes uses its native lifecycle above. tokenjuice does not edit application source or Python environments automatically.

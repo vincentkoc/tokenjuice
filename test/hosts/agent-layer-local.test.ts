@@ -163,6 +163,32 @@ describe("Agent Layer local instruction order", () => {
     expect((await doctorAgentLayerInstructions(target)).status).toBe("broken");
   });
 
+  it.skipIf(process.platform === "win32")("keeps a shared instruction when project declarations disagree", async () => {
+    const other = join(projectDir, "second");
+    const otherRoot = join(other, ".agent-layer");
+    const otherDir = join(otherRoot, "instructions");
+    const otherConfig = join(otherRoot, "config.toml");
+    await mkdir(otherDir, { recursive: true });
+    await writeFile(join(otherRoot, "al.version"), "1.9.5\n");
+    await symlink(otherDir, join(projectDir, ".agent-layer", "instructions"), "dir");
+    await writeFile(config, declaration);
+    await writeFile(otherConfig, declaration);
+    await installAgentLayerInstructions(undefined, { projectDir });
+    const before = await readFile(path, "utf8");
+
+    await writeFile(otherConfig, "");
+    await expect(uninstallAgentLayerInstructions(path)).rejects.toThrow("conflicting declarations");
+    await expect(doctorAgentLayerInstructions(path, { projectDir: other })).rejects.toThrow("conflicting declarations");
+    await expect(installAgentLayerInstructions(undefined, { projectDir })).rejects.toThrow("conflicting declarations");
+    await writeFile(config, "");
+    await writeFile(otherConfig, declaration);
+    await expect(uninstallAgentLayerInstructions(undefined, { projectDir })).rejects.toThrow("conflicting declarations");
+    expect(await readFile(path, "utf8")).toBe(before);
+
+    await writeFile(otherConfig, "");
+    expect((await uninstallAgentLayerInstructions(path)).removed).toBe(true);
+  });
+
   it("still manages a custom file separately from the declared instruction", async () => {
     const custom = join(projectDir, "extras", "tokenjuice.md");
     await writeFile(config, declaration);

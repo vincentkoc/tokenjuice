@@ -76,28 +76,34 @@ async function instructionTarget(
 ): Promise<{ file: string; projectDir?: string }> {
   const projectDir = await resolveProjectDir(options);
   const managedDir = join(projectDir, INSTRUCTION_DIR);
-  if (path === undefined || path === null) return { file: join(managedDir, INSTRUCTION_NAME), projectDir };
-  const absolute = resolve(path);
-  const name = basename(absolute);
-  if (!isInstructionName(name)) return { file: path };
+  const file = path ?? join(managedDir, INSTRUCTION_NAME);
+  const name = basename(file);
+  if (!isInstructionName(name)) return { file };
 
-  const managed = (root: string) => {
-    if (name !== INSTRUCTION_NAME) throw new Error("Agent Layer requires the exact filename tokenjuice.md.");
-    return { file: path, projectDir: root };
-  };
   // Resolve the directory as supplied. A symlink followed by ".." can refer to a different parent.
-  const canonical = await canonicalDirectory(dirname(path));
-  if (!relative(await canonicalDirectory(managedDir), canonical)) return managed(projectDir);
-
-  // A caller can supply the path of a different project, or a standalone file.
-  for (const dir of new Set([canonical, dirname(absolute)])) {
+  const canonical = await canonicalDirectory(dirname(file));
+  const projects = new Set<string>();
+  for (const dir of new Set([dirname(resolve(file)), managedDir, canonical])) {
     const root = resolve(dir, "..", "..");
     if (relative(join(root, INSTRUCTION_DIR), dir)) continue;
     if (dir !== canonical && relative(await canonicalDirectory(dir), canonical)) continue;
-    const { missingPaths, checkedPaths } = await getAgentLayerProjectState(root);
-    if (missingPaths.length < checkedPaths.length) return managed(root);
+    if (dir !== managedDir) {
+      const { missingPaths, checkedPaths } = await getAgentLayerProjectState(root);
+      if (missingPaths.length === checkedPaths.length) continue;
+    }
+    projects.add(root);
   }
-  return { file: path };
+
+  const [owner] = projects;
+  if (!owner) return { file };
+  if (name !== INSTRUCTION_NAME) throw new Error("Agent Layer requires the exact filename tokenjuice.md.");
+  if (projects.size > 1) {
+    const declarations = await Promise.all([...projects].map(localDeclaration));
+    if (new Set(declarations).size > 1) {
+      throw new Error("Resolve conflicting declarations for tokenjuice.md in the projects sharing this instruction directory.");
+    }
+  }
+  return { file, projectDir: owner };
 }
 
 async function assertInitializedAgentLayerProject(projectDir: string): Promise<void> {

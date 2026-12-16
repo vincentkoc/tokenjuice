@@ -43,7 +43,9 @@ checks the order for the single `tokenjuice.md` selector. Tokenjuice leaves
 it. The library applies the same checks if you pass an initialized
 project’s instruction path directly. Use the exact filename `tokenjuice.md`
 even on case-insensitive filesystems. A custom file outside the project’s
-instruction directory stays independent.
+instruction directory stays independent. If a directory link connects two
+projects, keep their declarations for `tokenjuice.md` consistent. Tokenjuice
+refuses conflicting declarations for a shared file.
 
 Running `al sync` checks the complete configuration and refreshes client files. See [Agent Layer’s instruction reference](https://agent-layer.dev/docs/reference/#git-backed-instructions)
 for import and ordering options.

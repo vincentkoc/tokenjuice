@@ -5,7 +5,7 @@ import { pruneHookGroups, readJsonHooksConfig } from "../shared/hooks-json-file.
 import { inspectTokenjuiceHookCommand } from "../shared/hook-command-doctor.js";
 
 import { extractHookCommandPaths } from "../shared/hook-command.js";
-import { readSettingsFile, writeSettingsFile } from "../shared/settings-file.js";
+import { readSettingsFile, writeChangedSettingsFile, writeSettingsFile } from "../shared/settings-file.js";
 import {
   buildWrapLauncherHookCommand,
   buildWrappedCommand,
@@ -241,7 +241,7 @@ export async function installCodeBuddyHook(
   retained.push(createTokenjuiceCodeBuddyHook(command));
   config.hooks.PreToolUse = retained;
 
-  const backupPath = await writeSettingsFile(settings, `${JSON.stringify(config, null, 2)}\n`, "replace");
+  const backupPath = await writeChangedSettingsFile(settings, `${JSON.stringify(config, null, 2)}\n`);
 
   return {
     settingsPath,

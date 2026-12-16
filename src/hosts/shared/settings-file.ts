@@ -111,6 +111,14 @@ async function stageFile(parent: string, data: Buffer, metadata?: Stats, mode?: 
   }
 }
 
+export async function writeChangedSettingsFile(file: SettingsFile, text: string): Promise<string | undefined> {
+  if (file.data?.equals(Buffer.from(text))) {
+    await assertUnchanged(file);
+    return undefined;
+  }
+  return writeSettingsFile(file, text, "preserve");
+}
+
 export async function writeSettingsFile(
   original: SettingsFile,
   text: string,

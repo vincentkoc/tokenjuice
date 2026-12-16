@@ -19,6 +19,7 @@
 - Keep unchanged stderr output byte-for-byte in `wrap`, including the original line ending, and measure the text actually emitted.
 - Preserve `wrap --raw` and `wrap --full` in post-tool hooks when a local build runs from `dist/cli/main.js` in a differently named checkout.
 - Trim verbose `golangci-lint run` progress. Retain the active linters, issue count and elapsed time on clean runs.
+- Keep earlier CodeBuddy, Droid and ZCode settings backups and avoid replacing an unchanged hook file.
 - Match exact command prefixes with `argvPrefixes` in built-in, project and user rules, including nested subcommands such as `uv run ruff check`.
 - Add beta Tuanjie Codely CLI `BeforeTool` wrapping for shell commands, with installer, diagnostics and removal support.
 - Preserve JSON output, exception details and exit codes in mini-SWE-agent observations. Show retry guidance only when text is omitted.

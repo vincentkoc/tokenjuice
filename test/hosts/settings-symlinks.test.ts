@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { installClaudeCodeHook, uninstallClaudeCodeHook } from "../../src/hosts/claude-code/index.js";
 import { installCodeBuddyHook, uninstallCodeBuddyHook } from "../../src/hosts/codebuddy/index.js";
 import { installDroidHook, uninstallDroidHook } from "../../src/hosts/droid/index.js";
+import { installZCodeHook, uninstallZCodeHook } from "../../src/hosts/zcode/index.js";
 
 const directories: string[] = [];
 const hosts = [
@@ -24,6 +25,32 @@ async function fixture(): Promise<string> {
   directories.push(directory);
   return directory;
 }
+
+describe.skipIf(process.platform === "win32")("backups for pre-tool settings", () => {
+  for (const host of [
+    { name: "CodeBuddy", install: installCodeBuddyHook, uninstall: uninstallCodeBuddyHook },
+    { name: "Droid", install: installDroidHook, uninstall: uninstallDroidHook },
+    { name: "ZCode", install: installZCodeHook, uninstall: uninstallZCodeHook },
+  ]) {
+    it(`${host.name} keeps existing backups and skips an unchanged install`, async () => {
+      const directory = await fixture();
+      const path = join(directory, "settings.json");
+      const original = '{"env":{"EXAMPLE":"value"}}\n';
+      await writeFile(path, original);
+      await writeFile(`${path}.bak`, "earlier settings\n");
+      const options = { local: true, binaryPath: join(directory, "tokenjuice") };
+      expect((await host.install(path, options)).backupPath).toBe(`${path}.bak.1`);
+      const before = await stat(path);
+      expect((await host.install(path, options)).backupPath).toBeUndefined();
+      expect((await stat(path)).ino).toBe(before.ino);
+      await expect(lstat(`${path}.bak.2`)).rejects.toMatchObject({ code: "ENOENT" });
+      await host.uninstall(path);
+      expect(JSON.parse(await readFile(path, "utf8")).env).toEqual({ EXAMPLE: "value" });
+      expect(await readFile(`${path}.bak`, "utf8")).toBe("earlier settings\n");
+      expect(await readFile(`${path}.bak.1`, "utf8")).toBe(original);
+    });
+  }
+});
 
 describe.skipIf(process.platform === "win32")("symlinked host settings", () => {
   for (const host of hosts) {

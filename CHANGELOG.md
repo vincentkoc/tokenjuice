@@ -7,6 +7,7 @@
 - Count only emitted Codex rewrites toward net character savings in the log analyzer, and report events without usable sizes separately.
 - Use the same command family in the Codex last-event snapshot and history, omitting the full shell command from both.
 - Keep command arguments out of artifact statistics, including the command selected during rule matching.
+- Preserve `wrap --raw` and `wrap --full` in post-tool hooks when a local build runs from `dist/cli/main.js` in a differently named checkout.
 - Add beta Tuanjie Codely CLI `BeforeTool` wrapping for shell commands, with installer, diagnostics and removal support.
 
 ## 0.11.3 - 2026-12-02

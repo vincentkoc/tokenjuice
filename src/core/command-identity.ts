@@ -53,6 +53,26 @@ export function getCommandName(argv: string[]): string | null {
   return basename(first.replace(/^["']|["']$/gu, ""));
 }
 
+export function isRawTokenjuiceWrap(argv: string[]): boolean {
+  const [executable, script] = argv;
+  if (!executable) return false;
+  let wrapIndex: number;
+  if (/(?:^|[\\/])tokenjuice(?:\.(?:exe|cmd|bat))?$/iu.test(executable)) {
+    wrapIndex = 1;
+  } else if (/(?:^|[\\/])node(?:\.exe)?$/iu.test(executable) && script?.endsWith(".js")
+    && (script.includes("tokenjuice") || /(?:^|[\\/])dist[\\/]cli[\\/]main\.js$/u.test(script))) {
+    wrapIndex = 2;
+  } else {
+    return false;
+  }
+
+  if (argv[wrapIndex] !== "wrap") return false;
+  const end = argv.indexOf("--", wrapIndex + 1);
+  if (end === -1) return false;
+  const options = argv.slice(wrapIndex + 1, end);
+  return options.includes("--raw") || options.includes("--full");
+}
+
 function gitGlobalOptionTakesValue(option: string): boolean {
   return option === "-C"
     || option === "-c"

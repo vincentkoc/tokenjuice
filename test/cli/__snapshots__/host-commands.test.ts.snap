@@ -3083,8 +3083,7 @@ exit 0
 $ tokenjuice install codely-cli --format json
 [stdout] {
   "settingsPath": "<SANDBOX>/home/.codely-cli/settings.json",
-  "command": "<NODE> '<LAUNCHER>' codely-cli-before-tool --wrap-launcher '<LAUNCHER>'",
-  "backupPath": "<SANDBOX>/home/.codely-cli/settings.json.bak"
+  "command": "<NODE> '<LAUNCHER>' codely-cli-before-tool --wrap-launcher '<LAUNCHER>'"
 }
 exit 0
 

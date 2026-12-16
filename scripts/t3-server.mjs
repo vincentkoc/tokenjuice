@@ -27,3 +27,11 @@ export async function waitForT3Server(daemon, baseDir, port) {
   }
   assert.fail("private T3 server did not publish its runtime state");
 }
+
+// T3 0.1.16 may send a final follow-up after the last tool result. Keep
+// the delivery check strict on each tool turn, including the failure.
+export function assertT3ToolProgress(cases, observed, requestNumber) {
+  assert.ok(requestNumber <= cases.length + 2, "unexpected extra T3 model request");
+  const expected = cases.slice(0, requestNumber - 1).map(item => item.id);
+  assert.deepEqual([...observed.keys()], expected, "each result must reach the next model request in order");
+}

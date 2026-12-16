@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Explain how to retain failed command output in the project guidance installed by `tokenjuice install agents-md`.
 - Exclude AppleDouble files and extended attributes from CLI tarballs built on macOS.
 - Preserve verified OMP 19 timing notices when compacting successful Bash results and leave incomplete output untouched.
 - Restore only the Pi extension replaced by the current install. Leave unrelated backups alone and stop if the recorded copy has changed.

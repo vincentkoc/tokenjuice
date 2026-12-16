@@ -47,7 +47,7 @@ These checks cover CLI behavior. Native host evidence appears in the table.
 | [`agentlink`](agentlink-integration.md) | [File contract](../test/hosts/agentlink.test.ts) | Unqualified; see guide. |
 | [`agentloom`](agentloom-integration.md) | [File contract](../test/hosts/agentloom.test.ts) | Unqualified; see guide. |
 | [`agents-cli`](agents-cli-integration.md) | [File contract](../test/hosts/agents-cli.test.ts) | Unqualified; see guide. |
-| [`agents-md`](agents-md-integration.md), `agentsmd` | [File contract](../test/hosts/agents-md.test.ts) | Unqualified; see guide. |
+| [`agents-md`](agents-md-integration.md), `agentsmd` | [Native Codex fixture](../scripts/codex-e2e.mjs) | Codex CLI 0.178.0 loads the project guidance on macOS. Model adherence and other readers remain unqualified. |
 | [`agentsge`](agentsge-integration.md) | [File contract](../test/hosts/agentsge.test.ts) | Unqualified; see guide. |
 | [`agentsmesh`](agentsmesh-integration.md) | [File contract](../test/hosts/agentsmesh.test.ts) | [Generated guidance](../scripts/instruction-generation-e2e.mjs) · AgentsMesh 0.44.0 generates Codex CLI instructions. |
 | [`amazon-q`](amazon-q-integration.md) | [File contract](../test/hosts/amazon-q.test.ts) | Unqualified; see guide. |

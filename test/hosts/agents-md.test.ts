@@ -120,6 +120,7 @@ describe("AGENTS.md instructions", () => {
     expect(instructions).toContain("agent that reads AGENTS.md");
     expect(instructions).toContain("tokenjuice wrap -- <command>");
     expect(instructions).toContain("tokenjuice wrap --raw -- <command>");
+    expect(instructions).toContain("tokenjuice wrap --keep-failures -- <command>");
     expect(instructions).not.toContain("wrap --full");
   });
 

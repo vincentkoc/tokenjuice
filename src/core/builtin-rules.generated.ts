@@ -54,6 +54,7 @@ import rule_formal_pluscal from "../rules/formal/pluscal.json" with { type: "jso
 import rule_formal_quint_run from "../rules/formal/quint-run.json" with { type: "json" };
 import rule_formal_quint_test from "../rules/formal/quint-test.json" with { type: "json" };
 import rule_formal_sany from "../rules/formal/sany.json" with { type: "json" };
+import rule_formal_tlc from "../rules/formal/tlc.json" with { type: "json" };
 import rule_generic_fallback from "../rules/generic/fallback.json" with { type: "json" };
 import rule_generic_help from "../rules/generic/help.json" with { type: "json" };
 import rule_git_branch from "../rules/git/branch.json" with { type: "json" };
@@ -200,6 +201,7 @@ export const BUNDLED_BUILTIN_RULES: JsonRule[] = [
   rule_formal_quint_run as JsonRule, // rules/formal/quint-run.json
   rule_formal_quint_test as JsonRule, // rules/formal/quint-test.json
   rule_formal_sany as JsonRule, // rules/formal/sany.json
+  rule_formal_tlc as JsonRule, // rules/formal/tlc.json
   rule_generic_fallback as JsonRule, // rules/generic/fallback.json
   rule_generic_help as JsonRule, // rules/generic/help.json
   rule_git_branch as JsonRule, // rules/git/branch.json

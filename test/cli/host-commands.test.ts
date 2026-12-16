@@ -105,6 +105,7 @@ const HOST_TARGETS = [
   "miniq",
   "mini-swe-agent",
   "mini-sweagent",
+  "mister-morph",
   "mistral-vibe",
   "mistralvibe",
   "muse-code",
@@ -113,23 +114,30 @@ const HOST_TARGETS = [
   "ona",
   "open-interpreter",
   "opencode",
+  "opencode-v2",
   "openhands",
   "openinterpreter",
   "openwebui",
   "omo",
+  "paimon",
   "pi",
   "pi-go",
   "pigo",
   "plandex",
   "qoder",
+  "qoder-cli",
+  "qoderwork",
   "qodo",
   "qwen-code",
+  "qwenwork",
   "replit",
   "replit-agent",
   "roo",
   "rovo",
   "rovo-dev",
   "ruler",
+  "shelley",
+  "snow-cli",
   "soulforge",
   "stagewise",
   "swe-agent",
@@ -267,6 +275,18 @@ async function transcript(target: string): Promise<string> {
 // Host config locations are platform-specific, so the pinned transcripts are
 // Linux-only (CI runs on ubuntu-latest).
 describe.skipIf(process.platform !== "linux")("host CLI commands", () => {
+  it("covers every registered host and alias across all lifecycle commands", async () => {
+    await enterSandbox();
+    vi.resetModules();
+    const { installCommands } = await import("../../src/cli/install-commands.js");
+    const { uninstallCommands } = await import("../../src/cli/uninstall-commands.js");
+    const { doctorCommands } = await import("../../src/cli/doctor-commands.js");
+    const targets = [...HOST_TARGETS].sort();
+    expect([...installCommands.keys()].sort()).toEqual(targets);
+    expect([...uninstallCommands.keys()].sort()).toEqual(targets);
+    expect([...doctorCommands.keys()].sort()).toEqual([...targets, "hooks"].sort());
+  });
+
   it.each(HOST_TARGETS)("install, doctor, and uninstall %s", async (target) => {
     expect(await transcript(target)).toMatchSnapshot();
   });

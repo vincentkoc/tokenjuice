@@ -1,6 +1,6 @@
-import { access, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { access, mkdir, mkdtemp, readdir, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, relative } from "node:path";
 
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
@@ -73,6 +73,83 @@ describe("Agent Layer local instruction order", () => {
     await expect(uninstallAgentLayerInstructions(undefined, { projectDir })).rejects.toThrow("before uninstalling");
     expect(await readFile(path, "utf8")).toBe(before);
     expect(await readFile(config, "utf8")).toBe(text);
+  });
+
+  it("applies project checks to the managed file even when given an explicit path", async () => {
+    await writeFile(config, "");
+    await expect(installAgentLayerInstructions(path, { projectDir })).rejects.toThrow("unique nonnegative order");
+    await expect(access(path)).rejects.toMatchObject({ code: "ENOENT" });
+
+    await writeFile(config, declaration);
+    await installAgentLayerInstructions(path);
+    const before = await readFile(path, "utf8");
+    await expect(uninstallAgentLayerInstructions(path, { projectDir })).rejects.toThrow("before uninstalling");
+    await expect(uninstallAgentLayerInstructions(relative(process.cwd(), path))).rejects.toThrow("before uninstalling");
+    expect(await readFile(path, "utf8")).toBe(before);
+    expect(await readFile(config, "utf8")).toBe(declaration);
+
+    await writeFile(config, "");
+    expect((await doctorAgentLayerInstructions(path)).status).toBe("broken");
+    expect((await doctorAgentLayerInstructions(path, { projectDir })).missingPaths).toEqual([]);
+    expect((await uninstallAgentLayerInstructions(path)).removed).toBe(true);
+  });
+
+  it.each(["TokenJuice.md", "ＴＯＫＥＮＪＵＩＣＥ.md"])("preserves an undeclared file named %s", async (name) => {
+    const dir = join(projectDir, ".agent-layer", "instructions");
+    const other = join(dir, name);
+    await mkdir(dir);
+    await writeFile(other, "project guidance\n", { flag: "wx" });
+    await writeFile(config, declaration);
+    await expect(installAgentLayerInstructions(undefined, { projectDir })).rejects.toThrow("conflicting filename");
+    const report = await doctorAgentLayerInstructions(undefined, { projectDir });
+    expect(report.status).toBe("broken");
+    expect(report.issues.join(" ")).toContain("conflicting filename");
+    await writeFile(config, "");
+    // A case-sensitive filesystem reports the exact name absent. Other volumes may resolve it to the conflicting file.
+    const outcome = await uninstallAgentLayerInstructions(undefined, { projectDir }).then(
+      (result) => result.removed ? "removed" : "absent",
+      (error: Error) => error.message,
+    );
+    expect(outcome).toMatch(/^(?:absent$|Resolve the conflicting filename)/u);
+    expect(await readFile(other, "utf8")).toBe("project guidance\n");
+    expect(await readdir(dir)).toEqual([name]);
+  });
+
+  it.each(["TokenJuice.md", "ＴＯＫＥＮＪＵＩＣＥ.md"])("rejects a conflicting explicit name %s", async (name) => {
+    const other = join(projectDir, ".agent-layer", "instructions", name);
+    await writeFile(config, declaration);
+    await expect(installAgentLayerInstructions(other, { projectDir })).rejects.toThrow("exact filename");
+    await expect(access(other)).rejects.toMatchObject({ code: "ENOENT" });
+    await installAgentLayerInstructions(path);
+    await expect(doctorAgentLayerInstructions(other)).rejects.toThrow("exact filename");
+    await expect(uninstallAgentLayerInstructions(other)).rejects.toThrow("exact filename");
+    expect(await readFile(path, "utf8")).toContain("tokenjuice wrap");
+  });
+
+  it.skipIf(process.platform === "win32")("checks project declarations through an instruction directory alias", async () => {
+    const dir = join(projectDir, ".agent-layer", "instructions");
+    const alias = join(projectDir, "guidance");
+    await mkdir(dir);
+    await symlink(dir, alias, "dir");
+    const target = join(alias, "tokenjuice.md");
+    await writeFile(config, "");
+    await expect(installAgentLayerInstructions(target)).rejects.toThrow("unique nonnegative order");
+    await writeFile(config, declaration);
+    await installAgentLayerInstructions(target, { projectDir });
+    const original = await readFile(path, "utf8");
+    await expect(uninstallAgentLayerInstructions(target)).rejects.toThrow("before uninstalling");
+    await writeFile(config, "");
+    expect((await doctorAgentLayerInstructions(target)).status).toBe("broken");
+    expect(await readFile(path, "utf8")).toBe(original);
+  });
+
+  it("still manages a custom file separately from the declared instruction", async () => {
+    const custom = join(projectDir, "extras", "tokenjuice.md");
+    await writeFile(config, declaration);
+    await installAgentLayerInstructions(custom, { projectDir });
+    expect((await doctorAgentLayerInstructions(custom, { projectDir })).status).toBe("ok");
+    expect((await uninstallAgentLayerInstructions(custom, { projectDir })).removed).toBe(true);
+    await expect(access(path)).rejects.toMatchObject({ code: "ENOENT" });
   });
 
   it("keeps an empty uninstall path distinct from the project default", async () => {

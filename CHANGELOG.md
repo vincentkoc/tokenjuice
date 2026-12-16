@@ -11,7 +11,7 @@
 - Restore OpenCode V2.5 compaction for successful foreground shell results while preserving exit status, timing, incomplete output and failures.
 - Let rules keep complete results for machine-readable flags, failed or partial runs, missing completion messages and unexpected lines in otherwise successful logs.
 - Explain how project trust and shell version selection affect Mistral Vibe when checking the installation.
-- Check the local instruction declaration, order and filename conflicts for Agent Layer 1.x before install and removal so `al sync` can resolve the file.
+- Check the local instruction declaration, order and filename conflicts for Agent Layer 1.x before install and removal, including explicit paths to the managed file.
 - Count only emitted Codex rewrites toward net character savings in the log analyzer, and report events without usable sizes separately.
 - Shorten Deno check, lint, format-check and passing test logs. Preserve test output, failures and format diffs.
 - Use the same command family in the Codex last-event snapshot and history, omitting the full shell command from both.

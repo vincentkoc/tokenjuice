@@ -1,3 +1,4 @@
+import { readdir } from "node:fs/promises";
 import { join, posix } from "node:path";
 
 import type { TomlTable, TomlValue } from "smol-toml";
@@ -13,9 +14,10 @@ export const ACTIVE_DECLARATION =
 const INVALID_CONFIG =
   "Cannot check the tokenjuice.md declaration. Fix .agent-layer/config.toml with al doctor before changing local instructions.";
 
-type Declaration = "legacy" | "missing" | "invalid" | "unreadable" | "unknown-pin" | "ready";
+type Declaration = "legacy" | "missing" | "invalid" | "unreadable" | "unknown-pin" | "conflicting-file" | "ready";
 
 export function declarationIssue(state: Declaration): string | undefined {
+  if (state === "conflicting-file") return "Resolve the conflicting filename in .agent-layer/instructions. Use the exact spelling tokenjuice.md.";
   if (state === "unknown-pin") {
     return "Check .agent-layer/al.version before changing local instructions. Expected a pin such as 1.9.5 or v1.9.5.";
   }
@@ -32,9 +34,25 @@ function tables(value: TomlValue | undefined): TomlTable[] {
   return Array.isArray(value) ? value.filter(isTable) : [];
 }
 
+export const INSTRUCTION_NAME = "tokenjuice.md";
+
+export function isInstructionName(name: string): boolean {
+  return name.normalize("NFKC").trim().toLowerCase() === INSTRUCTION_NAME;
+}
+
+async function hasConflictingFile(root: string): Promise<boolean> {
+  try {
+    const names = await readdir(join(root, "instructions"));
+    return names.some((name) => name !== INSTRUCTION_NAME && isInstructionName(name));
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return false;
+    throw error;
+  }
+}
+
 function selectsTokenjuiceFile({ selectors }: TomlTable): boolean {
   return Array.isArray(selectors) && selectors.some((selector) =>
-    typeof selector === "string" && posix.basename(selector).normalize("NFKC").trim().toLowerCase() === "tokenjuice.md",
+    typeof selector === "string" && isInstructionName(posix.basename(selector)),
   );
 }
 
@@ -45,6 +63,7 @@ export async function localDeclaration(project: string): Promise<Declaration> {
   const pin = (await readInstructionFile(join(root, "al.version"))).text.trim();
   const version = /^v?(0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)$/u.exec(pin);
   if (!version) return "unknown-pin";
+  if (await hasConflictingFile(root)) return "conflicting-file";
   if (version[1] === "0") return "legacy";
 
   const config = await readInstructionFile(join(root, "config.toml"));
@@ -60,7 +79,7 @@ export async function localDeclaration(project: string): Promise<Declaration> {
   const matches = locals.filter(selectsTokenjuiceFile);
   const match = matches[0];
   if (!match) return "missing";
-  if (matches.length !== 1 || !Array.isArray(match.selectors) || match.selectors.length !== 1 || match.selectors[0] !== "tokenjuice.md") return "invalid";
+  if (matches.length !== 1 || !Array.isArray(match.selectors) || match.selectors.length !== 1 || match.selectors[0] !== INSTRUCTION_NAME) return "invalid";
   if (typeof match.order !== "bigint" || match.order < 0n || match.order > 0x7fff_ffff_ffff_ffffn) return "invalid";
   const imports = tables(instructions.imports);
   const duplicateOrder = [...locals, ...imports].some((block) => block !== match && block.order === match.order);

@@ -12,7 +12,8 @@ Start in the project root. Run `al init` if this is a new Agent Layer project.
 **Agent Layer 1.x** requires an explicit order for every local instruction.
 Add the following table to `.agent-layer/config.toml` using an order that no
 other local or imported instruction uses. Keep the filename `tokenjuice.md` unique
-across both groups, including case and Unicode-normalized variants. The number
+across both groups and the instructions directory, including case and
+Unicode-normalized variants. The number
 below is an example.
 Skip this step on 0.9.1.
 
@@ -39,8 +40,12 @@ Tokenjuice expects a pin like `1.9.5` or `v1.9.5` in `.agent-layer/al.version`.
 Repair an empty or invalid pin before continuing. Tokenjuice reads the TOML and
 checks the order for the single `tokenjuice.md` selector. Tokenjuice leaves
 `config.toml` unchanged and backs up an existing instruction before replacing
-it. Running `al sync` checks the complete configuration and refreshes client
-files. See [Agent Layer’s instruction reference](https://agent-layer.dev/docs/reference/#git-backed-instructions)
+it. The library applies the same checks if you pass an initialized
+project’s instruction path directly. Use the exact filename `tokenjuice.md`
+even on case-insensitive filesystems. A custom file outside the project’s
+instruction directory stays independent.
+
+Running `al sync` checks the complete configuration and refreshes client files. See [Agent Layer’s instruction reference](https://agent-layer.dev/docs/reference/#git-backed-instructions)
 for import and ordering options.
 
 ## Uninstall

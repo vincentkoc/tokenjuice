@@ -101,7 +101,7 @@ const server = createServer(async (request, response) => {
   }
 });
 
-async function session() {
+async function session(exitNotice) {
   observed.clear();
   modelRequests = 0;
   const result = await run(host, ["run", "--standalone", "--format", "json", "--model", "fixture/fixture", "Run the disposable fixture shell tools."]);
@@ -116,7 +116,7 @@ async function session() {
     assert.equal(tool, "shell");
     assert.equal(state.status, "completed");
     assert.equal(state.input.command, cases[i].command);
-    assert.equal(i === cases.length - 1 ? `${state.output}\nExited with code 7` : state.output,
+    assert.equal(i === cases.length - 1 ? `${state.output}\n${exitNotice}` : state.output,
       observed.get(cases[i].id));
     assert.equal(textContent(state.metadata.content), observed.get(cases[i].id));
     assert.equal(state.metadata.metadata.exit, i === cases.length - 1 ? 7 : 0);
@@ -152,10 +152,14 @@ try {
     } },
   }));
   const version = (await run(host, ["--version"])).stdout.trim();
-  assert.equal(version, "opencode v2.0.18");
-  const baseline = await session();
+  const exitNotice = new Map([
+    ["opencode v2.0.18", "Exited with code 7"],
+    ["opencode v2.5.0", "Exit code: 7"],
+  ]).get(version);
+  assert.ok(exitNotice, `unqualified OpenCode version: ${version}`);
+  const baseline = await session(exitNotice);
   await run(process.execPath, [cli, "install", "opencode-v2"]);
-  const installed = await session();
+  const installed = await session(exitNotice);
   for (let i = 0; i < 80; i++) assert.ok(baseline.observed.get("status").includes(`fixtures/example-${i}.txt`));
   assert.ok(installed.observed.get("status").length < baseline.observed.get("status").length);
   assert.match(installed.observed.get("status"), /lines omitted/u);

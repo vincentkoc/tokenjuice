@@ -13,6 +13,7 @@ overrides:
   esbuild: 0.28.2
   '@vitest/mocker': 5.0.5
   minimatch@10: 11.0.10
+  semver: 7.8.6
 
 importers:
 
@@ -1230,8 +1231,8 @@ packages:
     engines: {node: '>=18'}
     hasBin: true
 
-  semver@7.7.4:
-    resolution: {integrity: sha512-vFKC2IEtQnVhpT78h1Yp8wzwrf8CM+MzKMHGJZfBtzhZNycRFnXsHk6E5TxIkkMsgNS7mdX3AGB7x2QM2di4lA==}
+  semver@7.8.6:
+    resolution: {integrity: sha512-9lpSSU4Mly3mrtruwLs1eLK6+gzbzqeBFwRNjIjE+9LuDpWdYctrQlQ3ej1Ilgi7gknpsTRnPoLP8DpCHqHIJw==}
     engines: {node: '>=10'}
     hasBin: true
 
@@ -1734,7 +1735,7 @@ snapshots:
       '@typescript-eslint/visitor-keys': 8.59.0
       debug: 4.4.3
       minimatch: 11.0.10
-      semver: 7.7.4
+      semver: 7.8.6
       tinyglobby: 0.2.17
       ts-api-utils: 2.5.0(typescript@5.9.3)
       typescript: 5.9.3
@@ -2394,7 +2395,7 @@ snapshots:
       commander: 12.1.0
       enhanced-resolve: 5.20.1
 
-  semver@7.7.4: {}
+  semver@7.8.6: {}
 
   signal-exit@3.0.7: {}
 

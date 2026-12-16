@@ -8,6 +8,7 @@ overrides:
   esbuild: 0.28.2
   '@vitest/mocker': 5.0.5
   minimatch@10: 11.0.10
+  semver: 7.8.6
 
 # pnpm audit exceptions. Keep each entry scoped, explained and dated.
 auditConfig:

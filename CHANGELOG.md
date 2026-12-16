@@ -30,6 +30,7 @@
 - Summarize Git LFS inventories with local content and keep pointer-only entries and JSON intact.
 - Let rules keep complete results for machine-readable flags, failed or partial runs, missing completion messages and unexpected lines in otherwise successful logs.
 - Keep the job count in short Lake summaries. Rules can use `filters.keepOnOverflow` to keep complete lines on overflow. Search results retain their context when they fit.
+- Add failure-preserving wrapping guidance for Kilo CLI and verify the workspace rule throughout installation and removal.
 - Restore replaced Kilo workspace rules, keep prior config references and use numbered backups for config edits.
 - Protect TLC verdicts, state counts and replay seeds, SANY source paths and PlusCal filenames from clipping.
 - Clarify which project files Agentloom updates and where agents.ge leaves its rules after sync.

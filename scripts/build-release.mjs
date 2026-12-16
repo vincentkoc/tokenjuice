@@ -15,8 +15,16 @@ function fail(message) {
 }
 
 function runTar(sourceDirName, tarballPath) {
-  const result = spawnSync("tar", ["-czf", tarballPath, "-C", releaseRoot, sourceDirName], {
+  // macOS tar stores AppleDouble files and PAX xattrs independently.
+  const args = ["-czf", tarballPath, "-C", releaseRoot, sourceDirName];
+  const env = { ...process.env };
+  if (process.platform === "darwin") {
+    env.COPYFILE_DISABLE = "1";
+    args.unshift("--no-xattrs");
+  }
+  const result = spawnSync("tar", args, {
     cwd: repoRoot,
+    env,
     stdio: "inherit",
   });
   if (result.status !== 0) {

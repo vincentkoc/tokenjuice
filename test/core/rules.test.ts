@@ -96,6 +96,7 @@ describe("rules", () => {
       "formal/lean",
       "formal/leanchecker",
       "formal/pluscal",
+      "formal/quint-check",
       "formal/quint-run",
       "formal/quint-test",
       "formal/sany",

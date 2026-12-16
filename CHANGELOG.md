@@ -12,6 +12,7 @@
 - Shorten repeated Lean unused-variable hints and `leanchecker` replay logs. Preserve evaluated values, machine-readable output and proof diagnostics.
 - Show Apalache verification bounds, predicates and output locations. Keep counterexample and solver diagnostics intact.
 - Condense passing Quint tests and successful simulations. Keep the invariants, trace statistics and reproduction seed, and preserve failing traces.
+- Summarize completed Quint checks with TLC. Preserve counterexamples, frontend diagnostics and compiled TLA+ or JSON output.
 - Read current Codex hook segments in the log analyzer, flag partial data and add `--hooks-only` for audits without session access.
 - Preserve earlier backups when updating standalone Codex hooks. Leave unchanged reinstalls and repeated removals alone.
 - Use Cargo’s finished profile line for clean builds, checks and Clippy runs. Preserve warnings, errors and machine-readable messages.

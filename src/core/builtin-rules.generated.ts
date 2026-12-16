@@ -53,6 +53,7 @@ import rule_formal_lake_build from "../rules/formal/lake-build.json" with { type
 import rule_formal_lean from "../rules/formal/lean.json" with { type: "json" };
 import rule_formal_leanchecker from "../rules/formal/leanchecker.json" with { type: "json" };
 import rule_formal_pluscal from "../rules/formal/pluscal.json" with { type: "json" };
+import rule_formal_quint_check from "../rules/formal/quint-check.json" with { type: "json" };
 import rule_formal_quint_run from "../rules/formal/quint-run.json" with { type: "json" };
 import rule_formal_quint_test from "../rules/formal/quint-test.json" with { type: "json" };
 import rule_formal_sany from "../rules/formal/sany.json" with { type: "json" };
@@ -204,6 +205,7 @@ export const BUNDLED_BUILTIN_RULES: JsonRule[] = [
   rule_formal_lean as JsonRule, // rules/formal/lean.json
   rule_formal_leanchecker as JsonRule, // rules/formal/leanchecker.json
   rule_formal_pluscal as JsonRule, // rules/formal/pluscal.json
+  rule_formal_quint_check as JsonRule, // rules/formal/quint-check.json
   rule_formal_quint_run as JsonRule, // rules/formal/quint-run.json
   rule_formal_quint_test as JsonRule, // rules/formal/quint-test.json
   rule_formal_sany as JsonRule, // rules/formal/sany.json

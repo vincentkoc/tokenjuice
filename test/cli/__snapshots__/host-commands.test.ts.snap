@@ -3789,7 +3789,6 @@ exit 0
 $ tokenjuice install copilot-cli --format json
 [stdout] {
   "hooksPath": "<SANDBOX>/home/.copilot/hooks/tokenjuice-cli.json",
-  "backupPath": "<SANDBOX>/home/.copilot/hooks/tokenjuice-cli.json.bak",
   "command": "<NODE> '<LAUNCHER>' copilot-cli-post-tool-use"
 }
 exit 0
@@ -10230,7 +10229,6 @@ exit 0
 $ tokenjuice install vscode-copilot --format json
 [stdout] {
   "hooksPath": "<SANDBOX>/home/.copilot/hooks/tokenjuice-vscode.json",
-  "backupPath": "<SANDBOX>/home/.copilot/hooks/tokenjuice-vscode.json.bak",
   "command": "<NODE> '<LAUNCHER>' vscode-copilot-pre-tool-use --wrap-launcher '<LAUNCHER>'"
 }
 exit 0

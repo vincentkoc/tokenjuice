@@ -1,4 +1,4 @@
-import { mkdtemp, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
+import { mkdtemp, open, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -7,6 +7,15 @@ import { describe, expect, it } from "vitest";
 import { installCopilotAgentHook, uninstallCopilotAgentHook } from "../../src/hosts/copilot-agent/index.js";
 import { installCopilotCliHook, uninstallCopilotCliHook } from "../../src/hosts/copilot-cli/index.js";
 import { installVscodeCopilotHook, uninstallVscodeCopilotHook } from "../../src/hosts/vscode-copilot/index.js";
+
+async function readHookFile(path: string) {
+  const file = await open(path, "r");
+  try {
+    return { inode: (await file.stat()).ino, contents: await file.readFile("utf8") };
+  } finally {
+    await file.close();
+  }
+}
 
 const hosts = [
   { name: "copilot-agent", install: installCopilotAgentHook, uninstall: uninstallCopilotAgentHook },
@@ -27,10 +36,10 @@ describe.skipIf(process.platform === "win32")("JSON hook backups", () => {
 
       const options = { local: true, binaryPath: join(dir, "tokenjuice") };
       expect((await host.install(path, options)).backupPath).toBe(`${path}.bak.2`);
-      const installed = await stat(path);
+      const installed = await readHookFile(path);
       const files = (await readdir(dir)).sort();
       expect((await host.install(path, options)).backupPath).toBeUndefined();
-      expect((await stat(path)).ino).toBe(installed.ino);
+      expect(await readHookFile(path)).toEqual(installed);
       expect((await readdir(dir)).sort()).toEqual(files);
 
       await host.uninstall(path);

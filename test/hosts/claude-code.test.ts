@@ -320,6 +320,22 @@ describe("installClaudeCodeHook", () => {
     expect(parsed.hooks.PreToolUse?.[0]?.hooks[0]?.command).toBe(expectedCommand);
   });
 
+  it("preserves the original settings and earlier backups across reinstall and removal", async () => {
+    const path = join(await createTempDir(), "settings.json");
+    const original = '{"theme":"dark","hooks":{"SessionStart":[{"hooks":[{"type":"command","command":"echo keep"}]}]}}\n';
+    await writeFile(path, original);
+    await writeFile(`${path}.bak`, "older backup\n");
+    expect((await installClaudeCodeHook(path)).backupPath).toBe(`${path}.bak.1`);
+    const installed = await readFile(path, "utf8");
+    expect((await installClaudeCodeHook(path)).backupPath).toBeUndefined();
+    expect(await readFile(path, "utf8")).toBe(installed);
+    expect((await uninstallClaudeCodeHook(path)).backupPath).toBe(`${path}.bak.2`);
+    expect(JSON.parse(await readFile(path, "utf8"))).toEqual(JSON.parse(original));
+    expect(await readFile(`${path}.bak`, "utf8")).toBe("older backup\n");
+    expect(await readFile(`${path}.bak.1`, "utf8")).toBe(original);
+    expect(await readFile(`${path}.bak.2`, "utf8")).toBe(installed);
+  });
+
   it("is idempotent and replaces old tokenjuice entries", async () => {
     const home = await createTempDir();
     const settingsPath = join(home, "settings.json");

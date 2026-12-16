@@ -2553,7 +2553,6 @@ exit 0
 $ tokenjuice install claude-code --format json
 [stdout] {
   "settingsPath": "<SANDBOX>/home/.claude/settings.json",
-  "backupPath": "<SANDBOX>/home/.claude/settings.json.bak",
   "command": "<NODE> '<LAUNCHER>' claude-code-pre-tool-use --wrap-launcher '<LAUNCHER>'"
 }
 exit 0
@@ -2561,7 +2560,7 @@ exit 0
 $ tokenjuice uninstall claude-code
 [stdout] removed claude-code hook: yes
 [stdout] settings path: <SANDBOX>/home/.claude/settings.json
-[stdout] backup: <SANDBOX>/home/.claude/settings.json.bak.1
+[stdout] backup: <SANDBOX>/home/.claude/settings.json.bak
 [stdout] enable: tokenjuice install claude-code
 exit 0
 

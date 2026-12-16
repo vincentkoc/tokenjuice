@@ -240,7 +240,10 @@ export async function installClaudeCodeHook(
   retained.push(createTokenjuiceClaudeCodeHook(command));
   config.hooks.PreToolUse = retained;
 
-  const backupPath = await writeSettingsFile(settings, `${JSON.stringify(config, null, 2)}\n`, "replace");
+  const desired = `${JSON.stringify(config, null, 2)}\n`;
+  const backupPath = settings.data?.equals(Buffer.from(desired))
+    ? undefined
+    : await writeSettingsFile(settings, desired, "preserve");
 
   return {
     settingsPath,

@@ -11,7 +11,9 @@ Start in the project root. Run `al init` if this is a new Agent Layer project.
 
 **Agent Layer 1.x** requires an explicit order for every local instruction.
 Add the following table to `.agent-layer/config.toml` using an order that no
-other local or imported instruction uses. The number below is an example.
+other local or imported instruction uses. Keep the filename `tokenjuice.md` unique
+across both groups, including case and Unicode-normalized variants. The number
+below is an example.
 Skip this step on 0.9.1.
 
 ```toml

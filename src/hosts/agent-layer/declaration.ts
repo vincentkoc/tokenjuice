@@ -1,11 +1,11 @@
-import { join } from "node:path";
+import { join, posix } from "node:path";
 
 import type { TomlTable, TomlValue } from "smol-toml";
 
 import { readInstructionFile } from "../shared/instruction-file.js";
 
 const MISSING_DECLARATION =
-  'Agent Layer 1.x needs [[instructions.local]] in .agent-layer/config.toml with selectors = ["tokenjuice.md"] and a unique nonnegative order. Choose the order before installing.';
+  'Agent Layer 1.x needs [[instructions.local]] in .agent-layer/config.toml with selectors = ["tokenjuice.md"] and a unique nonnegative order. Use the filename only once across local and imported instructions.';
 
 export const ACTIVE_DECLARATION =
   "Remove the tokenjuice.md declaration from .agent-layer/config.toml before uninstalling. Agent Layer cannot sync a declaration that points to a missing file.";
@@ -32,6 +32,12 @@ function tables(value: TomlValue | undefined): TomlTable[] {
   return Array.isArray(value) ? value.filter(isTable) : [];
 }
 
+function selectsTokenjuiceFile({ selectors }: TomlTable): boolean {
+  return Array.isArray(selectors) && selectors.some((selector) =>
+    typeof selector === "string" && posix.basename(selector).normalize("NFKC").trim().toLowerCase() === "tokenjuice.md",
+  );
+}
+
 // Agent Layer owns the config and instruction precedence. Only al sync
 // validates the whole project. Check the declaration for our file here.
 export async function localDeclaration(project: string): Promise<Declaration> {
@@ -51,11 +57,12 @@ export async function localDeclaration(project: string): Promise<Declaration> {
   }
   if (!isTable(instructions)) return "missing";
   const locals = tables(instructions.local);
-  const matches = locals.filter(({ selectors }) => Array.isArray(selectors) && selectors.includes("tokenjuice.md"));
+  const matches = locals.filter(selectsTokenjuiceFile);
   const match = matches[0];
   if (!match) return "missing";
-  if (matches.length !== 1 || !Array.isArray(match.selectors) || match.selectors.length !== 1) return "invalid";
+  if (matches.length !== 1 || !Array.isArray(match.selectors) || match.selectors.length !== 1 || match.selectors[0] !== "tokenjuice.md") return "invalid";
   if (typeof match.order !== "bigint" || match.order < 0n || match.order > 0x7fff_ffff_ffff_ffffn) return "invalid";
-  const conflict = [...locals, ...tables(instructions.imports)].some((block) => block !== match && block.order === match.order);
-  return conflict ? "invalid" : "ready";
+  const imports = tables(instructions.imports);
+  const duplicateOrder = [...locals, ...imports].some((block) => block !== match && block.order === match.order);
+  return duplicateOrder || imports.some(selectsTokenjuiceFile) ? "invalid" : "ready";
 }

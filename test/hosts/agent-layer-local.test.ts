@@ -12,6 +12,16 @@ import {
 
 const declaration = '[[instructions.local]]\nselectors = ["tokenjuice.md"]\norder = 40\n';
 
+function withImport(selector: string): string {
+  return declaration + [
+    "[[instructions.imports]]",
+    'repository = "https://example.com/rules.git"',
+    `selectors = [${JSON.stringify(selector)}]`,
+    "order = 5",
+    "",
+  ].join("\n");
+}
+
 describe("Agent Layer local instruction order", () => {
   let projectDir: string;
   let config: string;
@@ -45,6 +55,23 @@ describe("Agent Layer local instruction order", () => {
     await writeFile(config, text);
     await expect(installAgentLayerInstructions(undefined, { projectDir })).rejects.toThrow("unique nonnegative order");
     await expect(access(path)).rejects.toMatchObject({ code: "ENOENT" });
+    expect(await readFile(config, "utf8")).toBe(text);
+  });
+
+  it.each([
+    ["an imported filename", withImport("rules/tokenjuice.md")],
+    ["a normalized imported filename", withImport("rules/ＴＯＫＥＮＪＵＩＣＥ.md")],
+    ["a differently cased local filename", declaration.replace("tokenjuice.md", "TokenJuice.md")],
+  ])("preserves the instruction when %s conflicts", async (_, text) => {
+    await writeFile(config, withImport("rules/other.md"));
+    await installAgentLayerInstructions(undefined, { projectDir });
+    const before = await readFile(path, "utf8");
+
+    await writeFile(config, text);
+    await expect(installAgentLayerInstructions(undefined, { projectDir })).rejects.toThrow("filename only once");
+    expect((await doctorAgentLayerInstructions(undefined, { projectDir })).status).toBe("broken");
+    await expect(uninstallAgentLayerInstructions(undefined, { projectDir })).rejects.toThrow("before uninstalling");
+    expect(await readFile(path, "utf8")).toBe(before);
     expect(await readFile(config, "utf8")).toBe(text);
   });
 

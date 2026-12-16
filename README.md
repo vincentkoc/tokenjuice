@@ -142,7 +142,7 @@ A passing doctor check confirms managed configuration, not host loading or model
 | <img width="48" height="48" src="docs/logos/mux-xum.png" alt="Mux / Xum" /> | [Mux / Xum](docs/mux-integration.md) | Explicit wrapping | `tokenjuice wrap -- <command>` | [Automatic hook retired](docs/mux-integration.md) |
 | — | [nanobot](docs/nanobot-integration.md) | Guidance | `tokenjuice install nanobot` | `<workspace>/skills/tokenjuice/SKILL.md`; set `NANOBOT_WORKSPACE` for custom workspaces |
 | — | [NovaKit CLI](docs/novakit-integration.md) | Guidance | `tokenjuice install novakit` | `NOVAKIT.md` |
-| — | [Snow CLI](docs/snow-cli-integration.md) | Result replacement (beta) | `tokenjuice install snow-cli` | Native `afterToolCall`; Snow 0.9.15 local headless acceptance passed |
+| — | [Snow CLI](docs/snow-cli-integration.md) | Result replacement (beta) | `tokenjuice install snow-cli` | Native `afterToolCall`; Snow 0.9.20 local headless acceptance passed |
 | — | [Paimon](docs/paimon-integration.md) | Guidance skill | `tokenjuice install paimon` | Native user skills; live acceptance pending |
 | — | [Mister Morph](docs/mister-morph-integration.md) | Guidance skill | `tokenjuice install mister-morph` | Native user skills; live acceptance pending |
 | — | [Shelley](docs/shelley-integration.md) | Guidance skill | `tokenjuice install shelley` | Native user skills; live acceptance pending |
@@ -155,7 +155,7 @@ A passing doctor check confirms managed configuration, not host loading or model
 | — | [oh-my-pi (omp)](docs/omp-integration.md) | Native package extension | `omp plugin install tokenjuice` | Successful foreground Bash content; native 18.20.0 model-request acceptance |
 | — | [OpenHanako / HanaAgent](docs/openhanako-integration.md) | Native result plugin | Copy `dist/hosts/openhanako/bundle/` into Hana’s plugin directory | Completed successful `exec_command`; Linux app-core v0.450.0 verified; desktop/PTY unverified |
 | <img width="48" height="48" src="docs/logos/openhands.png" alt="OpenHands" /> | [OpenHands](docs/openhands-integration.md) | Explicit wrapping | `tokenjuice wrap -- <command>` | Manual wrapping; [legacy hook cleanup](docs/openhands-integration.md) |
-| — | [OmO](docs/omo-integration.md) | Result replacement | `tokenjuice install omo` | Native OmO 5.1.70 root Bash results; exact/raw/failure preserved |
+| — | [OmO](docs/omo-integration.md) | Result replacement | `tokenjuice install omo` | Native OmO 5.1.101 root Bash results; exact/raw/failure preserved |
 | <img width="48" height="48" src="docs/logos/pi.png" alt="pi" /> | [pi](docs/spec.md#install-doctor-and-uninstall) | Result replacement | `tokenjuice install pi` | `~/.pi/agent/extensions/tokenjuice.js` |
 | — | [pi-go](docs/pi-go-integration.md) | Guidance | `tokenjuice install pi-go` | `.pi/skills/tokenjuice/SKILL.md` |
 | <img width="48" height="48" src="docs/logos/plandex.png" alt="Plandex" /> | [Plandex](docs/plandex-integration.md) | Guidance | `tokenjuice install plandex` | `PLANDEX.tokenjuice.md` |

@@ -2,7 +2,7 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ARTIFACT_DIR_ENV, getArtifact, listArtifactMetadata, listArtifactMetadataPage, listArtifacts, normalizeArtifactSource, resolveArtifactBaseDir, storeArtifact, storeArtifactMetadata } from "../../src/index.js";
 
@@ -15,6 +15,7 @@ async function createTempDir(): Promise<string> {
 }
 
 afterEach(async () => {
+  vi.unstubAllEnvs();
   await Promise.all(tempDirs.splice(0).map((dir) => rm(dir, { recursive: true, force: true })));
 });
 
@@ -51,6 +52,8 @@ describe("artifacts", () => {
   });
 
   it("writes artifacts to the env-configured directory by default", async () => {
+    const storeDir = await createTempDir();
+    vi.stubEnv(ARTIFACT_DIR_ENV, storeDir);
     const ref = await storeArtifactMetadata(
       {
         input: { toolName: "exec", command: "env-dir-test", exitCode: 0 },
@@ -61,10 +64,8 @@ describe("artifacts", () => {
     );
 
     const metadata = await listArtifactMetadata();
-    const found = metadata.find((entry) => entry.id === ref.id);
-
-    expect(found).toBeDefined();
-    expect(found?.metadataPath).not.toContain(process.env.HOME ?? "~");
+    expect(metadata.map((entry) => entry.id)).toEqual([ref.id]);
+    expect(metadata[0]?.metadataPath.startsWith(join(storeDir, "metadata-v1"))).toBe(true);
   });
 
   it("prefers explicit storeDir over the env-configured directory", async () => {

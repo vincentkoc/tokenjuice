@@ -9,6 +9,7 @@ import {
   installAgentLayerInstructions,
   uninstallAgentLayerInstructions,
 } from "../../src/index.js";
+import { seedAgentLayerProject } from "./project-fixtures.js";
 
 const tempDirs: string[] = [];
 const originalProjectDir = process.env.AGENT_LAYER_PROJECT_DIR;
@@ -26,12 +27,6 @@ async function createTempDir(): Promise<string> {
   const dir = await mkdtemp(join(tmpdir(), "tokenjuice-agent-layer-test-"));
   tempDirs.push(dir);
   return dir;
-}
-
-async function seedAgentLayerProject(projectDir: string): Promise<void> {
-  await mkdir(join(projectDir, ".agent-layer"), { recursive: true });
-  await writeFile(join(projectDir, ".agent-layer", "config.toml"), "# Agent Layer test config\n", "utf8");
-  await writeFile(join(projectDir, ".agent-layer", "al.version"), "0.9.1\n", "utf8");
 }
 
 describe("Agent Layer instructions", () => {

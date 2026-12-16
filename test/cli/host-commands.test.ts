@@ -4,6 +4,13 @@ import { join } from "node:path";
 
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
+import {
+  createMemoryWorkspace,
+  seedAetherSettings,
+  seedAgentLayerProject,
+  seedAgentsMeshProject,
+} from "../hosts/project-fixtures.js";
+
 // Characterization tests for the per-host install, uninstall, and doctor
 // commands. Each target runs in its own throwaway HOME and project directory,
 // and the full transcript (exit codes, stdout, stderr) is pinned by snapshot so
@@ -191,11 +198,10 @@ async function enterSandbox(): Promise<string> {
   await Promise.all([mkdir(home), mkdir(project), mkdir(bin)]);
 
   const env: NodeJS.ProcessEnv = {};
-  for (const [key, value] of Object.entries(savedEnv)) {
-    if (key === "DEVECO_CONFIG_DIR" || key.startsWith("TOKENJUICE_") || key.endsWith("_PROJECT_DIR") || key.endsWith("_HOME") || key.endsWith("_CODING_AGENT_DIR") || key.startsWith("XDG_") || key === "MIMOCODE_CONFIG_DIR") {
-      continue;
-    }
-    env[key] = value;
+  // Host-specific overrides such as MEMORY_DIR can point at real user files.
+  for (const key of ["CI", "NODE_ENV", "SYSTEMROOT", "WINDIR", "TEMP", "TMP", "TMPDIR"]) {
+    const value = savedEnv[key];
+    if (value !== undefined) env[key] = value;
   }
   for (const key of PATH_ENV_KEYS) {
     env[key] = home;
@@ -252,8 +258,9 @@ async function run(main: Main, argv: string[], root: string): Promise<string> {
   return normalize(`$ tokenjuice ${argv.join(" ")}\n${chunks.join("")}${status}\n`, root);
 }
 
-async function transcript(target: string): Promise<string> {
+async function transcript(target: string, initialize?: (project: string) => Promise<unknown>): Promise<string> {
   const root = await enterSandbox();
+  await initialize?.(process.cwd());
   const main = await loadMain();
   const steps = [
     ["doctor", target],
@@ -271,6 +278,24 @@ async function transcript(target: string): Promise<string> {
   }
   return parts.join("\n");
 }
+
+// Empty projects exercise the prerequisite errors for these targets.
+const seedMemory = (project: string) => createMemoryWorkspace(join(project, ".memories"));
+const initializedProjects = [
+  { target: "aether", initialize: seedAetherSettings },
+  { target: "agent-layer", initialize: seedAgentLayerProject },
+  { target: "agentsmesh", initialize: seedAgentsMeshProject },
+  { target: "ai-memory-protocol", initialize: seedMemory },
+  { target: "aimemoryprotocol", initialize: seedMemory },
+  { target: "copilot-agent", initialize: (project: string) => mkdir(join(project, ".git")) },
+];
+
+it.each(initializedProjects)("installs and removes $target in an initialized project", async ({ target, initialize }) => {
+  const output = await transcript(target, initialize);
+  expect(output.match(/^(?:exit|throws) .*$/gmu)).toEqual(Array(8).fill("exit 0"));
+  expect(output.match(/health: \w+/gu)).toEqual(["health: disabled", "health: ok", "health: disabled"]);
+  expect(output).toContain('"status": "ok"');
+});
 
 // Host config locations are platform-specific, so the pinned transcripts are
 // Linux-only (CI runs on ubuntu-latest).

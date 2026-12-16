@@ -5,13 +5,13 @@ The local plugin rewrites native foreground `bash` inputs through
 execution. Raw or already wrapped commands, background requests and native
 Windows sessions pass through unchanged.
 
-The source contract and native headless fixture use MiniMax Code `0.7.2`, release
-revision `c6c7f28e73921d7295b9c060dee478ced75cf438`:
+The source contract and native headless fixture use MiniMax Code `0.8.5`, release
+revision `bafeb38276f881d152fbb17848f81f3b063cdc9a`:
 
-- [native plugin reader](https://github.com/MiniMax-AI/minimax-code/blob/c6c7f28e73921d7295b9c060dee478ced75cf438/packages/local-runtime-v2/src/service/plugin-system/plugin/package/minimax-reader.ts)
-- [hook input and output parser](https://github.com/MiniMax-AI/minimax-code/blob/c6c7f28e73921d7295b9c060dee478ced75cf438/packages/agent-modules/plugin-hooks/src/runner.ts)
-- [validated input application before permission checks](https://github.com/MiniMax-AI/minimax-code/blob/c6c7f28e73921d7295b9c060dee478ced75cf438/packages/local-runtime-v2/src/service/turn-system/agent-host/execution/plugin-hook-tool-lifecycle.ts)
-- [local plugin management](https://github.com/MiniMax-AI/minimax-code/blob/c6c7f28e73921d7295b9c060dee478ced75cf438/docs/examples.md#4-manage-plugins)
+- [native plugin reader](https://github.com/MiniMax-AI/minimax-code/blob/bafeb38276f881d152fbb17848f81f3b063cdc9a/packages/local-runtime-v2/src/service/plugin-system/plugin/package/minimax-reader.ts)
+- [hook input and output parser](https://github.com/MiniMax-AI/minimax-code/blob/bafeb38276f881d152fbb17848f81f3b063cdc9a/packages/agent-modules/plugin-hooks/src/runner.ts)
+- [validated input application before permission checks](https://github.com/MiniMax-AI/minimax-code/blob/bafeb38276f881d152fbb17848f81f3b063cdc9a/packages/harness/src/agent-host/execution/plugin-hook-tool-lifecycle.ts)
+- [local plugin management](https://github.com/MiniMax-AI/minimax-code/blob/bafeb38276f881d152fbb17848f81f3b063cdc9a/docs/examples.md#4-manage-plugins)
 
 ## Install and verify
 
@@ -66,6 +66,7 @@ pnpm exec vitest run test/hosts/minimax-code.test.ts
 pnpm build
 node scripts/minimax-plugin-contract.mjs
 node scripts/minimax-e2e.mjs /path/to/mcode
+node scripts/minimax-e2e.mjs /path/to/mcode --no-ptc
 ```
 
 The unit and packaged-command tests use synthetic native payloads. The separate
@@ -77,8 +78,14 @@ request for compacted noisy output, byte-exact reads, raw bypass, all failed
 stdout/stderr and exit code 7. Disabled and removed sessions must restore the
 baseline output. No account or paid provider is used.
 
-CI qualifies this path on Ubuntu with Node 24. The release archive is pinned by
-SHA-256 `aa055b696945286cbab62f8b748835de1428e4d08a598bbf5de4c8a5de71f4e4`.
+MiniMax 0.8.5 normally asks the model to call `run_code`. The fixture returns
+one `tools.bash` result per program and checks the model-visible result against
+the native Bash child, including its exit code and any truncation. A second run
+with `--no-ptc` checks direct Bash calls. Custom programs can transform or
+discard a child result before the model sees it.
+
+CI runs both modes on Ubuntu with Node 24. The release archive is pinned by
+SHA-256 `d3704f09973bfb3504c6272a6f9370cf61bf22d1086e9500f2b20fcba8594e4f`.
 The fixture explicitly selects `--permission full` for its disposable commands;
 it does not qualify default permission decisions. Native Windows, other host
 versions, desktop sessions and cloud environments remain unqualified.

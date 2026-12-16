@@ -6,7 +6,7 @@ Use explicit wrapping with Kimi Code CLI:
 tokenjuice wrap -- find src -type f
 ```
 
-Automatic Kimi compaction is retired. Kimi Code CLI 2.4.1 uses the `Bash` tool
+Automatic Kimi compaction is retired. Kimi Code CLI 2.9.1 uses the `Bash` tool
 and `~/.kimi-code/config.toml` (`KIMI_CODE_HOME` overrides the directory).
 Its [`PostToolUse` hooks](https://www.kimi.com/code/docs/en/kimi-code-cli/customization/hooks.html)
 are observation-only: they cannot replace model-visible tool output. The native
@@ -41,7 +41,7 @@ pnpm build
 node scripts/kimi-e2e.mjs /path/to/kimi
 ```
 
-CI pins `@moonshot-ai/kimi-code@2.4.1`. The fixture runs real Kimi sessions with
+CI pins `@moonshot-ai/kimi-code@2.9.1`. The fixture runs real Kimi sessions with
 manual permission mode and a Bash allow rule in a disposable project. A loopback
 Chat Completions endpoint supplies fixed tool calls and captures the next model
 request. No user configuration, login, or real provider credential is used.

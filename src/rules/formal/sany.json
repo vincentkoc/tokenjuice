@@ -1,0 +1,31 @@
+{
+  "id": "formal/sany",
+  "family": "sany",
+  "description": "Keep source files and linted modules while dropping SANY dependency chatter only in clean parser logs.",
+  "match": {
+    "toolNames": ["exec"],
+    "java": {
+      "mainClasses": ["tla2sany.SANY"]
+    }
+  },
+  "passthrough": {
+    "unlessSuccessful": true,
+    "unlessOutputMatches": "^Linting of module \\S+$",
+    "unlessEveryLineMatches": [
+      "\\*+ SANY2 Version .+",
+      "Parsing file .+",
+      "(?:Semantic processing|Linting) of module \\S+"
+    ]
+  },
+  "transforms": {
+    "stripAnsi": true,
+    "trimEmptyEdges": true
+  },
+  "filters": {
+    "skipPatterns": ["^Parsing file .+ \\(jar:file:", "^Semantic processing of module "]
+  },
+  "summarize": {
+    "head": 6,
+    "tail": 6
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "id": "formal-pluscal-error",
+  "ruleId": "formal/pluscal",
+  "input": {
+    "toolName": "exec",
+    "command": "java -cp lib/tla2tools.jar pcal.trans Broken.tla",
+    "combinedText": "pcal.trans Version 1.12 of 01 July 2024\n\nUnrecoverable error:\n -- Empty right-hand side of assignment at\n    line 6, column 10.\n",
+    "exitCode": 255
+  },
+  "expect": {
+    "matchedReducer": "formal/pluscal",
+    "family": "pluscal",
+    "inlineText": "pcal.trans Version 1.12 of 01 July 2024\n\nUnrecoverable error:\n -- Empty right-hand side of assignment at\n    line 6, column 10.\n"
+  }
+}

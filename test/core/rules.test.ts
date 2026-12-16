@@ -92,6 +92,8 @@ describe("rules", () => {
       "filesystem/ls",
       "filesystem/rg-files",
       "formal/lake-build",
+      "formal/pluscal",
+      "formal/sany",
       "generic/help",
       "git/branch",
       "git/diff",

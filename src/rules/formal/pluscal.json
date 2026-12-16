@@ -1,0 +1,31 @@
+{
+  "id": "formal/pluscal",
+  "family": "pluscal",
+  "description": "Keep the PlusCal translation result and generated paths, preserving diagnostics and custom translator output.",
+  "match": {
+    "toolNames": ["exec"],
+    "java": {
+      "mainClasses": ["pcal.trans"]
+    }
+  },
+  "passthrough": {
+    "unlessSuccessful": true,
+    "unlessOutputMatches": "^Translation completed\\.$",
+    "unlessEveryLineMatches": [
+      "pcal\\.trans Version .+",
+      "(?:Parsing|Translation) completed\\.",
+      "New file .+ written\\."
+    ]
+  },
+  "transforms": {
+    "stripAnsi": true,
+    "trimEmptyEdges": true
+  },
+  "filters": {
+    "skipPatterns": ["^Parsing completed\\.$"]
+  },
+  "summarize": {
+    "head": 4,
+    "tail": 4
+  }
+}

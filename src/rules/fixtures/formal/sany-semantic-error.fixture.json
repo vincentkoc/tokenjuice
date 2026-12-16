@@ -1,0 +1,15 @@
+{
+  "id": "formal-sany-semantic-error",
+  "ruleId": "formal/sany",
+  "input": {
+    "toolName": "exec",
+    "command": "java -classpath lib/tla2tools.jar tla2sany.SANY Broken.tla",
+    "combinedText": "Parsing file /project/Broken.tla\nSemantic processing of module Broken\n*** Errors: 1\n\nline 6, col 21 to line 6, col 27 of module Broken\n\nUnknown operator: `unknown'.\nLinting of module Broken\n",
+    "exitCode": 0
+  },
+  "expect": {
+    "matchedReducer": "formal/sany",
+    "family": "sany",
+    "inlineText": "Parsing file /project/Broken.tla\nSemantic processing of module Broken\n*** Errors: 1\n\nline 6, col 21 to line 6, col 27 of module Broken\n\nUnknown operator: `unknown'.\nLinting of module Broken\n"
+  }
+}

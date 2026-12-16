@@ -19,6 +19,7 @@
     "trimEmptyEdges": true
   },
   "filters": {
+    "keepOnOverflow": ["^\\[ok\\]", "^(?:Checked invariants:|Trace length statistics:|Use --seed=|Checked expectations:|No invariants? )"],
     "keepPatterns": [
       "^\\[ok\\]",
       "^(?:Checked invariants:|Trace length statistics:|Use --seed=|You may increase |Checked expectations:|No invariants? )"

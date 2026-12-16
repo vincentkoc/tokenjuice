@@ -342,18 +342,18 @@ reasoning quality.
 
 `node scripts/claude-e2e.mjs /path/to/claude` runs the native CLI with a disposable
 home/workspace and a loopback Anthropic-compatible endpoint. CI pins Claude Code
-2.1.340 through `@anthropic-ai/claude-code-linux-x64`. No account credentials are
-passed through; nonessential host traffic and automatic updates are disabled.
+2.1.350 through `@anthropic-ai/claude-code-linux-x64`. The fixture isolates
+Claude’s own temporary directory, disables nonessential traffic and updates,
+and uses a dummy token for the local endpoint.
 
-The test runs a native session before installing tokenjuice, then installs the
-pre-tool hook and starts a second session. Both sessions execute real Bash tools.
-The endpoint checks results in subsequent model requests: the installed hook
-must compact a listing, preserve the host's native exact-read and raw-bypass
-results, and retain failing-command stdout, stderr, exit status, and error flag.
-Claude trims edge whitespace and can add context reminders to its Bash results,
-so exact reads are compared with the unhooked baseline rather than file bytes.
-`wrap` adds its own exit marker on failures; the test checks the host's failure
-status and command output instead of requiring identical error formatting.
+Three sessions execute real Bash tools before install, with the hook installed
+and after uninstall. The endpoint inspects each result in the next model
+request. Only the installed session should shorten the 80-file listing.
+The exact read, raw bypass and failed command must match the unhooked
+results, including all 80 failure lines, stderr, exit code 7 and error flag.
+Comparing to the native response accounts for Claude’s whitespace handling
+and context reminders. After removal, the fixture checks the original user
+settings, disabled doctor status and full baseline results in a fresh session.
 
 This validates settings discovery, hook execution, command rewriting, and
 model-visible delivery. It does not validate remote provider availability or

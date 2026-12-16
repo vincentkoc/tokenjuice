@@ -2,6 +2,7 @@ import { realpath } from "node:fs/promises";
 import { dirname, join, relative, resolve } from "node:path";
 
 import { inspectSkillFrontmatter } from "../shared/skill-frontmatter.js";
+import { installDedicatedInstruction, uninstallDedicatedInstruction } from "../shared/dedicated-instruction.js";
 import { doctorProjectSkill } from "../shared/project-skill-doctor.js";
 import {
   isValidDoubleQuotedYamlScalar,
@@ -12,11 +13,6 @@ import { createCanonicalProjectSkillPaths, createSymlinkGuard, findExistingAnces
 import { createProjectDirResolver } from "../shared/project-root.js";
 
 import { collectTokenjuiceGuidanceIssues, buildTokenjuiceGuidanceBullets } from "../shared/instruction-guidance.js";
-import {
-  readInstructionFile,
-  removeInstructionFile,
-  writeInstructionFile,
-} from "../shared/instruction-file.js";
 import {
   type PathDoctorReport,
 } from "../shared/instruction-doctor.js";
@@ -139,7 +135,7 @@ export async function installStagewiseSkill(
 ): Promise<InstallStagewiseSkillResult> {
   const resolvedSkillPath = await resolveSkillPath(skillPath, options);
   await rejectInstallSidecarSymlinks(resolvedSkillPath);
-  const result = await writeInstructionFile(resolvedSkillPath, TOKENJUICE_STAGEWISE_SKILL);
+  const result = await installDedicatedInstruction(resolvedSkillPath, TOKENJUICE_STAGEWISE_SKILL);
   return {
     skillPath: result.filePath,
     ...(result.backupPath ? { backupPath: result.backupPath } : {}),
@@ -151,11 +147,7 @@ export async function uninstallStagewiseSkill(
   options: StagewiseSkillOptions = {},
 ): Promise<UninstallStagewiseSkillResult> {
   const resolvedSkillPath = await resolveSkillPath(skillPath, options);
-  const existing = await readInstructionFile(resolvedSkillPath);
-  if (!existing.exists || !existing.text.includes(TOKENJUICE_STAGEWISE_OWNERSHIP_MARKER)) {
-    return { skillPath: resolvedSkillPath, removed: false };
-  }
-  const result = await removeInstructionFile(resolvedSkillPath);
+  const result = await uninstallDedicatedInstruction(resolvedSkillPath, TOKENJUICE_STAGEWISE_SKILL);
   return { skillPath: result.filePath, removed: result.removed };
 }
 

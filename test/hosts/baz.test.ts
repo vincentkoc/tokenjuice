@@ -133,7 +133,7 @@ describe("Baz skill", () => {
     expect(skill).not.toContain("wrap --full");
   });
 
-  it("backs up an existing skill before replacing it", async () => {
+  it("restores the replaced skill and leaves edited guidance alone", async () => {
     const home = await createTempDir();
     const skillPath = join(home, ".baz", "skills", "tokenjuice", "SKILL.md");
     await installBazSkill(skillPath, { projectDir: home });
@@ -144,6 +144,16 @@ describe("Baz skill", () => {
     expect(result.backupPath).toBe(`${skillPath}.bak`);
     await expect(readFile(`${skillPath}.bak`, "utf8")).resolves.toContain("keep me");
     await expect(readFile(skillPath, "utf8")).resolves.toContain("# tokenjuice terminal output compaction");
+
+    const managed = await readFile(skillPath, "utf8");
+    expect((await installBazSkill(skillPath, { projectDir: home })).backupPath).toBeUndefined();
+    await writeFile(skillPath, managed + "Local addition\n", "utf8");
+    expect((await uninstallBazSkill(skillPath, { projectDir: home })).removed).toBe(false);
+    expect(await readFile(skillPath, "utf8")).toBe(managed + "Local addition\n");
+
+    await writeFile(skillPath, managed, "utf8");
+    expect((await uninstallBazSkill(skillPath, { projectDir: home })).removed).toBe(true);
+    expect(await readFile(skillPath, "utf8")).toBe("# custom skill\n\nkeep me\n");
   });
 
   it("does not overwrite the original backup on reinstall", async () => {
@@ -156,9 +166,9 @@ describe("Baz skill", () => {
     const second = await installBazSkill(skillPath, { projectDir: home });
 
     expect(first.backupPath).toBe(`${skillPath}.bak`);
-    expect(second.backupPath).toBe(`${skillPath}.bak.1`);
+    expect(second.backupPath).toBeUndefined();
     await expect(readFile(`${skillPath}.bak`, "utf8")).resolves.toContain("keep me");
-    await expect(readFile(`${skillPath}.bak.1`, "utf8")).resolves.toContain("# tokenjuice terminal output compaction");
+    await expect(readFile(`${skillPath}.bak.1`, "utf8")).rejects.toMatchObject({ code: "ENOENT" });
   });
 
   it("reports installed and uninstalled skill health", async () => {

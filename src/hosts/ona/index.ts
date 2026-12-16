@@ -2,6 +2,7 @@ import { lstat, realpath } from "node:fs/promises";
 import { dirname, join, relative, resolve } from "node:path";
 
 import { inspectSkillFrontmatter } from "../shared/skill-frontmatter.js";
+import { installDedicatedInstruction, uninstallDedicatedInstruction } from "../shared/dedicated-instruction.js";
 import {
   isValidDoubleQuotedYamlScalar,
   stripYamlComment,
@@ -14,8 +15,6 @@ import { collectTokenjuiceGuidanceIssues, buildTokenjuiceGuidanceBullets } from 
 import {
   pathEntryExists,
   readInstructionFile,
-  removeInstructionFile,
-  writeInstructionFile,
 } from "../shared/instruction-file.js";
 import { type PathDoctorReport, buildInstructionDoctorReportFields } from "../shared/instruction-doctor.js";
 import {
@@ -269,7 +268,7 @@ export async function installOnaSkill(skillPath?: string, options: OnaSkillOptio
   }
 
   await rejectInstallSidecarSymlinks(resolvedSkillPath);
-  const result = await writeInstructionFile(resolvedSkillPath, TOKENJUICE_ONA_SKILL);
+  const result = await installDedicatedInstruction(resolvedSkillPath, TOKENJUICE_ONA_SKILL);
   const legacy = await uninstallLegacyOnaInstructions(options);
   return {
     skillPath: result.filePath,
@@ -290,13 +289,11 @@ export async function uninstallOnaSkill(
     );
   }
 
-  const existing = await readInstructionFile(resolvedSkillPath);
-  const skillRemoved = existing.exists && existing.text.includes(TOKENJUICE_ONA_OWNERSHIP_MARKER);
-  const result = skillRemoved ? await removeInstructionFile(resolvedSkillPath) : { filePath: resolvedSkillPath, removed: false };
+  const result = await uninstallDedicatedInstruction(resolvedSkillPath, TOKENJUICE_ONA_SKILL);
   const legacy = await uninstallLegacyOnaInstructions(options);
   return {
     skillPath: result.filePath,
-    removed: skillRemoved || Boolean(legacy?.removed),
+    removed: result.removed || Boolean(legacy?.removed),
     ...(legacy ? { legacyInstructionsPath: legacy.instructionsPath, legacyRemoved: legacy.removed } : {}),
   };
 }

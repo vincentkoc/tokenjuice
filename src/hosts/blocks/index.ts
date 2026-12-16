@@ -3,14 +3,13 @@ import { dirname, join, relative, resolve } from "node:path";
 
 import { createCanonicalProjectSkillPaths, createSymlinkGuard, findExistingAncestor } from "../shared/path-ancestors.js";
 
+import { installDedicatedInstruction, uninstallDedicatedInstruction } from "../shared/dedicated-instruction.js";
 import { createProjectDirResolver } from "../shared/project-root.js";
 
 import { collectTokenjuiceGuidanceIssues, buildTokenjuiceGuidanceBullets } from "../shared/instruction-guidance.js";
 import {
   pathEntryExists,
   readInstructionFile,
-  removeInstructionFile,
-  writeInstructionFile,
 } from "../shared/instruction-file.js";
 import {
   type PathDoctorReport,
@@ -130,7 +129,7 @@ export async function installBlocksSkill(
 ): Promise<InstallBlocksSkillResult> {
   const resolvedSkillPath = await resolveSkillPath(skillPath, options);
   await rejectInstallSidecarSymlinks(resolvedSkillPath);
-  const result = await writeInstructionFile(resolvedSkillPath, TOKENJUICE_BLOCKS_SKILL);
+  const result = await installDedicatedInstruction(resolvedSkillPath, TOKENJUICE_BLOCKS_SKILL);
   return {
     skillPath: result.filePath,
     ...(result.backupPath ? { backupPath: result.backupPath } : {}),
@@ -142,11 +141,7 @@ export async function uninstallBlocksSkill(
   options: BlocksSkillOptions = {},
 ): Promise<UninstallBlocksSkillResult> {
   const resolvedSkillPath = await resolveSkillPath(skillPath, options);
-  const existing = await readInstructionFile(resolvedSkillPath);
-  if (!existing.exists || !existing.text.includes(TOKENJUICE_BLOCKS_OWNERSHIP_MARKER)) {
-    return { skillPath: resolvedSkillPath, removed: false };
-  }
-  const result = await removeInstructionFile(resolvedSkillPath);
+  const result = await uninstallDedicatedInstruction(resolvedSkillPath, TOKENJUICE_BLOCKS_SKILL);
   return { skillPath: result.filePath, removed: result.removed };
 }
 

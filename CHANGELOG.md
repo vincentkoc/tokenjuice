@@ -31,6 +31,7 @@
 - Protect TLC verdicts, state counts and replay seeds, SANY source paths and PlusCal filenames from clipping.
 - Explain how project trust and shell version selection affect Mistral Vibe when checking the installation.
 - Check the local instruction declaration, order and filename conflicts for Agent Layer 1.x before install and removal, including explicit paths and directory aliases for the managed file.
+- Restore project skills replaced by Baz, Blackbox, Blocks, Clawdbot, Ona and Stagewise installs. Preserve later edits and earlier backups.
 - Save changed Devin project hooks to the next available backup and leave earlier copies untouched.
 - Count only emitted Codex rewrites toward net character savings in the log analyzer, and report events without usable sizes separately.
 - Shorten Deno check, lint, format-check and passing test logs. Preserve test output, failures and format diffs.

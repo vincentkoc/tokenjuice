@@ -1949,8 +1949,7 @@ exit 0
 
 $ tokenjuice install baz --format json
 [stdout] {
-  "skillPath": "<SANDBOX>/project/.baz/skills/tokenjuice/SKILL.md",
-  "backupPath": "<SANDBOX>/project/.baz/skills/tokenjuice/SKILL.md.bak"
+  "skillPath": "<SANDBOX>/project/.baz/skills/tokenjuice/SKILL.md"
 }
 exit 0
 
@@ -2108,8 +2107,7 @@ exit 0
 
 $ tokenjuice install blackbox --format json
 [stdout] {
-  "skillPath": "<SANDBOX>/project/.blackbox/skills/tokenjuice/SKILL.md",
-  "backupPath": "<SANDBOX>/project/.blackbox/skills/tokenjuice/SKILL.md.bak"
+  "skillPath": "<SANDBOX>/project/.blackbox/skills/tokenjuice/SKILL.md"
 }
 exit 0
 
@@ -2184,8 +2182,7 @@ exit 0
 
 $ tokenjuice install blocks --format json
 [stdout] {
-  "skillPath": "<SANDBOX>/project/.agents/skills/tokenjuice-blocks/SKILL.md",
-  "backupPath": "<SANDBOX>/project/.agents/skills/tokenjuice-blocks/SKILL.md.bak"
+  "skillPath": "<SANDBOX>/project/.agents/skills/tokenjuice-blocks/SKILL.md"
 }
 exit 0
 
@@ -2625,8 +2622,7 @@ exit 0
 
 $ tokenjuice install clawdbot --format json
 [stdout] {
-  "skillPath": "<SANDBOX>/project/skills/tokenjuice/SKILL.md",
-  "backupPath": "<SANDBOX>/project/skills/tokenjuice/SKILL.md.bak"
+  "skillPath": "<SANDBOX>/project/skills/tokenjuice/SKILL.md"
 }
 exit 0
 
@@ -7701,7 +7697,6 @@ exit 0
 $ tokenjuice install ona --format json
 [stdout] {
   "skillPath": "<SANDBOX>/project/.ona/skills/tokenjuice/SKILL.md",
-  "backupPath": "<SANDBOX>/project/.ona/skills/tokenjuice/SKILL.md.bak",
   "legacyInstructionsPath": "<SANDBOX>/project/AGENTS.md",
   "legacyRemoved": false
 }
@@ -9694,8 +9689,7 @@ exit 0
 
 $ tokenjuice install stagewise --format json
 [stdout] {
-  "skillPath": "<SANDBOX>/project/.stagewise/skills/tokenjuice/SKILL.md",
-  "backupPath": "<SANDBOX>/project/.stagewise/skills/tokenjuice/SKILL.md.bak"
+  "skillPath": "<SANDBOX>/project/.stagewise/skills/tokenjuice/SKILL.md"
 }
 exit 0
 

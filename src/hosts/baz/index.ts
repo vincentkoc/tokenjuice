@@ -3,14 +3,13 @@ import { join } from "node:path";
 
 import { createProjectInstructionPathResolver, createSymlinkGuard } from "../shared/path-ancestors.js";
 
+import { installDedicatedInstruction, uninstallDedicatedInstruction } from "../shared/dedicated-instruction.js";
 import { createProjectDirResolver } from "../shared/project-root.js";
 
 import { collectTokenjuiceGuidanceIssues, buildTokenjuiceGuidanceBullets } from "../shared/instruction-guidance.js";
 import {
   pathEntryExists,
   readInstructionFile,
-  removeInstructionFile,
-  writeInstructionFile,
 } from "../shared/instruction-file.js";
 import {
   type PathDoctorReport,
@@ -116,7 +115,7 @@ const TOKENJUICE_BAZ_SKILL = [
 export async function installBazSkill(skillPath?: string, options: BazSkillOptions = {}): Promise<InstallBazSkillResult> {
   const resolvedSkillPath = await resolveSkillPath(skillPath, options);
   await rejectInstallSidecarSymlinks(resolvedSkillPath);
-  const result = await writeInstructionFile(resolvedSkillPath, TOKENJUICE_BAZ_SKILL);
+  const result = await installDedicatedInstruction(resolvedSkillPath, TOKENJUICE_BAZ_SKILL);
   return {
     skillPath: result.filePath,
     ...(result.backupPath ? { backupPath: result.backupPath } : {}),
@@ -128,11 +127,7 @@ export async function uninstallBazSkill(
   options: BazSkillOptions = {},
 ): Promise<UninstallBazSkillResult> {
   const resolvedSkillPath = await resolveSkillPath(skillPath, options);
-  const existing = await readInstructionFile(resolvedSkillPath);
-  if (!existing.exists || !isTokenjuiceBazSkillText(existing.text)) {
-    return { skillPath: resolvedSkillPath, removed: false };
-  }
-  const result = await removeInstructionFile(resolvedSkillPath);
+  const result = await uninstallDedicatedInstruction(resolvedSkillPath, TOKENJUICE_BAZ_SKILL);
   return { skillPath: result.filePath, removed: result.removed };
 }
 

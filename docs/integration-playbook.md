@@ -232,12 +232,12 @@ reasoning remain outside this test.
 ### Qwen Code session acceptance
 
 `node scripts/qwen-e2e.mjs /path/to/qwen` runs Qwen Code with a disposable trusted
-home/workspace and a loopback OpenAI-compatible endpoint. CI pins 0.26.4. The real
+home/workspace and a loopback OpenAI-compatible endpoint. CI pins 0.29.7. The real
 host executes shell commands in baseline and installed sessions, then sends their
 results to the model endpoint. Assertions cover listing compaction, exact reads,
 raw bypass, failure output, and native failure flags and exit status. Qwen Code
-trims edge whitespace; exact reads must match the baseline host result. Raw
-results must match the entire baseline result.
+normalizes line endings and trims trailing whitespace. Exact reads must match
+the baseline host output. Raw results must match apart from the process group ID.
 
 The fixture uses native `--allowed-tools run_shell_command` in its disposable
 project. The hook supplies only `updatedInput` and leaves permission policy to

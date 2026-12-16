@@ -78,7 +78,7 @@ CLI compatibility; they are not E2E evidence.
 | [`craft-agents`](craft-agents-integration.md) | [File contract](../test/hosts/craft-agents.test.ts) | Selected workspace skill; native execution unqualified. |
 | [`crush`](crush-integration.md) | [Native fixture](../scripts/crush-e2e.mjs) | Pinned CLI only; see the fixture and guide. |
 | [`cursor`](cursor-integration.md) | [Hook contract](../scripts/hook-contracts.mjs) | Native loading/model delivery unqualified; see guide. |
-| [`deepagents`](deepagents-integration.md) | [File contract](../test/hosts/deepagents.test.ts) | Unqualified; see guide. |
+| [`deepagents`](deepagents-integration.md) | [File contract](../test/hosts/deepagents.test.ts) | [Agent graph 0.2.26](../scripts/deepagents-e2e.py) checks instruction loading, shell results and removal in process. The standalone CLI server remains unqualified. |
 | [`deveco`](deveco-integration.md) | [Source contract](../test/hosts/deveco.test.ts) and [file lifecycle](../test/hosts/deveco-install.test.ts) | Unqualified; source snapshot and limits in guide. |
 | [`devin`](devin-integration.md) | [File contract](../test/hosts/devin.test.ts) | Hook lifecycle only; selected native/cloud environment unqualified. |
 | [`dot-agents`](dot-agents-integration.md) | [File contract](../test/hosts/dot-agents.test.ts) | Unqualified; see guide. |

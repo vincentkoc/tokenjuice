@@ -50,6 +50,8 @@ import rule_filesystem_ls from "../rules/filesystem/ls.json" with { type: "json"
 import rule_filesystem_rg_files from "../rules/filesystem/rg-files.json" with { type: "json" };
 import rule_formal_apalache from "../rules/formal/apalache.json" with { type: "json" };
 import rule_formal_lake_build from "../rules/formal/lake-build.json" with { type: "json" };
+import rule_formal_lean from "../rules/formal/lean.json" with { type: "json" };
+import rule_formal_leanchecker from "../rules/formal/leanchecker.json" with { type: "json" };
 import rule_formal_pluscal from "../rules/formal/pluscal.json" with { type: "json" };
 import rule_formal_sany from "../rules/formal/sany.json" with { type: "json" };
 import rule_generic_fallback from "../rules/generic/fallback.json" with { type: "json" };
@@ -194,6 +196,8 @@ export const BUNDLED_BUILTIN_RULES: JsonRule[] = [
   rule_filesystem_rg_files as JsonRule, // rules/filesystem/rg-files.json
   rule_formal_apalache as JsonRule, // rules/formal/apalache.json
   rule_formal_lake_build as JsonRule, // rules/formal/lake-build.json
+  rule_formal_lean as JsonRule, // rules/formal/lean.json
+  rule_formal_leanchecker as JsonRule, // rules/formal/leanchecker.json
   rule_formal_pluscal as JsonRule, // rules/formal/pluscal.json
   rule_formal_sany as JsonRule, // rules/formal/sany.json
   rule_generic_fallback as JsonRule, // rules/generic/fallback.json

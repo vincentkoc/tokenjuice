@@ -1,0 +1,15 @@
+{
+  "id": "formal-leanchecker-exception",
+  "ruleId": "formal/leanchecker",
+  "input": {
+    "toolName": "exec",
+    "command": "lake env leanchecker -v Missing",
+    "combinedText": "uncaught exception: Could not find any oleans for: Missing\n",
+    "exitCode": 1
+  },
+  "expect": {
+    "matchedReducer": "formal/leanchecker",
+    "family": "leanchecker",
+    "inlineText": "uncaught exception: Could not find any oleans for: Missing\n"
+  }
+}

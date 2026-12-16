@@ -1,0 +1,34 @@
+{
+  "id": "formal-lean-basic",
+  "ruleId": "formal/lean",
+  "input": {
+    "toolName": "exec",
+    "command": "lake env lean Example.lean",
+    "combinedText": "Example.lean:1:8: warning: Variable name `x` is not explicitly referenced.\n\nHint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:\n  [apply] _x\n\nNote: This linter can be disabled with `set_option linter.unusedVariables false`\nExample.lean:2:8: warning: Variable name `y` is not explicitly referenced.\n\nHint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:\n  [apply] _y\n\nNote: This linter can be disabled with `set_option linter.unusedVariables false`\nExample.lean:3:8: warning: Variable name `z` is not explicitly referenced.\n\nHint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:\n  [apply] _z\n\nNote: This linter can be disabled with `set_option linter.unusedVariables false`\nExample.lean:4:8: warning: Variable name `a` is not explicitly referenced.\n\nHint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:\n  [apply] _a\n\nNote: This linter can be disabled with `set_option linter.unusedVariables false`\nExample.lean:5:8: warning: Variable name `b` is not explicitly referenced.\n\nHint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:\n  [apply] _b\n\nNote: This linter can be disabled with `set_option linter.unusedVariables false`\nExample.lean:6:8: warning: Variable name `c` is not explicitly referenced.\n\nHint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:\n  [apply] _c\n\nNote: This linter can be disabled with `set_option linter.unusedVariables false`\nExample.lean:7:8: warning: Variable name `d` is not explicitly referenced.\n\nHint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:\n  [apply] _d\n\nNote: This linter can be disabled with `set_option linter.unusedVariables false`\n",
+    "exitCode": 0
+  },
+  "expect": {
+    "matchedReducer": "formal/lean",
+    "family": "lean",
+    "contains": [
+      "Example.lean:1:8: warning:",
+      "[apply] _x",
+      "Example.lean:2:8: warning:",
+      "[apply] _y",
+      "Example.lean:3:8: warning:",
+      "[apply] _z",
+      "Example.lean:4:8: warning:",
+      "[apply] _a",
+      "Example.lean:5:8: warning:",
+      "[apply] _b",
+      "Example.lean:6:8: warning:",
+      "[apply] _c",
+      "Example.lean:7:8: warning:",
+      "[apply] _d"
+    ],
+    "excludes": ["This linter can be disabled", "Hint:", "lines omitted"],
+    "facts": {
+      "unused variable": 7
+    }
+  }
+}

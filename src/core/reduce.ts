@@ -77,7 +77,7 @@ function applyRule(
   rawText: string,
   noOmit = false,
   maxInlineChars = 1200,
-): { summary: string; facts: Record<string, number>; compaction: CompactionMetadata } {
+): { summary: string; facts: Record<string, number>; compaction: CompactionMetadata; completeLines?: true } | undefined {
   const rule = compiledRule.rule;
   if (rule.transforms?.prettyPrintJson) {
     rawText = prettyPrintJsonIfPossible(rawText);
@@ -199,8 +199,29 @@ function applyRule(
   const compacted = searchFits
     ? { lines, compaction: NO_COMPACTION_METADATA }
     : headTail(lines, summarize.head, summarize.tail, noOmit);
+  const summary = compacted.lines.join("\n").trim();
+  const priority = compiledRule.compiled.keepOnOverflow;
+  if (priority?.length && !noOmit && input.exitCode === 0) {
+    const fits = (text: string) => countTextChars(formatInline(
+      { family: rule.family, matchedReducer: rule.id }, input, text, facts,
+    )) <= maxInlineChars;
+    if (compacted.compaction?.authoritative || !fits(summary)) {
+      // Select from the filtered lines before head/tail can drop a verdict in the middle.
+      const kept = lines.filter((line) => priority.some((pattern) => pattern.test(line)));
+      const text = kept.join("\n");
+      if (!text.trim() || countTextChars(text) > maxInlineChars) return undefined;
+      return {
+        summary: text,
+        completeLines: true,
+        facts,
+        compaction: mergeCompactionMetadata(
+          rewriteCompaction, kept.length < lines.length ? createCompactionMetadata("rule-line-filter") : undefined,
+        ),
+      };
+    }
+  }
   return {
-    summary: compacted.lines.join("\n").trim(),
+    summary,
     facts,
     compaction: mergeCompactionMetadata(rewriteCompaction, compacted.compaction),
   };
@@ -655,7 +676,9 @@ export async function reduceExecutionWithRules(
     }
   }
 
-  const { summary, facts, compaction } = applyRule(matchedRule, reducerInput, rawText, opts.noOmit, maxInlineChars);
+  const reduced = applyRule(matchedRule, reducerInput, rawText, opts.noOmit, maxInlineChars);
+  if (!reduced) return verbatimResult();
+  const { summary, facts, compaction } = reduced;
   const compactText = formatInline(
     classification,
     reducerInput,
@@ -663,7 +686,9 @@ export async function reduceExecutionWithRules(
     facts,
     opts.noOmit,
   );
-  const selectedText = selectInlineText(classification, reducerInput, rawText, measuredRawChars, compactText, maxInlineChars, compaction, opts.noOmit);
+  const selectedText = reduced.completeLines
+    ? { text: summary, compaction }
+    : selectInlineText(classification, reducerInput, rawText, measuredRawChars, compactText, maxInlineChars, compaction, opts.noOmit);
   // Clipping an unused-variable list can split a location from its suggested rename.
   if (matchedRule.rule.id === "formal/lean" && !opts.noOmit && countTextChars(selectedText.text) > maxInlineChars) {
     return verbatimResult();

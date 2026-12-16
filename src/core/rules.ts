@@ -64,6 +64,9 @@ function compileRule(descriptor: RuleDescriptor): CompiledRule {
       }),
       skipPatterns: (descriptor.rule.filters?.skipPatterns ?? []).map((pattern) => new RegExp(pattern, "u")),
       keepPatterns: (descriptor.rule.filters?.keepPatterns ?? []).map((pattern) => new RegExp(pattern, "u")),
+      ...(descriptor.rule.filters?.keepOnOverflow && {
+        keepOnOverflow: descriptor.rule.filters.keepOnOverflow.map((pattern) => new RegExp(pattern, "u")),
+      }),
       counters: (descriptor.rule.counters ?? []).map((counter) => ({
         name: counter.name,
         pattern: new RegExp(counter.pattern, mergeRegexFlags(counter.flags)),

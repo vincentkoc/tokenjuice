@@ -298,6 +298,77 @@ describe("rules", () => {
     }
   });
 
+  it("keeps the job count when Lake setup messages exceed the inline limit", async () => {
+    const rules = await loadBuiltinRules();
+    const count = "Build completed successfully (4 jobs).";
+    const notice = "info: toolchain not updated; already up-to-date";
+    const combinedText = [notice, "✔ [3/4] Built Main (503ms)", count, ""].join("\r\n");
+    const input = { toolName: "exec", command: "lake build", exitCode: 0, combinedText };
+    const compact = await reduceExecutionWithRules(input, rules, { maxInlineChars: count.length });
+    expect(compact.inlineText).toBe(count);
+    expect(compact.compaction?.kinds).toEqual(["rule-line-filter"]);
+    const tooSmall = await reduceExecutionWithRules(input, rules, { maxInlineChars: count.length - 1 });
+    expect(tooSmall.inlineText).toBe(combinedText);
+    expect(tooSmall.compaction?.kinds).toEqual([]);
+    expect(tooSmall.stats.ratio).toBe(1);
+    const normal = await reduceExecutionWithRules(input, rules);
+    expect(normal.inlineText).toBe(`${notice}\n${count}`);
+  });
+
+  it("retains all priority lines before head and tail selection, or the entire result", async () => {
+    const dir = await createTempDir();
+    await writeFile(join(dir, "check.json"), JSON.stringify({
+      id: "test/priority",
+      family: "check",
+      match: { argv0: ["checker"] },
+      filters: { skipPatterns: ["^out: hidden"], keepOnOverflow: ["^ *out:"] },
+      summarize: { head: 1, tail: 1 },
+    }));
+    const rules = await loadRules({ includeUser: false, projectRulesDir: dir });
+    const run = (combinedText: string, maxInlineChars: number, exitCode = 0, noOmit = false) =>
+      reduceExecutionWithRules({ toolName: "exec", command: "checker", exitCode, combinedText }, rules, { maxInlineChars, noOmit });
+
+    const details = "  out: 👋\nout: b\nout: b";
+    const output = "start\nout: hidden\n" + details + "\nend\n";
+    expect((await run(output, 500)).inlineText).toBe(details);
+    expect((await run(output, [...details].length)).inlineText).toBe(details);
+    expect((await run(output, [...details].length - 1)).inlineText).toBe(output);
+    expect((await run(output, 500, 1)).inlineText).toContain("exit 1");
+    expect((await run(output, 4, 0, true)).inlineText).toContain("out: hidden");
+    const noVerdict = "start\r\nno result\r\nend\r\n";
+    expect((await run(noVerdict, 8)).inlineText).toBe(noVerdict);
+  });
+
+  it("keeps search context when the full result fits the inline limit", async () => {
+    const dir = await createTempDir();
+    await writeFile(join(dir, "search.json"), JSON.stringify({
+      id: "test/search-overflow",
+      family: "search",
+      match: { argv0: ["search-case"] },
+      filters: { keepOnOverflow: ["^hit:"] },
+    }));
+    const rules = await loadRules({ includeUser: false, projectRulesDir: dir });
+    const combinedText = "context\nhit: entry\nfooter";
+    const input = { toolName: "exec", command: "search-case", exitCode: 0, combinedText };
+    const run = (maxInlineChars: number) =>
+      reduceExecutionWithRules(input, rules, { maxInlineChars, recordStats: false });
+
+    expect((await run(combinedText.length)).inlineText).toBe(combinedText);
+    expect((await run("hit: entry".length)).inlineText).toBe("hit: entry");
+  });
+
+  it("rejects malformed overflow filters", async () => {
+    const dir = await createTempDir();
+    const invalid = [[], [""], ["["], [1], "verdict", null];
+    await Promise.all(invalid.map((keepOnOverflow, index) =>
+      writeFile(join(dir, `${index}.json`), JSON.stringify({
+        id: `bad/${index}`, family: "test", match: {}, filters: { keepOnOverflow },
+      })),
+    ));
+    const results = await verifyRules({ includeUser: false, projectRulesDir: dir });
+    expect(results.filter(({ source, ok }) => source === "project" && !ok)).toHaveLength(invalid.length);
+  });
+
   it("rejects malformed passthrough conditions before use", async () => {
     const dir = await createTempDir();
     const conditions = [null, {}, { flags: [] }, { flags: [""] }, { unlessSuccessful: "yes" },

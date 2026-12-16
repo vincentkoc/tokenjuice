@@ -1178,8 +1178,7 @@ exit 0
 
 $ tokenjuice install aider --format json
 [stdout] {
-  "conventionPath": "<SANDBOX>/project/CONVENTIONS.tokenjuice.md",
-  "backupPath": "<SANDBOX>/project/CONVENTIONS.tokenjuice.md.bak"
+  "conventionPath": "<SANDBOX>/project/CONVENTIONS.tokenjuice.md"
 }
 exit 0
 
@@ -3650,8 +3649,7 @@ exit 0
 
 $ tokenjuice install continue --format json
 [stdout] {
-  "rulePath": "<SANDBOX>/project/.continue/rules/tokenjuice.md",
-  "backupPath": "<SANDBOX>/project/.continue/rules/tokenjuice.md.bak"
+  "rulePath": "<SANDBOX>/project/.continue/rules/tokenjuice.md"
 }
 exit 0
 
@@ -10371,8 +10369,7 @@ exit 0
 
 $ tokenjuice install windsurf --format json
 [stdout] {
-  "rulePath": "<SANDBOX>/project/.windsurf/rules/tokenjuice.md",
-  "backupPath": "<SANDBOX>/project/.windsurf/rules/tokenjuice.md.bak"
+  "rulePath": "<SANDBOX>/project/.windsurf/rules/tokenjuice.md"
 }
 exit 0
 

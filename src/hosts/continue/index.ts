@@ -5,7 +5,8 @@ import {
   buildTokenjuiceGuidanceBullets,
   TOKENJUICE_WRAP_COMMAND,
 } from "../shared/instruction-guidance.js";
-import { readInstructionFile, removeInstructionFile, writeInstructionFile } from "../shared/instruction-file.js";
+import { installDedicatedInstruction, uninstallDedicatedInstruction } from "../shared/dedicated-instruction.js";
+import { readInstructionFile } from "../shared/instruction-file.js";
 import {
   type PathDoctorReport,
   buildInstructionDoctorReportFields,
@@ -56,7 +57,7 @@ export async function installContinueRule(
   options: ContinueRuleOptions = {},
 ): Promise<InstallContinueRuleResult> {
   const resolvedRulePath = rulePath ?? getDefaultRulePath(options);
-  const result = await writeInstructionFile(resolvedRulePath, TOKENJUICE_CONTINUE_RULE);
+  const result = await installDedicatedInstruction(resolvedRulePath, TOKENJUICE_CONTINUE_RULE);
   return {
     rulePath: result.filePath,
     ...(result.backupPath ? { backupPath: result.backupPath } : {}),
@@ -64,7 +65,7 @@ export async function installContinueRule(
 }
 
 export async function uninstallContinueRule(rulePath = getDefaultRulePath()): Promise<UninstallContinueRuleResult> {
-  const result = await removeInstructionFile(rulePath);
+  const result = await uninstallDedicatedInstruction(rulePath, TOKENJUICE_CONTINUE_RULE);
   return { rulePath: result.filePath, removed: result.removed };
 }
 
@@ -74,7 +75,7 @@ export async function doctorContinueRule(
 ): Promise<ContinueDoctorReport> {
   const resolvedRulePath = rulePath ?? getDefaultRulePath(options);
   const existing = await readInstructionFile(resolvedRulePath);
-  if (!existing.exists) {
+  if (!existing.exists || !existing.text.includes(TOKENJUICE_CONTINUE_RULE_MARKER)) {
     return {
       rulePath: resolvedRulePath,
       ...buildInstructionDoctorReportFields({

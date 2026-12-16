@@ -5,7 +5,8 @@ import {
   buildTokenjuiceGuidanceBullets,
   TOKENJUICE_WRAP_COMMAND,
 } from "../shared/instruction-guidance.js";
-import { readInstructionFile, removeInstructionFile, writeInstructionFile } from "../shared/instruction-file.js";
+import { installDedicatedInstruction, uninstallDedicatedInstruction } from "../shared/dedicated-instruction.js";
+import { readInstructionFile } from "../shared/instruction-file.js";
 import {
   type PathDoctorReport,
   buildInstructionDoctorReportFields,
@@ -72,7 +73,7 @@ export async function installWindsurfRule(
   options: WindsurfRuleOptions = {},
 ): Promise<InstallWindsurfRuleResult> {
   const resolvedRulePath = rulePath ?? getDefaultRulePath(options);
-  const result = await writeInstructionFile(resolvedRulePath, TOKENJUICE_WINDSURF_RULE);
+  const result = await installDedicatedInstruction(resolvedRulePath, TOKENJUICE_WINDSURF_RULE);
   return {
     rulePath: result.filePath,
     ...(result.backupPath ? { backupPath: result.backupPath } : {}),
@@ -84,7 +85,7 @@ export async function uninstallWindsurfRule(
   options: WindsurfRuleOptions = {},
 ): Promise<UninstallWindsurfRuleResult> {
   const resolvedRulePath = rulePath ?? getDefaultRulePath(options);
-  const result = await removeInstructionFile(resolvedRulePath);
+  const result = await uninstallDedicatedInstruction(resolvedRulePath, TOKENJUICE_WINDSURF_RULE);
   return { rulePath: result.filePath, removed: result.removed };
 }
 
@@ -94,7 +95,7 @@ export async function doctorWindsurfRule(
 ): Promise<WindsurfDoctorReport> {
   const resolvedRulePath = rulePath ?? getDefaultRulePath(options);
   const existing = await readInstructionFile(resolvedRulePath);
-  if (!existing.exists) {
+  if (!existing.exists || !existing.text.includes(TOKENJUICE_WINDSURF_RULE_MARKER)) {
     return {
       rulePath: resolvedRulePath,
       ...buildInstructionDoctorReportFields({

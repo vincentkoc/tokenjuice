@@ -9,6 +9,7 @@
 - Summarize clean SANY parser and PlusCal translation logs. Keep semantic errors even when SANY exits successfully.
 - Keep the seed, final verdict and state counts for completed TLC searches. Preserve counterexamples and tool-mode output.
 - Keep module locations, prover availability and proof totals from `tlapm`. Preserve failed obligations and tool output.
+- Keep TLAPM locations, prover notices and totals together. Preserve Apalache predicates, bounds and output paths when summaries reach the inline limit.
 - Show the final job count for successful `lake build` runs. Keep warnings, failures and logs missing the completion message intact.
 - Shorten repeated Lean unused-variable hints and `leanchecker` replay logs. Preserve evaluated values, machine-readable output and proof diagnostics.
 - Condense repeated `lake test` compiler traces and `lake lint` notices about inactive environment linters. Preserve custom test output and unrecognized driver commands in both test and build logs.

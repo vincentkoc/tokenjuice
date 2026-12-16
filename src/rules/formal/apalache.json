@@ -35,6 +35,7 @@
     "trimEmptyEdges": true
   },
   "filters": {
+    "keepOnOverflow": ["^(?!# APALACHE version:|Total time:).+"],
     "keepPatterns": [
       "^(?:# APALACHE version:|Output directory:|Tuning:|Checker passOptions:|Type checking |Root module:|Type checker \\[|VMT constraints |The outcome is:|Checker reports |No example found|Total time:|EXITCODE:)",
       "^  > (?:Set |No invariant |No temporal property |No deadlock )",

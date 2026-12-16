@@ -23,6 +23,12 @@
     "trimEmptyEdges": true
   },
   "filters": {
+    "keepOnOverflow": [
+      "^File ",
+      "^\\[INFO\\]: All ",
+      "^Executable ",
+      "^sh: "
+    ],
     "keepPatterns": [
       "^\\[INFO\\]: All \\d+ obligations? proved\\.",
       "^File .+?, line \\d+, character \\d+ to line \\d+, character \\d+:",

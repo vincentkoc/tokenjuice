@@ -1,6 +1,6 @@
 # Qwen Code integration
 
-Qwen Code support is beta. The native session test pins Qwen Code 0.26.4.
+Qwen Code support is beta. The native session test pins Qwen Code 0.29.7.
 
 `tokenjuice install qwen-code` writes a project-local `PreToolUse` command hook
 into `.qwen/settings.json`. It wraps shell commands through `tokenjuice wrap`
@@ -14,8 +14,11 @@ tokenjuice install qwen-code
 tokenjuice doctor qwen-code
 ```
 
-Trust the project and enable hooks in Qwen Code. `disableAllHooks: true` prevents
-the hook from running. Native Windows wrapping is unsupported; run both Qwen Code
+Review and approve the exact [project hooks](https://qwenlm.github.io/qwen-code-docs/en/users/features/hooks/)
+in Qwen Code, or enable folder trust and explicitly trust the project after
+review. A healthy file check alone does not establish that the host runs the hook.
+Headless sessions can withhold project hooks without approval or explicit trust.
+`disableAllHooks: true` also prevents execution. On Windows, run both Qwen Code
 and tokenjuice inside WSL.
 
 Legacy post-tool entrypoints now return `{}` without adding context, writing
@@ -49,7 +52,7 @@ pnpm build
 node scripts/qwen-e2e.mjs /path/to/qwen
 ```
 
-The test runs the real host in a disposable trusted project against a loopback
+The test enables folder trust for a single disposable project and runs against a loopback
 OpenAI-compatible model endpoint. It compares baseline and installed sessions,
 checking listing compaction, exact file reads, Bash syntax independent of the login
 shell, raw bypass, failure output, and

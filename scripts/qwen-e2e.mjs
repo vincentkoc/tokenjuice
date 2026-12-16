@@ -53,14 +53,14 @@ function textContent(content) {
 }
 
 function commandOutput(content) {
-  const match = /\nOutput: ([\s\S]*?)\nError: /u.exec(content);
+  const match = /\nOutput \(stdout and stderr combined\): ([\s\S]*?)\nExecution Error: /u.exec(content);
   assert.ok(match, "native shell result must contain the output envelope");
   return match[1];
 }
 
 function stableRawResult(content) {
   // PTY sessions allocate a fresh process group; preserve every other byte.
-  return content.replace(/(\nError: \(none\)\nExit Code: 0\nSignal: \(none\)\nProcess Group PGID: )\d+(?=\n|$)/u, "$1<runtime-pgid>");
+  return content.replace(/(\nExecution Error: \(none\)\nExit Code: 0\nSignal: \(none\)\nProcess Group PGID: )\d+(?=\n|$)/u, "$1<runtime-pgid>");
 }
 
 const observed = new Map();
@@ -156,7 +156,7 @@ try {
   await writeFile(join(project, "exact.txt"), exact);
   await new Promise((ready) => server.listen(0, "127.0.0.1", ready));
   await writeFile(join(configDir, "settings.json"), JSON.stringify({
-    security: { auth: { selectedType: "openai", apiKey: "fixture-no-secret", baseUrl: `http://127.0.0.1:${server.address().port}/v1` } },
+    security: { folderTrust: { enabled: true }, auth: { selectedType: "openai", apiKey: "fixture-no-secret", baseUrl: `http://127.0.0.1:${server.address().port}/v1` } },
     model: { name: "fixture" },
     general: { disableAutoUpdate: true, disableUpdateNag: true },
     privacy: { usageStatisticsEnabled: false },
@@ -166,6 +166,7 @@ try {
   }));
   await writeFile(join(configDir, "trustedFolders.json"), JSON.stringify({ [project]: "TRUST_FOLDER" }));
   const version = (await run(host, ["--version"])).stdout.trim();
+  assert.equal(version, "0.29.7");
   const baseline = await session();
   const expectedEntries = new Set(Array.from({ length: 80 }, (_, index) => `fixtures/example-${index}.json`));
   for (const id of ["listing", "raw"]) {
@@ -188,7 +189,7 @@ try {
   assert.equal(stableRawResult(installed.get("raw")), stableRawResult(baseline.get("raw")), "raw bypass must preserve the native result apart from its process group ID");
   assert.ok(installed.get("failure").includes(failureOutput.trimEnd()), "model must receive all 80 failure lines");
   // Qwen displays the command actually executed, including the automatic wrapper.
-  const stableFailure = (content) => content.replace(/^Command: [^\n]*\n/u, "")
+  const stableFailure = (content) => content.replace(/^Executed Command: [^\n]*\n/u, "")
     .replace(/(\nProcess Group PGID: )\d+$/u, "$1<runtime-pgid>");
   assert.equal(stableFailure(installed.get("failure")), stableFailure(baseline.get("failure")), "failure must preserve native output/status apart from command label and process ID");
   assert.ok(installed.get("failure").includes("failure-stderr"), "model must receive failure stderr");

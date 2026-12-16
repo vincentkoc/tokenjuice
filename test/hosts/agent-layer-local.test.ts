@@ -75,11 +75,13 @@ describe("Agent Layer local instruction order", () => {
     expect(await readFile(config, "utf8")).toBe(text);
   });
 
-  it("applies project checks to the managed file even when given an explicit path", async () => {
+  it("rejects an undeclared managed file given by explicit path", async () => {
     await writeFile(config, "");
     await expect(installAgentLayerInstructions(path, { projectDir })).rejects.toThrow("unique nonnegative order");
     await expect(access(path)).rejects.toMatchObject({ code: "ENOENT" });
+  });
 
+  it("preserves a managed file given by explicit path until its declaration is removed", async () => {
     await writeFile(config, declaration);
     await installAgentLayerInstructions(path);
     const before = await readFile(path, "utf8");

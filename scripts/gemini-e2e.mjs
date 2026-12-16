@@ -73,6 +73,7 @@ const server = createServer(async (request, response) => {
       modelRequests++;
       assert.ok(modelRequests <= cases.length + 2, "host must make progress through fixture tools");
       const calls = new Map();
+      const delivered = [];
       for (const content of payload.contents ?? []) {
         for (const part of content.parts ?? []) {
           const call = part.functionCall;
@@ -86,10 +87,15 @@ const server = createServer(async (request, response) => {
           const result = part.functionResponse;
           if (result && calls.has(result.id)) {
             assert.equal(typeof result.response.output, "string", JSON.stringify(result));
-            observed.set(calls.get(result.id), result.response.output);
+            const id = calls.get(result.id);
+            delivered.push(id);
+            const value = result.response.output;
+            if (observed.has(id)) assert.equal(value, observed.get(id), "changed earlier result for " + id);
+            else observed.set(id, value);
           }
         }
       }
+      assert.deepEqual(delivered, cases.slice(0, modelRequests - 1).map((item) => item.id), "host must deliver each tool result once in order");
     }
     const next = hasExecute ? cases.find((item) => !observed.has(item.id)) : undefined;
     const parts = next
@@ -151,6 +157,7 @@ try {
     telemetry: { enabled: false },
   }));
   const version = (await run(host, ["--version"])).stdout.trim();
+  assert.equal(version, "0.74.0");
   const baseline = await session();
   const expectedEntries = new Set(Array.from({ length: 80 }, (_, index) => `fixtures/example-${index}.json`));
   for (const id of ["listing", "raw"]) {
@@ -178,7 +185,13 @@ try {
   assert.equal(withoutPgid(installed.get("failure").slice(0, -rewriteNotice.length)), withoutPgid(baseline.get("failure")), "failure must preserve native output/status apart from process ID and rewrite notice");
   assert.ok(installed.get("failure").includes("failure-stderr"), "model must receive failure stderr");
   assert.ok(installed.get("failure").includes("\nExit Code: 7\n"), "model must receive failure status");
-  process.stdout.write(`${JSON.stringify({ ok: true, host: "gemini-cli", version, modelRequestsPerSession: modelRequests, results: [...installed.keys()] }, null, 2)}\n`);
+  const removed = JSON.parse((await run(process.execPath, [cli, "uninstall", "gemini-cli", "--format", "json"])).stdout);
+  assert.equal(removed.removed, 1);
+  const uninstalled = await session();
+  for (const { id } of cases) {
+    assert.equal(withoutPgid(uninstalled.get(id)), withoutPgid(baseline.get(id)), id + " after uninstall");
+  }
+  process.stdout.write(`${JSON.stringify({ ok: true, host: "gemini-cli", version, sessions: 3, modelRequestsPerSession: modelRequests, results: [...installed.keys()] }, null, 2)}\n`);
 } finally {
   server.closeAllConnections();
   await new Promise((done) => server.close(done));

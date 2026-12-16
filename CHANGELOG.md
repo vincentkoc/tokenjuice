@@ -11,6 +11,7 @@
 - Keep module locations, prover availability and proof totals from `tlapm`. Preserve failed obligations and tool output.
 - Show the final job count for successful `lake build` runs. Keep warnings, failures and logs missing the completion message intact.
 - Shorten repeated Lean unused-variable hints and `leanchecker` replay logs. Preserve evaluated values, machine-readable output and proof diagnostics.
+- Condense repeated `lake test` compiler traces and `lake lint` notices about inactive environment linters. Preserve custom test output and unrecognized driver commands in both test and build logs.
 - Show Apalache verification bounds, predicates and output locations. Keep counterexample and solver diagnostics intact.
 - Condense passing Quint tests and successful simulations. Keep the invariants, trace statistics and reproduction seed, and preserve failing traces.
 - Summarize completed Quint checks with TLC. Preserve counterexamples, frontend diagnostics and compiled TLA+ or JSON output.

@@ -93,6 +93,8 @@ describe("rules", () => {
       "filesystem/rg-files",
       "formal/apalache",
       "formal/lake-build",
+      "formal/lake-lint",
+      "formal/lake-test",
       "formal/lean",
       "formal/leanchecker",
       "formal/pluscal",

@@ -68,6 +68,17 @@ let modelRequests = 0;
 let serverError;
 const server = createServer(async (request, response) => {
   try {
+    // 0.30 also probes a local endpoint for provider metadata.
+    if (request.method === "GET" && request.url === "/props") {
+      response.writeHead(404).end();
+      return;
+    }
+    if (request.method === "GET" && request.url === "/v1/models") {
+      response.writeHead(200, { "Content-Type": "application/json" });
+      response.end(JSON.stringify({ object: "list", data: [{ id: "fixture", object: "model", owned_by: "fixture" }] }));
+      return;
+    }
+    assert.equal(request.method, "POST");
     assert.equal(request.url, "/v1/chat/completions");
     let body = "";
     for await (const chunk of request) body += chunk;
@@ -76,7 +87,7 @@ const server = createServer(async (request, response) => {
     const hasExecute = Boolean(shellTool);
     if (hasExecute) {
       modelRequests++;
-      assert.ok(modelRequests <= cases.length + 2, "host must make progress through the fixture tools");
+      assert.ok(modelRequests <= cases.length + 1, "host must make progress through the fixture tools");
       // Follow the host's returned tool-call IDs rather than assuming fixture IDs survive.
       const calls = new Map();
       for (const message of payload.messages ?? []) {
@@ -87,10 +98,14 @@ const server = createServer(async (request, response) => {
           if (item) calls.set(call.id, item.id);
         }
       }
-      for (const message of payload.messages ?? []) {
-        if (message.role === "tool" && calls.has(message.tool_call_id)) {
-          observed.set(calls.get(message.tool_call_id), textContent(message.content));
-        }
+      const results = payload.messages.filter(message => message.role === "tool" && calls.has(message.tool_call_id));
+      const expected = cases.slice(0, modelRequests - 1).map(item => item.id);
+      assert.deepEqual(results.map(message => calls.get(message.tool_call_id)), expected, "shell results in this request");
+      for (const message of results) {
+        const id = calls.get(message.tool_call_id);
+        const text = textContent(message.content);
+        if (observed.has(id)) assert.equal(text, observed.get(id), "changed result for " + id);
+        observed.set(id, text);
       }
     }
     const next = hasExecute ? cases.find((item) => !observed.has(item.id)) : undefined;
@@ -166,7 +181,7 @@ try {
   }));
   await writeFile(join(configDir, "trustedFolders.json"), JSON.stringify({ [project]: "TRUST_FOLDER" }));
   const version = (await run(host, ["--version"])).stdout.trim();
-  assert.equal(version, "0.29.7");
+  assert.equal(version, "0.30.3");
   const baseline = await session();
   const expectedEntries = new Set(Array.from({ length: 80 }, (_, index) => `fixtures/example-${index}.json`));
   for (const id of ["listing", "raw"]) {
@@ -194,7 +209,16 @@ try {
   assert.equal(stableFailure(installed.get("failure")), stableFailure(baseline.get("failure")), "failure must preserve native output/status apart from command label and process ID");
   assert.ok(installed.get("failure").includes("failure-stderr"), "model must receive failure stderr");
   assert.ok(installed.get("failure").includes("\nExit Code: 7\n"), "model must receive failure status");
-  process.stdout.write(`${JSON.stringify({ ok: true, host: "qwen-code", version, modelRequestsPerSession: modelRequests, results: [...installed.keys()] }, null, 2)}\n`);
+  const removed = JSON.parse((await run(process.execPath, [cli, "uninstall", "qwen-code", "--format", "json"])).stdout);
+  assert.equal(removed.removed, 1);
+  const uninstalled = await session();
+  for (const { id } of cases) {
+    const stable = id === "failure"
+      ? content => content.replace(/(\nProcess Group PGID: )\d+$/u, "$1<runtime-pgid>")
+      : stableRawResult;
+    assert.equal(stable(uninstalled.get(id)), stable(baseline.get(id)), id + " after uninstall");
+  }
+  process.stdout.write(`${JSON.stringify({ ok: true, host: "qwen-code", version, sessions: 3, modelRequestsPerSession: modelRequests, results: [...installed.keys()] }, null, 2)}\n`);
 } finally {
   server.closeAllConnections();
   await new Promise((done) => server.close(done));

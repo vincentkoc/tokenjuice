@@ -174,7 +174,7 @@ try {
   await new Promise(ready => server.listen(0, "127.0.0.1", ready));
   env.OPENAI_HOST = `http://127.0.0.1:${server.address().port}`;
   const version = (await run(host, ["--version"])).stdout.trim();
-  assert.equal(version, "1.57.0");
+  assert.equal(version, "1.62.0");
   const baseline = await session(false);
   await run(process.execPath, [cli, "install", "goose"]);
   const installedHints = await readFile(join(project, ".goosehints"), "utf8");
@@ -193,8 +193,8 @@ try {
   assert.deepEqual(new Set(baseline.get("listing").trimEnd().split("\n")), new Set(Array.from({ length: 80 }, (_, i) => `fixtures/example-${i}.json`)));
   assert.match(installed.get("listing"), /80 matches/u);
   assert.ok(installed.get("listing").length < baseline.get("listing").length);
-  // Goose normalizes trailing blank lines before serializing a shell result.
-  assert.equal(baseline.get("exact"), "  exact content\r\ntrailing blanks\n");
+  // Goose 1.62 normalizes CRLF to LF and trims trailing blank lines.
+  assert.equal(baseline.get("exact"), "  exact content\ntrailing blanks\n");
   for (const results of [baseline, installed]) {
     assert.equal(results.get("exact"), baseline.get("exact"));
     assert.equal(results.get("raw"), baseline.get("listing"));

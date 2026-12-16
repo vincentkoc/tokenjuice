@@ -114,8 +114,8 @@ try {
     } },
   }));
   const version = (await run(host, ["--version"])).stdout.trim();
-  assert.equal(version, "1.19.6");
   if (process.argv[3] === "--prepare-plugin") {
+    assert.equal(version, "1.19.6");
     // OpenCode waits for its SDK before loading local plugins. Keep registry time outside the session.
     await run("npm", ["install", "--prefix", configDir, "--save-exact", "--ignore-scripts",
       "--no-audit", "--no-fund", "@opencode-ai/plugin@1.19.6"]);

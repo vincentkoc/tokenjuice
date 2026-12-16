@@ -19,7 +19,7 @@ type Declaration = "legacy" | "missing" | "invalid" | "unreadable" | "unknown-pi
 export function declarationIssue(state: Declaration): string | undefined {
   if (state === "conflicting-file") return "Resolve the conflicting filename in .agent-layer/instructions. Use the exact spelling tokenjuice.md.";
   if (state === "unknown-pin") {
-    return "Check .agent-layer/al.version before changing local instructions. Expected a pin such as 1.9.5 or v1.9.5.";
+    return "Check .agent-layer/al.version before changing local instructions. Expected a 0.x or 1.x pin such as 1.9.5 or v1.9.5.";
   }
   if (state === "unreadable") return INVALID_CONFIG;
   if (state === "missing" || state === "invalid") return MISSING_DECLARATION;
@@ -61,7 +61,7 @@ function selectsTokenjuiceFile({ selectors }: TomlTable): boolean {
 export async function localDeclaration(project: string): Promise<Declaration> {
   const root = join(project, ".agent-layer");
   const pin = (await readInstructionFile(join(root, "al.version"))).text.trim();
-  const version = /^v?(0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)$/u.exec(pin);
+  const version = /^v?([01])\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)$/u.exec(pin);
   if (!version) return "unknown-pin";
   if (await hasConflictingFile(root)) return "conflicting-file";
   if (version[1] === "0") return "legacy";

@@ -240,7 +240,7 @@ describe("Agent Layer local instruction order", () => {
     expect(await readFile(path, "utf8")).toContain("tokenjuice wrap");
   });
 
-  it.each(["", "abc", "latest", "1.x", "0.9.1 garbage"])("protects a declared file with pin %j", async (pin) => {
+  it.each(["", "abc", "latest", "1.x", "0.9.1 garbage", "2.0.0"])("protects a declared file with pin %j", async (pin) => {
     await writeFile(config, declaration);
     const version = join(projectDir, ".agent-layer", "al.version");
     await writeFile(version, "v1.9.5\n");

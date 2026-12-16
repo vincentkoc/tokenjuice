@@ -36,7 +36,8 @@ Check the generated `AGENTS.md` for `tokenjuice wrap -- <command>` and
 `tokenjuice wrap --raw -- <command>`. The latter requests raw output.
 If your project targets other clients, check their generated instructions.
 
-Tokenjuice expects a pin like `1.9.5` or `v1.9.5` in `.agent-layer/al.version`.
+Tokenjuice recognizes 0.x and 1.x release pins such as `1.9.5` and `v1.9.5`
+in `.agent-layer/al.version`. It leaves other major versions alone.
 Repair an empty or invalid pin before continuing. Tokenjuice reads the TOML and
 checks the order for the single `tokenjuice.md` selector. Tokenjuice leaves
 `config.toml` unchanged and backs up an existing instruction before replacing

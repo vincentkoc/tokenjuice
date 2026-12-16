@@ -1,4 +1,7 @@
 """Check built Python distributions and import an offline-installed wheel."""
+if not __debug__:
+    raise SystemExit("E2E verification requires Python assertions. Remove -O or -OO and unset PYTHONOPTIMIZE.")
+
 from email.parser import BytesParser
 import json
 import os

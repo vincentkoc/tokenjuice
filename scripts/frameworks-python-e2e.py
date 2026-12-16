@@ -1,4 +1,7 @@
 """Native LangChain agent and FastMCP proxy contracts; no remote model or credentials."""
+if not __debug__:
+    raise SystemExit("E2E verification requires Python assertions. Remove -O or -OO and unset PYTHONOPTIMIZE.")
+
 import asyncio
 import json
 import os

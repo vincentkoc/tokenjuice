@@ -170,7 +170,7 @@ try {
     } },
   }));
   const version = (await run(host, ["--version"])).stdout.trim();
-  assert.equal(version, "0.1.17");
+  assert.equal(version, "0.1.18");
   const baseline = await session();
   await run(process.execPath, [cli, "install", "mimo-code"]);
   const installed = await session();

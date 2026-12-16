@@ -202,7 +202,7 @@ try {
   const config = `provider add fixture --type completions --base-url http://127.0.0.1:${server.address().port}/v1 --api-key fixture-no-secret\nmodel add fixture/fixture --context-window 128000 --default-max-tokens 4096\nmodel large fixture/fixture\nmodel small fixture/fixture\npermissions allow bash view\noption provider-auto-update false\noption notifications disabled\n`;
   await writeFile(join(project, "crushrc"), config);
   const version = (await run(host, ["--version"])).stdout.trim();
-  assert.equal(version, "crush version v0.99.0");
+  assert.equal(version, "crush version v0.105.0");
   const baseline = await session("baseline", true, false, true);
   await run(process.execPath, [cli, "install", "crush"]);
   const installedSkill = await readFile(skillPath, "utf8");

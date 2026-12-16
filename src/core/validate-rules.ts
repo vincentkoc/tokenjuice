@@ -61,6 +61,20 @@ function validateMatch(value: unknown, path: string): string[] {
   if ("commandIncludesAny" in value && !isStringArray(value.commandIncludesAny)) {
     errors.push(`${path}.commandIncludesAny must be an array of strings`);
   }
+  if ("argvPrefixes" in value) {
+    if (!Array.isArray(value.argvPrefixes) || value.argvPrefixes.length === 0) {
+      errors.push(`${path}.argvPrefixes must be a non-empty array`);
+    } else {
+      value.argvPrefixes.forEach((prefix, index) => {
+        const key = `${path}.argvPrefixes[${index}]`;
+        if (!Array.isArray(prefix) || prefix.length === 0) {
+          errors.push(`${key} must be a non-empty array`);
+          return;
+        }
+        prefix.forEach((part, offset) => validateSafeString(part, `${key}[${offset}]`, errors));
+      });
+    }
+  }
   if ("argvIncludes" in value) {
     if (!Array.isArray(value.argvIncludes) || !value.argvIncludes.every(isStringArray)) {
       errors.push(`${path}.argvIncludes must be an array of string arrays`);
@@ -69,6 +83,30 @@ function validateMatch(value: unknown, path: string): string[] {
   if ("argvIncludesAny" in value) {
     if (!Array.isArray(value.argvIncludesAny) || !value.argvIncludesAny.every(isStringArray)) {
       errors.push(`${path}.argvIncludesAny must be an array of string arrays`);
+    }
+  }
+  return errors;
+}
+
+function validatePassthrough(value: unknown): string[] {
+  if (!isRecord(value) || Object.keys(value).length === 0) {
+    return ["passthrough must be a non-empty object"];
+  }
+  const errors: string[] = [];
+  for (const [key, setting] of Object.entries(value)) {
+    const path = `passthrough.${key}`;
+    if (key === "unlessSuccessful") {
+      if (typeof setting !== "boolean") errors.push(`${path} must be a boolean`);
+    } else if (key === "unlessOutputMatches") {
+      validateSafeString(setting, path, errors);
+    } else if (key === "flags" || key === "outputPatterns" || key === "unlessEveryLineMatches") {
+      if (Array.isArray(setting) && setting.length > 0) {
+        setting.forEach((item, index) => validateSafeString(item, `${path}[${index}]`, errors));
+      } else {
+        errors.push(`${path} must be a non-empty array`);
+      }
+    } else {
+      errors.push(`unknown property ${path}`);
     }
   }
   return errors;
@@ -175,6 +213,9 @@ export function validateRule(raw: unknown): ValidationResult {
     errors.push("match is required");
   } else {
     errors.push(...validateMatch(raw.match, "match"));
+  }
+  if ("passthrough" in raw) {
+    errors.push(...validatePassthrough(raw.passthrough));
   }
   if ("filters" in raw) {
     errors.push(...validateOptionalStringArrayObject(raw.filters, "filters", ["skipPatterns", "keepPatterns"]));

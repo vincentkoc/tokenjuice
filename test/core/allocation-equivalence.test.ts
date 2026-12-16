@@ -14,29 +14,29 @@ const policies = ["compact-all", "skip-all", "skip-file-content", "allow-safe-in
 // focused regression assertions; keep inspection decisions frozen separately.
 describe("allocation optimization equivalence", () => {
   it("preserves inspection decisions for every built-in fixture", async () => {
-    const hash = createHash("sha256");
+    const decisions: string[] = [];
     const fixtures = await loadBuiltinFixtures();
-    expect(fixtures).toHaveLength(136);
     for (const { fixture } of fixtures) {
       const input = fixture.input;
-      hash.update(JSON.stringify([fixture.id, isFileContentInspectionCommand(input), isRepositoryInspectionCommand(input), ...policies.map((policy) => getInspectionCommandSkipReason(input.command ?? "", policy))]));
+      decisions.push(JSON.stringify([fixture.id, isFileContentInspectionCommand(input), isRepositoryInspectionCommand(input), ...policies.map((policy) => getInspectionCommandSkipReason(input.command ?? "", policy))]));
     }
-    expect(hash.digest("hex")).toBe("ad02d962bc1d80fd3c8d0a8fdd413277ddd1ca9275917b7deb702552131b2d1c");
+    expect(decisions).toMatchSnapshot();
   });
 
   it("preserves every fixture's complete reduction at four budgets with and without omission", async () => {
-    const hash = createHash("sha256");
+    const reductions: string[] = [];
     const fixtures = await loadBuiltinFixtures();
     const rules = await loadBuiltinRules();
     for (const { fixture } of fixtures) {
+      const hash = createHash("sha256");
       for (const maxInlineChars of [0, 80, 1200, 5000]) {
         for (const noOmit of [false, true]) {
           hash.update(JSON.stringify([fixture.id, maxInlineChars, noOmit, await reduceExecutionWithRules(fixture.input, rules, { maxInlineChars, noOmit, trace: true, recordStats: false })]));
         }
       }
+      reductions.push(`${fixture.id} ${hash.digest("hex")}`);
     }
-    // Make/Docker unknown causes stay raw; also includes the test-wrapper counter change from main.
-    expect(hash.digest("hex")).toBe("d1bd238ccdf55967dee692fc69fe188260c48aecd71bc5dde7844427100839da");
+    expect(reductions).toMatchSnapshot();
   });
 
   it("preserves compound command decisions from before the optimization", () => {

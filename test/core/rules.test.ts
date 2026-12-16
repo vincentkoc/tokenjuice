@@ -109,6 +109,8 @@ describe("rules", () => {
       "lint/eslint",
       "lint/oxlint",
       "lint/prettier-check",
+      "lint/ruff",
+      "lint/ty",
       "media/ffmpeg",
       "media/mediainfo",
       "network/curl",

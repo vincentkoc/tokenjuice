@@ -1,0 +1,16 @@
+{
+  "id": "lint-ty-basic",
+  "ruleId": "lint/ty",
+  "input": {
+    "toolName": "exec",
+    "command": "ty check -v src",
+    "combinedText": "INFO Defaulting to python-platform `linux`\nINFO Python version: Python 3.14, platform: linux\nINFO Indexed 12 file(s) in 0.006s\nAll checks passed!\n",
+    "exitCode": 0
+  },
+  "expect": {
+    "matchedReducer": "lint/ty",
+    "family": "ty",
+    "contains": ["All checks passed!", "Python 3.14"],
+    "excludes": ["INFO Indexed", "Defaulting to"]
+  }
+}

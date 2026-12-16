@@ -1,0 +1,16 @@
+{
+  "id": "lint-ruff-basic",
+  "ruleId": "lint/ruff",
+  "input": {
+    "toolName": "exec",
+    "command": "uv run ruff check -v src",
+    "combinedText": "[2026-01-01][12:00:01][ruff::resolve][DEBUG] Using Ruff default settings\n[2026-01-01][12:00:01][ruff::commands::check][DEBUG] Checked 12 files in: 1.3ms\nAll checks passed!\n",
+    "exitCode": 0
+  },
+  "expect": {
+    "matchedReducer": "lint/ruff",
+    "family": "ruff",
+    "contains": ["All checks passed!"],
+    "excludes": ["DEBUG", "1.3ms"]
+  }
+}

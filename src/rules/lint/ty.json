@@ -1,0 +1,40 @@
+{
+  "id": "lint/ty",
+  "family": "ty",
+  "description": "Keep ty's verdict and Python platform while removing indexing chatter from clean checks.",
+  "match": {
+    "toolNames": ["exec"],
+    "argvPrefixes": [
+      ["ty", "check"],
+      ["uv", "run", "ty", "check"],
+      ["uvx", "ty", "check"]
+    ]
+  },
+  "passthrough": {
+    "unlessSuccessful": true,
+    "unlessOutputMatches": "^All checks passed!$",
+    "flags": [
+      "--output-format",
+      "--output-file",
+      "--watch",
+      "--exit-zero",
+      "--show-settings",
+      "--stats"
+    ],
+    "unlessEveryLineMatches": [
+      "INFO (?:Defaulting to python-platform |Python version: |Indexed |Checking ).+",
+      "All checks passed!"
+    ]
+  },
+  "transforms": {
+    "stripAnsi": true,
+    "trimEmptyEdges": true
+  },
+  "filters": {
+    "skipPatterns": ["^INFO (?:Defaulting to python-platform |Indexed |Checking )"]
+  },
+  "summarize": {
+    "head": 4,
+    "tail": 4
+  }
+}

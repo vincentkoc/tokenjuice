@@ -2,14 +2,17 @@
 
 ## Unreleased
 
-- Show the final job count for successful `lake build` runs. Keep warnings, failures and logs missing the completion message intact.
+- Preserve verified OMP 19 timing notices when compacting successful Bash results and leave incomplete output untouched.
 - List available hosts and aliases from the CLI registries, including Empryo and SoulForge. Keep retired hooks visible for diagnosis and removal only.
+- Match Java main classes and runnable JAR names in rules. Count `argv0` aliases once so a generic executable list cannot outweigh a specific launch target.
+- Show the final job count for successful `lake build` runs. Keep warnings, failures and logs missing the completion message intact.
 - Read current Codex hook segments in the log analyzer, flag partial data and add `--hooks-only` for audits without session access.
 - Restore OpenCode V2.5 compaction for successful foreground shell results while preserving exit status, timing, incomplete output and failures.
 - Let rules keep complete results for machine-readable flags, failed or partial runs, missing completion messages and unexpected lines in otherwise successful logs.
 - Count only emitted Codex rewrites toward net character savings in the log analyzer, and report events without usable sizes separately.
 - Use the same command family in the Codex last-event snapshot and history, omitting the full shell command from both.
 - Keep command arguments out of artifact statistics, including the command selected during rule matching.
+- Keep unchanged stderr output byte-for-byte in `wrap`, including the original line ending, and measure the text actually emitted.
 - Preserve `wrap --raw` and `wrap --full` in post-tool hooks when a local build runs from `dist/cli/main.js` in a differently named checkout.
 - Match exact command prefixes with `argvPrefixes` in built-in, project and user rules, including nested subcommands such as `uv run ruff check`.
 - Add beta Tuanjie Codely CLI `BeforeTool` wrapping for shell commands, with installer, diagnostics and removal support.

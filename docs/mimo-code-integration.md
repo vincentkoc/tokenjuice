@@ -37,10 +37,10 @@ retains unrelated metadata. Compactor errors leave the result unchanged.
 ## Verification boundary
 
 The API and discovery paths were checked against
-[MiMo Code source at 5a538cb](https://github.com/XiaomiMiMo/MiMo-Code/tree/5a538cb4f97b9c4c8eb09a845ec06c1e5f1f3e8f):
-[file hook loader](https://github.com/XiaomiMiMo/MiMo-Code/blob/5a538cb4f97b9c4c8eb09a845ec06c1e5f1f3e8f/packages/cli/src/plugin/index.ts),
-[Bash result metadata](https://github.com/XiaomiMiMo/MiMo-Code/blob/5a538cb4f97b9c4c8eb09a845ec06c1e5f1f3e8f/packages/cli/src/tool/bash.ts),
-and [config paths](https://github.com/XiaomiMiMo/MiMo-Code/blob/5a538cb4f97b9c4c8eb09a845ec06c1e5f1f3e8f/packages/shared/src/global.ts).
+[MiMo Code source at c76be68](https://github.com/XiaomiMiMo/MiMo-Code/tree/c76be68bc47877aa923f20953328c97db731623d):
+[file hook loader](https://github.com/XiaomiMiMo/MiMo-Code/blob/c76be68bc47877aa923f20953328c97db731623d/packages/cli/src/plugin/index.ts),
+[Bash result metadata](https://github.com/XiaomiMiMo/MiMo-Code/blob/c76be68bc47877aa923f20953328c97db731623d/packages/cli/src/tool/bash.ts),
+and [config paths](https://github.com/XiaomiMiMo/MiMo-Code/blob/c76be68bc47877aa923f20953328c97db731623d/packages/shared/src/global.ts).
 Unit and installed-file tests cover lifecycle, object exports, coherent output,
 and failure/raw/exact-read preservation.
 
@@ -51,8 +51,8 @@ pnpm build
 node scripts/mimo-e2e.mjs /path/to/mimo
 ```
 
-The [native fixture](../scripts/mimo-e2e.mjs) passed with the official
-**MiMo Code 0.1.17 Linux x64** executable in
+The [native fixture](../scripts/mimo-e2e.mjs) pins **MiMo Code 0.1.18**.
+It passed on macOS arm64. The previous 0.1.17 Linux x64 result is available in
 [CI](https://github.com/vincentkoc/tokenjuice/actions/runs/43574059537/job/132384593948).
 CI checks the release archive's SHA-256 before execution. Baseline, installed
 and uninstalled sessions use an isolated home, config directory and Git

@@ -46,8 +46,17 @@ const cases = [
 let observed = new Map();
 let requests = 0;
 let serverError;
+const discoveryRoutes = new Set([
+  "/v1/models", "/", "/.well-known/serviceinfo", "/live", "/v1/cluster/auth", "/v1/system/info", "/version",
+]);
 const server = createServer(async (request, response) => {
   try {
+    // OMP probes custom providers before the first completion. This server has no model catalog.
+    if (request.method === "GET" && discoveryRoutes.has(request.url)) {
+      response.writeHead(404).end();
+      return;
+    }
+    assert.equal(request.method, "POST");
     assert.equal(request.url, "/v1/chat/completions");
     let body = "";
     for await (const chunk of request) body += chunk;
@@ -84,6 +93,12 @@ function text(content) {
     assert.equal(block.type, "text");
     return block.text;
   }).join("\n");
+}
+
+function timingFooter(details) {
+  if (!details.wallTimeNoticeEmitted) return "";
+  assert.ok(Number.isFinite(details.wallTimeMs) && details.wallTimeMs >= 1000);
+  return `\n\n[took ${(details.wallTimeMs / 1000).toFixed(2)}s]`;
 }
 
 async function readEvents(path) {
@@ -128,6 +143,8 @@ async function session(label, compacted, baseline) {
   const listing = text(observed.get("listing"));
   const nativeListing = before.find((event) => event.toolCallId === "listing");
   assert.ok(nativeListing.details.trace && typeof nativeListing.details.trace === "object", `${label}: exercise a real native replay trace`);
+  assert.equal(listing, text(after.find((event) => event.toolCallId === "listing").content));
+  assert.ok(listing.endsWith(timingFooter(nativeListing.details)));
   if (compacted) {
     assert.ok(listing.includes("tokenjuice"), `${label}: native package must compact model-visible output`);
     assert.ok(listing.length < text(nativeListing.content).length);
@@ -141,9 +158,14 @@ async function session(label, compacted, baseline) {
     assert.deepEqual(final.content, raw.content, `${label}: preserve native ${id} result bytes`);
     assert.equal(text(observed.get(id)), text(final.content), `${label}: model must receive native ${id} output`);
   }
-  if (baseline) {
-    assert.equal(text(observed.get("exact")), baseline.exact, `${label}: exact read must match unhooked session`);
-    assert.equal(text(observed.get("raw")), baseline.raw, `${label}: explicit raw must match unhooked session`);
+  // Only compare across runs after verifying the complete, unmodified native result above.
+  const outputs = {};
+  for (const id of ["exact", "raw"]) {
+    const footer = timingFooter(before.find((event) => event.toolCallId === id).details);
+    const value = text(observed.get(id));
+    assert.ok(value.endsWith(footer), `${label}: preserve native ${id} duration`);
+    outputs[id] = value.slice(0, value.length - footer.length);
+    if (baseline) assert.equal(outputs[id], baseline[id], `${label}: ${id} must match unhooked session`);
   }
   const failure = text(observed.get("failure"));
   for (let index = 0; index < 80; index++) assert.ok(failure.includes(`failure-${index}\n`));
@@ -153,7 +175,7 @@ async function session(label, compacted, baseline) {
   assert.equal(failed.details.exitCode, 7);
   assert.ok(session.stdout.includes("tool_execution_end"), "native CLI must emit execution events");
   process.stdout.write(`native OMP ${label}: model-visible output and metadata passed\n`);
-  return { exact: text(observed.get("exact")), raw: text(observed.get("raw")) };
+  return outputs;
 }
 
 try {

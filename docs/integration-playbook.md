@@ -211,6 +211,34 @@ also need evidence that the host loads the file and uses `tokenjuice wrap`.
 Record missing credentials or unavailable hosts as unverified; a passing doctor
 or a generated config snapshot cannot substitute for this evidence.
 
+### OpenClaw plugin acceptance
+
+Use the same OpenClaw and `@openclaw/tokenjuice` release for both inputs.
+Run this from a built checkout with Node 26.12.1 or a newer supported version.
+Keep native optional dependencies installed for your platform.
+
+```sh
+(
+  set -eu
+  fixture=$(mktemp -d)
+  trap 'rm -rf "$fixture"' EXIT
+  npm install --prefix "$fixture" --ignore-scripts --include=optional --no-audit --no-fund \
+    openclaw@2026.12.12 @openclaw/tokenjuice@2026.12.12
+  node scripts/openclaw-e2e.mjs "$fixture/node_modules/openclaw/openclaw.mjs" \
+    "$fixture/node_modules/@openclaw/tokenjuice"
+)
+```
+
+The fixture stages the published middleware with the checkout's built library
+in a disposable home. Two `openclaw agent exec` sessions use the same loopback
+model, commands and workspace. The plugin is disabled in the first session and
+enabled in the second. The next model request must contain a shorter 80-file
+listing and the same exact read, raw output and exit-7 failure as the baseline.
+
+This exercises local plugin loading through `plugins.load.paths` and direct
+shell execution. Gateway installation, hosted providers and native Codex
+shell tools are outside this check.
+
 ### Gemini CLI session acceptance
 
 `node scripts/gemini-e2e.mjs /path/to/gemini` runs native Gemini CLI 0.73.0
@@ -267,8 +295,8 @@ an unsupported `{ id, setup }` object; doctor reports that older format as a war
 
 ### oh-my-pi session acceptance
 
-`node scripts/omp-e2e.mjs /path/to/bun /path/to/omp/dist/cli.js` runs OMP 18.20.0
-with Bun 1.4.4 against a loopback model endpoint. It uses the native plugin
+`node scripts/omp-e2e.mjs /path/to/bun /path/to/omp/dist/cli.js` runs OMP 19.4.9
+with Bun 1.4.5 against a loopback model endpoint. It uses the native plugin
 manager to link the built package, check it, disable, re-enable and uninstall it.
 Fresh sessions verify noisy compaction, exact/raw output and complete exit-7
 failures in follow-up model requests. Observer extensions verify unchanged
@@ -278,7 +306,7 @@ See the [OMP guide](omp-integration.md) for the supported scope.
 
 ### MiMo Code session acceptance
 
-`node scripts/mimo-e2e.mjs /path/to/mimo` runs native MiMo Code 0.1.17 with an
+`node scripts/mimo-e2e.mjs /path/to/mimo` runs native MiMo Code 0.1.18 with an
 isolated home, config directory and Git workspace. CI verifies the official
 Linux x64 archive digest. A loopback OpenAI-compatible endpoint requests fixed
 Bash commands in baseline, installed and uninstalled sessions. Assertions check

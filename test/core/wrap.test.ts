@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { getArtifact, listArtifactMetadata, listArtifacts, runWrappedCommand } from "../../src/index.js";
 import { WRAP_AUTHORITATIVE_FOOTER, WRAP_RECOVERY_HINT } from "../../src/core/compaction-metadata.js";
-import { countTextChars } from "../../src/core/text.js";
+import { countTextChars, stripAnsi } from "../../src/core/text.js";
 
 const tempDirs: string[] = [];
 
@@ -108,6 +108,28 @@ describe("runWrappedCommand", () => {
     } finally {
       write.mockRestore();
     }
+  });
+
+  it("keeps unchanged stderr bytes and statistics when a machine-readable Git command fails", async () => {
+    const storeDir = await createTempDir();
+    const wrapped = await runWrappedCommand([
+      "git", "-C", join(storeDir, "missing"), "ls-files", "-z",
+    ], { includeCompactionNotice: true, storeDir, recordStats: true });
+    expect(wrapped.exitCode).not.toBe(0);
+    expect(wrapped.stdout).toBe("");
+    expect(wrapped.stderr.length).toBeGreaterThan(0);
+    expect(wrapped.result.inlineText).toBe(wrapped.stderr);
+    expect(wrapped.result.stats.ratio).toBe(1);
+    const [entry] = await listArtifactMetadata(storeDir);
+    expect(entry?.metadata.reducedChars).toBe(countTextChars(stripAnsi(wrapped.stderr)));
+  });
+
+  it("preserves an unterminated stderr message when it needs no reduction", async () => {
+    const wrapped = await runWrappedCommand([
+      process.execPath, "-e", "process.stderr.write('status')",
+    ], { includeCompactionNotice: true, recordStats: false });
+    expect(wrapped.result.inlineText).toBe("status");
+    expect(wrapped.result.stats.ratio).toBe(1);
   });
 
   it("measures both separately emitted failure streams when the combined capture is capped", async () => {

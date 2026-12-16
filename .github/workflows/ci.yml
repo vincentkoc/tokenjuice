@@ -9,6 +9,11 @@ on:
   schedule:
     - cron: "0 1 * * 1"
 
+# Keep explicit reruns and non-PR events independent.
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.run_attempt == '1' && github.event.pull_request.number || format('run-{0}', github.run_id) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' && github.run_attempt == '1' }}
+
 permissions:
   contents: read
 
@@ -133,8 +138,8 @@ jobs:
 
       - name: Extract pinned MiMo Code host
         run: |
-          curl --fail --location --retry 3 --output "$RUNNER_TEMP/mimo.tar.gz" https://github.com/XiaomiMiMo/MiMo-Code/releases/download/v0.1.17/mimocode-linux-x64.tar.gz
-          printf '%s  %s\n' 0e08c70e20a67995f0da7ed32af28a8f3621e7269213db6f29fd26cb64cd52b0 "$RUNNER_TEMP/mimo.tar.gz" | sha256sum --check --status
+          curl --fail --location --retry 3 --output "$RUNNER_TEMP/mimo.tar.gz" https://github.com/XiaomiMiMo/MiMo-Code/releases/download/v0.1.18/mimocode-linux-x64.tar.gz
+          printf '%s  %s\n' 89774d40aa5b9c298b2532781a9f682b895663534ef8943f93471e436a3ad854 "$RUNNER_TEMP/mimo.tar.gz" | sha256sum --check --status
           mkdir -p "$RUNNER_TEMP/tokenjuice-mimo"
           tar -xzf "$RUNNER_TEMP/mimo.tar.gz" -C "$RUNNER_TEMP/tokenjuice-mimo"
 
@@ -195,13 +200,16 @@ jobs:
         run: pnpm build
       - name: Install pinned MiniMax Code host
         run: |
-          curl --fail --location --retry 3 --output "$RUNNER_TEMP/minimax-code.tgz" https://github.com/MiniMax-AI/minimax-code/releases/download/v0.7.2/minimax-code-0.7.2.tar.gz
-          printf '%s  %s\n' aa055b696945286cbab62f8b748835de1428e4d08a598bbf5de4c8a5de71f4e4 "$RUNNER_TEMP/minimax-code.tgz" | sha256sum --check --status
+          curl --fail --location --retry 3 --output "$RUNNER_TEMP/minimax-code.tgz" https://github.com/MiniMax-AI/minimax-code/releases/download/v0.8.5/minimax-code-0.8.5.tar.gz
+          printf '%s  %s\n' d3704f09973bfb3504c6272a6f9370cf61bf22d1086e9500f2b20fcba8594e4f "$RUNNER_TEMP/minimax-code.tgz" | sha256sum --check --status
           mkdir -p "$RUNNER_TEMP/tokenjuice-minimax"
           printf '%s\n' '{"private":true,"allowScripts":{"better-sqlite3":true,"protobufjs":false}}' > "$RUNNER_TEMP/tokenjuice-minimax/package.json"
           npm install --prefix "$RUNNER_TEMP/tokenjuice-minimax" --ignore-scripts=false --no-audit --no-fund "$RUNNER_TEMP/minimax-code.tgz"
       - name: Verify native MiniMax plugin lifecycle and model-visible results
-        run: node scripts/minimax-e2e.mjs "$RUNNER_TEMP/tokenjuice-minimax/node_modules/.bin/mcode"
+        run: |
+          mcode="$RUNNER_TEMP/tokenjuice-minimax/node_modules/.bin/mcode"
+          node scripts/minimax-e2e.mjs "$mcode"
+          node scripts/minimax-e2e.mjs "$mcode" --no-ptc
 
   openhanako-native:
     runs-on: ubuntu-latest
@@ -531,7 +539,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
       - name: Install pinned OMP and Bun runtime
-        run: npm install --prefix "$RUNNER_TEMP/tokenjuice-omp" --ignore-scripts --no-audit --no-fund @oven/bun-linux-x64@1.4.4 @oh-my-pi/pi-coding-agent@18.20.0
+        run: npm install --prefix "$RUNNER_TEMP/tokenjuice-omp" --ignore-scripts --no-audit --no-fund @oven/bun-linux-x64@1.4.5 @oh-my-pi/pi-coding-agent@19.4.9
       - name: Verify native OMP package lifecycle and model-visible output
         run: node scripts/omp-e2e.mjs "$RUNNER_TEMP/tokenjuice-omp/node_modules/@oven/bun-linux-x64/bin/bun" "$RUNNER_TEMP/tokenjuice-omp/node_modules/@oh-my-pi/pi-coding-agent/dist/cli.js"
 

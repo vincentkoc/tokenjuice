@@ -136,7 +136,7 @@ A passing doctor check confirms managed configuration, not host loading or model
 | — | [miniQ](docs/miniq-integration.md) | Guidance skill | `tokenjuice install miniq` | Project `.miniq/skills`; live discovery and execution unverified |
 | <img width="48" height="48" src="docs/logos/mini-swe-agent.png" alt="mini-SWE-agent" /> | [mini-SWE-agent](docs/mini-swe-agent-integration.md) | Guidance | `tokenjuice install mini-swe-agent` | `.mini-swe-agent/tokenjuice.yaml` |
 | — | [MiniMax Code](docs/minimax-code-integration.md) | Native plugin / pre-tool wrapping | Copy the packaged plugin into the active local catalog, then `mcode plugin enable tokenjuice@local` | Foreground Bash; native loading and model delivery unqualified |
-| — | [MiMo Code](docs/mimo-code-integration.md) | Result replacement (beta) | `tokenjuice install mimo-code` | Native file hook; Linux x64 CLI `0.1.17` verified |
+| — | [MiMo Code](docs/mimo-code-integration.md) | Result replacement (beta) | `tokenjuice install mimo-code` | Native file hook; CLI `0.1.18` loopback fixture |
 | <img width="48" height="48" src="docs/logos/mistral-vibe.png" alt="Mistral Vibe" /> | [Mistral Vibe](docs/mistral-vibe-integration.md) | Guidance | `tokenjuice install mistral-vibe` | `AGENTS.md` |
 | — | [Muse Code](docs/muse-code-integration.md) | Guidance | `tokenjuice install muse-code` | project skill at `.agents/skills/tokenjuice/SKILL.md`; native discovery pending |
 | <img width="48" height="48" src="docs/logos/mux-xum.png" alt="Mux / Xum" /> | [Mux / Xum](docs/mux-integration.md) | Explicit wrapping | `tokenjuice wrap -- <command>` | [Automatic hook retired](docs/mux-integration.md) |

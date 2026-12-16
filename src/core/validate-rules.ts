@@ -49,6 +49,26 @@ function validateMatch(value: unknown, path: string): string[] {
   if ("toolNames" in value && !isStringArray(value.toolNames)) {
     errors.push(`${path}.toolNames must be an array of strings`);
   }
+  if ("java" in value) {
+    const java = value.java;
+    if (!isRecord(java) || Object.keys(java).length === 0) {
+      errors.push(`${path}.java must specify mainClasses or jarNames`);
+    } else {
+      for (const [key, names] of Object.entries(java)) {
+        if (key !== "mainClasses" && key !== "jarNames") {
+          errors.push(`${path}.java has unknown key ${key}`);
+        } else if (!isStringArray(names) || names.length === 0) {
+          errors.push(`${path}.java.${key} must be a non-empty array of names`);
+        } else {
+          names.forEach((name, index) => {
+            const item = `${path}.java.${key}[${index}]`;
+            validateSafeString(name, item, errors);
+            if (/[\\/]/u.test(name)) errors.push(`${item} must be a name without a path`);
+          });
+        }
+      }
+    }
+  }
   if ("argv0" in value && !isStringArray(value.argv0)) {
     errors.push(`${path}.argv0 must be an array of strings`);
   }

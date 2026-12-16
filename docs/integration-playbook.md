@@ -248,12 +248,15 @@ remote provider availability and model reasoning quality remain outside this tes
 ### OpenCode session acceptance
 
 `node scripts/opencode-e2e.mjs /path/to/opencode` runs the real host with an
-installed plugin and disposable home/workspace. CI pins OpenCode 1.19.5. A
+installed plugin and disposable home/workspace. CI pins OpenCode 1.19.6. A
 loopback OpenAI-compatible fixture endpoint requests real bash commands and
 checks the tool results in the host's next model request: listing compaction,
 exact file bytes, raw bypass, and failing-command output and exit status.
 The host model endpoint is local; no model credentials are passed through.
-OpenCode may install its own plugin SDK dependencies during startup.
+CI passes `--prepare-plugin` after the executable path. This installs the
+matching `@opencode-ai/plugin` SDK with npm lifecycle scripts disabled in the
+disposable configuration directory before starting the timed session.
+Without that flag OpenCode handles the SDK installation during startup.
 
 This test covers host discovery, plugin initialization, shell execution, and
 model-visible delivery. It does not validate remote model-provider availability

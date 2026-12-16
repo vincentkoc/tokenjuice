@@ -608,10 +608,10 @@ jobs:
         run: node scripts/qwen-e2e.mjs "$RUNNER_TEMP/tokenjuice-qwen/node_modules/@qwen-code/qwen-code/cli-entry.js"
 
       - name: Install pinned OpenCode host
-        run: npm install --prefix "$RUNNER_TEMP/tokenjuice-opencode" --ignore-scripts --no-audit --no-fund opencode-linux-x64@1.19.5
+        run: npm install --prefix "$RUNNER_TEMP/tokenjuice-opencode" --ignore-scripts --no-audit --no-fund opencode-linux-x64@1.19.6
 
       - name: Verify OpenCode model-visible tool results
-        run: node scripts/opencode-e2e.mjs "$RUNNER_TEMP/tokenjuice-opencode/node_modules/opencode-linux-x64/bin/opencode"
+        run: node scripts/opencode-e2e.mjs "$RUNNER_TEMP/tokenjuice-opencode/node_modules/opencode-linux-x64/bin/opencode" --prepare-plugin
 
       - name: Install pinned OpenCode V2 host
         run: npm install --prefix "$RUNNER_TEMP/tokenjuice-opencode-v2" --ignore-scripts --no-audit --no-fund @opencode/cli-linux-x64@2.5.0

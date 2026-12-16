@@ -116,7 +116,7 @@ CLI compatibility; they are not E2E evidence.
 | [`stagewise`](stagewise-integration.md) | [File contract](../test/hosts/stagewise.test.ts) | Unqualified; see guide. |
 | [`muse-code`](muse-code-integration.md) | [File contract](../test/hosts/muse-code.test.ts) | Unqualified; project skill guidance only. |
 | [`mux`](mux-integration.md) | [Native fixture](../scripts/mux-e2e.mjs) | Explicit wrapping qualified; automatic additive hook retired. |
-| [`nanobot`](nanobot-integration.md) | Workspace skill lifecycle and CLI contracts. | Native nanobot session and model-visible execution remain unqualified. |
+| [`nanobot`](nanobot-integration.md) | Workspace skill lifecycle and CLI contracts. | [Native 0.5.1 CLI fixture](../scripts/nanobot-e2e.mjs) checks discovery, skill reads, next-request shell output and removal. Live model adherence remains unqualified. |
 | [`novakit`](novakit-integration.md) | [File contract](../test/hosts/novakit.test.ts) | Unqualified; see guide. |
 | [`knowns`](knowns-integration.md) | [File contract](../test/hosts/knowns.test.ts) | Unqualified; see guide. |
 | [`ona`](ona-integration.md) | [File contract](../test/hosts/ona.test.ts) | Unqualified; see guide. |

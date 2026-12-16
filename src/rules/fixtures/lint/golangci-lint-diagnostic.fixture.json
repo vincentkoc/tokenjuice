@@ -1,0 +1,15 @@
+{
+  "id": "lint-golangci-lint-diagnostic",
+  "ruleId": "lint/golangci-lint",
+  "input": {
+    "toolName": "exec",
+    "command": "golangci-lint run --issues-exit-code=0 ./...",
+    "combinedText": "demo/bad.go:2:6: func unused is unused (unused)\nfunc unused(x int) int {return x+x}\n     ^\n1 issues:\n* unused: 1\n",
+    "exitCode": 0
+  },
+  "expect": {
+    "matchedReducer": "lint/golangci-lint",
+    "family": "golangci-lint",
+    "inlineText": "demo/bad.go:2:6: func unused is unused (unused)\nfunc unused(x int) int {return x+x}\n     ^\n1 issues:\n* unused: 1\n"
+  }
+}

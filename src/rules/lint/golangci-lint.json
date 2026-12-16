@@ -1,0 +1,49 @@
+{
+  "id": "lint/golangci-lint",
+  "family": "golangci-lint",
+  "description": "Keep the active linters, clean result and elapsed time from verbose golangci-lint runs.",
+  "match": {
+    "toolNames": ["exec"],
+    "argvPrefixes": [
+      ["golangci-lint", "run"],
+      ["golangci-lint", "-v", "run"],
+      ["golangci-lint", "--verbose", "run"]
+    ]
+  },
+  "passthrough": {
+    "unlessSuccessful": true,
+    "unlessOutputMatches": "^0 issues\\.$",
+    "flags": [
+      "--fix",
+      "--issues-exit-code",
+      "--out-format",
+      "--print-issued-lines",
+      "--output.json.path",
+      "--output.tab.path",
+      "--output.html.path",
+      "--output.teamcity.path",
+      "--output.checkstyle.path",
+      "--output.junit-xml.path",
+      "--output.sarif.path",
+      "--output.code-climate.path"
+    ],
+    "unlessEveryLineMatches": [
+      "level=info msg=\"(?:golangci-lint has version |\\[(?:config_reader|goenv|lintersdb|loader|runner(?:/\\S+)?|linters_context/\\S+)\\] |File cache stats: |Memory: |Execution took ).+\"",
+      "0 issues\\."
+    ]
+  },
+  "transforms": {
+    "stripAnsi": true,
+    "trimEmptyEdges": true
+  },
+  "filters": {
+    "keepPatterns": [
+      "^level=info msg=\"(?:golangci-lint has version |\\[lintersdb\\] Active |Execution took )",
+      "^0 issues\\.$"
+    ]
+  },
+  "summarize": {
+    "head": 4,
+    "tail": 4
+  }
+}

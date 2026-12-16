@@ -22,9 +22,26 @@ tokenjuice doctor deepagents
 - The only documented escape hatch is `tokenjuice wrap --raw -- <command>`.
 - Existing `.deepagents/AGENTS.md` content is backed up before install and preserved around the tokenjuice block.
 
-## Current beta caveat
+## Check the agent graph
 
-Deep Agents Code project instructions are prompt guidance, not command hooks.
-This integration does not intercept shell output; it gives Deep Agents Code a
-stable project instruction to follow when it decides how to run terminal
-commands.
+Deep Agents Code reads the TokenJuice block alongside the project’s root
+`AGENTS.md`. The agent chooses whether to wrap a command. An unwrapped command
+still returns the host’s ordinary result.
+
+Build TokenJuice, then run the check from this repository with Python 3.14
+and [uv](https://docs.astral.sh/uv/).
+
+```sh
+pnpm build
+uv run --no-project --python 3.14 --with deepagents-code==0.2.26 --with deepagents==0.7.51 python scripts/deepagents-e2e.py
+```
+
+The fixture calls the package’s `create_cli_agent` in a disposable project.
+A scripted model uses an in-memory HTTP transport. The fixture checks the
+next request after direct and wrapped listings, a raw listing, a text read
+and a missing file. The host normalizes CRLF to LF. Both failures keep the
+status and stderr. Uninstall removes the guidance and preserves the root
+instructions.
+
+This check covers the in-process agent and its shell tool. The separate
+LangGraph server, interactive terminal and hosted models remain unverified.

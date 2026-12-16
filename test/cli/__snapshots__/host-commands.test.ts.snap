@@ -7076,6 +7076,79 @@ exit 0
 "
 `;
 
+exports[`host CLI commands > install, doctor, and uninstall mister-morph 1`] = `
+"$ tokenjuice doctor mister-morph
+[stdout] skill path: <SANDBOX>/home/skills/tokenjuice/SKILL.md
+[stdout] health: disabled
+[stdout] issues:
+[stdout] - tokenjuice Mister Morph skill is not installed
+[stdout] advisories:
+[stdout] - Mister Morph support is a guidance skill. Doctor checks the file, not live skill discovery or execution. Enable Bash and select this skill with --skill tokenjuice or $tokenjuice. Custom skill roots require an explicit path.
+[stdout] repair: tokenjuice install mister-morph
+exit 0
+
+$ tokenjuice install mister-morph
+[stdout] success: mister-morph skill installed successfully
+
+  Skill : <SANDBOX>/home/skills/tokenjuice/SKILL.md
+  Beta  : guidance skill; verify discovery and execution inside Mister Morph
+  Verify: tokenjuice doctor mister-morph
+exit 0
+
+$ tokenjuice doctor mister-morph
+[stdout] skill path: <SANDBOX>/home/skills/tokenjuice/SKILL.md
+[stdout] health: ok
+[stdout] advisories:
+[stdout] - Mister Morph support is a guidance skill. Doctor checks the file, not live skill discovery or execution. Enable Bash and select this skill with --skill tokenjuice or $tokenjuice. Custom skill roots require an explicit path.
+[stdout] repair: tokenjuice install mister-morph
+exit 0
+
+$ tokenjuice doctor mister-morph --format json
+[stdout] {
+  "skillPath": "<SANDBOX>/home/skills/tokenjuice/SKILL.md",
+  "fixCommand": "tokenjuice install mister-morph",
+  "advisories": [
+    "Mister Morph support is a guidance skill. Doctor checks the file, not live skill discovery or execution. Enable Bash and select this skill with --skill tokenjuice or $tokenjuice. Custom skill roots require an explicit path."
+  ],
+  "checkedPaths": [
+    "<SANDBOX>/home/skills/tokenjuice/SKILL.md"
+  ],
+  "missingPaths": [],
+  "status": "ok",
+  "issues": []
+}
+exit 0
+
+$ tokenjuice install mister-morph --format json
+[stdout] {
+  "skillPath": "<SANDBOX>/home/skills/tokenjuice/SKILL.md"
+}
+exit 0
+
+$ tokenjuice uninstall mister-morph
+[stdout] removed mister-morph skill: yes
+[stdout] skill path: <SANDBOX>/home/skills/tokenjuice/SKILL.md
+exit 0
+
+$ tokenjuice uninstall mister-morph --format json
+[stdout] {
+  "skillPath": "<SANDBOX>/home/skills/tokenjuice/SKILL.md",
+  "removed": false
+}
+exit 0
+
+$ tokenjuice doctor mister-morph
+[stdout] skill path: <SANDBOX>/home/skills/tokenjuice/SKILL.md
+[stdout] health: disabled
+[stdout] issues:
+[stdout] - tokenjuice Mister Morph skill is not installed
+[stdout] advisories:
+[stdout] - Mister Morph support is a guidance skill. Doctor checks the file, not live skill discovery or execution. Enable Bash and select this skill with --skill tokenjuice or $tokenjuice. Custom skill roots require an explicit path.
+[stdout] repair: tokenjuice install mister-morph
+exit 0
+"
+`;
+
 exports[`host CLI commands > install, doctor, and uninstall mistral-vibe 1`] = `
 "$ tokenjuice doctor mistral-vibe
 [stdout] instructions path: <SANDBOX>/project/AGENTS.md
@@ -7807,6 +7880,79 @@ exit 0
 "
 `;
 
+exports[`host CLI commands > install, doctor, and uninstall opencode-v2 1`] = `
+"$ tokenjuice doctor opencode-v2
+[stdout] extension path: <SANDBOX>/home/.config/opencode/plugins/tokenjuice-v2/index.js
+[stdout] health: disabled
+[stdout] issues:
+[stdout] - OpenCode V2 plugin is not installed
+[stdout] advisories:
+[stdout] - OpenCode V2 support is beta, pinned to v2.0.18. Doctor checks the plugin file, not server loading or execution.
+[stdout] repair: tokenjuice install opencode-v2
+exit 0
+
+$ tokenjuice install opencode-v2
+[stdout] success: opencode-v2 extension installed successfully
+
+  Extension: <SANDBOX>/home/.config/opencode/plugins/tokenjuice-v2/index.js
+  Verify   : tokenjuice doctor opencode-v2
+  Beta     : V2 shell output replacement; verify loading in a fresh session
+exit 0
+
+$ tokenjuice doctor opencode-v2
+[stdout] extension path: <SANDBOX>/home/.config/opencode/plugins/tokenjuice-v2/index.js
+[stdout] health: ok
+[stdout] advisories:
+[stdout] - OpenCode V2 support is beta, pinned to v2.0.18. Doctor checks the plugin file, not server loading or execution.
+[stdout] repair: tokenjuice install opencode-v2
+exit 0
+
+$ tokenjuice doctor opencode-v2 --format json
+[stdout] {
+  "extensionPath": "<SANDBOX>/home/.config/opencode/plugins/tokenjuice-v2/index.js",
+  "fixCommand": "tokenjuice install opencode-v2",
+  "advisories": [
+    "OpenCode V2 support is beta, pinned to v2.0.18. Doctor checks the plugin file, not server loading or execution."
+  ],
+  "checkedPaths": [
+    "<SANDBOX>/home/.config/opencode/plugins/tokenjuice-v2/index.js"
+  ],
+  "missingPaths": [],
+  "status": "ok",
+  "issues": []
+}
+exit 0
+
+$ tokenjuice install opencode-v2 --format json
+[stdout] {
+  "extensionPath": "<SANDBOX>/home/.config/opencode/plugins/tokenjuice-v2/index.js"
+}
+exit 0
+
+$ tokenjuice uninstall opencode-v2
+[stdout] removed opencode-v2 extension: yes
+[stdout] extension path: <SANDBOX>/home/.config/opencode/plugins/tokenjuice-v2/index.js
+exit 0
+
+$ tokenjuice uninstall opencode-v2 --format json
+[stdout] {
+  "extensionPath": "<SANDBOX>/home/.config/opencode/plugins/tokenjuice-v2/index.js",
+  "removed": false
+}
+exit 0
+
+$ tokenjuice doctor opencode-v2
+[stdout] extension path: <SANDBOX>/home/.config/opencode/plugins/tokenjuice-v2/index.js
+[stdout] health: disabled
+[stdout] issues:
+[stdout] - OpenCode V2 plugin is not installed
+[stdout] advisories:
+[stdout] - OpenCode V2 support is beta, pinned to v2.0.18. Doctor checks the plugin file, not server loading or execution.
+[stdout] repair: tokenjuice install opencode-v2
+exit 0
+"
+`;
+
 exports[`host CLI commands > install, doctor, and uninstall openhands 1`] = `
 "$ tokenjuice doctor openhands
 [stdout] hooks path: <SANDBOX>/project/.openhands/hooks.json
@@ -8024,6 +8170,79 @@ $ tokenjuice doctor openwebui
 [stdout] advisories:
 [stdout] - Open WebUI support is beta and exports a Workspace Tool source file; review and import it manually as an administrator.
 [stdout] repair: tokenjuice install openwebui
+exit 0
+"
+`;
+
+exports[`host CLI commands > install, doctor, and uninstall paimon 1`] = `
+"$ tokenjuice doctor paimon
+[stdout] skill path: <SANDBOX>/home/skills/tokenjuice/SKILL.md
+[stdout] health: disabled
+[stdout] issues:
+[stdout] - tokenjuice Paimon skill is not installed
+[stdout] advisories:
+[stdout] - Paimon support is a guidance skill. Doctor checks the file, not live skill discovery or execution. Explicit paths and project skills can shadow this user skill.
+[stdout] repair: tokenjuice install paimon
+exit 0
+
+$ tokenjuice install paimon
+[stdout] success: paimon skill installed successfully
+
+  Skill : <SANDBOX>/home/skills/tokenjuice/SKILL.md
+  Beta  : guidance skill; verify discovery and execution inside Paimon
+  Verify: tokenjuice doctor paimon
+exit 0
+
+$ tokenjuice doctor paimon
+[stdout] skill path: <SANDBOX>/home/skills/tokenjuice/SKILL.md
+[stdout] health: ok
+[stdout] advisories:
+[stdout] - Paimon support is a guidance skill. Doctor checks the file, not live skill discovery or execution. Explicit paths and project skills can shadow this user skill.
+[stdout] repair: tokenjuice install paimon
+exit 0
+
+$ tokenjuice doctor paimon --format json
+[stdout] {
+  "skillPath": "<SANDBOX>/home/skills/tokenjuice/SKILL.md",
+  "fixCommand": "tokenjuice install paimon",
+  "advisories": [
+    "Paimon support is a guidance skill. Doctor checks the file, not live skill discovery or execution. Explicit paths and project skills can shadow this user skill."
+  ],
+  "checkedPaths": [
+    "<SANDBOX>/home/skills/tokenjuice/SKILL.md"
+  ],
+  "missingPaths": [],
+  "status": "ok",
+  "issues": []
+}
+exit 0
+
+$ tokenjuice install paimon --format json
+[stdout] {
+  "skillPath": "<SANDBOX>/home/skills/tokenjuice/SKILL.md"
+}
+exit 0
+
+$ tokenjuice uninstall paimon
+[stdout] removed paimon skill: yes
+[stdout] skill path: <SANDBOX>/home/skills/tokenjuice/SKILL.md
+exit 0
+
+$ tokenjuice uninstall paimon --format json
+[stdout] {
+  "skillPath": "<SANDBOX>/home/skills/tokenjuice/SKILL.md",
+  "removed": false
+}
+exit 0
+
+$ tokenjuice doctor paimon
+[stdout] skill path: <SANDBOX>/home/skills/tokenjuice/SKILL.md
+[stdout] health: disabled
+[stdout] issues:
+[stdout] - tokenjuice Paimon skill is not installed
+[stdout] advisories:
+[stdout] - Paimon support is a guidance skill. Doctor checks the file, not live skill discovery or execution. Explicit paths and project skills can shadow this user skill.
+[stdout] repair: tokenjuice install paimon
 exit 0
 "
 `;
@@ -8386,6 +8605,160 @@ exit 0
 "
 `;
 
+exports[`host CLI commands > install, doctor, and uninstall qoder-cli 1`] = `
+"$ tokenjuice doctor qoder-cli
+[stdout] settings path: <SANDBOX>/home/.qoder/settings.json
+[stdout] health: disabled
+[stdout] expected command: <NODE> '<LAUNCHER>' qoder-post-tool-use
+[stdout] issues:
+[stdout] - tokenjuice Qoder CLI hook is not installed
+[stdout] advisories:
+[stdout] - Qoder CLI native hooks are beta; verify model-visible replacement in a fresh session. User and project hook files are merged, so check other scopes for duplicate installations.
+[stdout] repair: tokenjuice install qoder-cli
+exit 0
+
+$ tokenjuice install qoder-cli
+[stdout] success: qoder-cli hook installed successfully
+
+  Hook        : <SANDBOX>/home/.qoder/settings.json
+  Command     : <NODE> '<LAUNCHER>' qoder-post-tool-use
+  Beta        : synchronous Bash output replacement; verify live Qoder CLI behavior
+  Verify      : tokenjuice doctor qoder-cli
+  Escape hatch: tokenjuice wrap --raw -- <command>
+exit 0
+
+$ tokenjuice doctor qoder-cli
+[stdout] settings path: <SANDBOX>/home/.qoder/settings.json
+[stdout] health: ok
+[stdout] expected command: <NODE> '<LAUNCHER>' qoder-post-tool-use
+[stdout] configured command: <NODE> '<LAUNCHER>' qoder-post-tool-use
+[stdout] advisories:
+[stdout] - Qoder CLI native hooks are beta; verify model-visible replacement in a fresh session. User and project hook files are merged, so check other scopes for duplicate installations.
+[stdout] repair: tokenjuice install qoder-cli
+exit 0
+
+$ tokenjuice doctor qoder-cli --format json
+[stdout] {
+  "settingsPath": "<SANDBOX>/home/.qoder/settings.json",
+  "status": "ok",
+  "issues": [],
+  "advisories": [
+    "Qoder CLI native hooks are beta; verify model-visible replacement in a fresh session. User and project hook files are merged, so check other scopes for duplicate installations."
+  ],
+  "fixCommand": "tokenjuice install qoder-cli",
+  "expectedCommand": "<NODE> '<LAUNCHER>' qoder-post-tool-use",
+  "detectedCommand": "<NODE> '<LAUNCHER>' qoder-post-tool-use",
+  "checkedPaths": [],
+  "missingPaths": []
+}
+exit 0
+
+$ tokenjuice install qoder-cli --format json
+[stdout] {
+  "settingsPath": "<SANDBOX>/home/.qoder/settings.json",
+  "command": "<NODE> '<LAUNCHER>' qoder-post-tool-use"
+}
+exit 0
+
+$ tokenjuice uninstall qoder-cli
+[stdout] removed qoder-cli entries: 1
+[stdout] settings path: <SANDBOX>/home/.qoder/settings.json
+[stdout] enable: tokenjuice install qoder-cli
+exit 0
+
+$ tokenjuice uninstall qoder-cli --format json
+[stdout] {
+  "settingsPath": "<SANDBOX>/home/.qoder/settings.json",
+  "removed": 0
+}
+exit 0
+
+$ tokenjuice doctor qoder-cli
+[stdout] settings path: <SANDBOX>/home/.qoder/settings.json
+[stdout] health: disabled
+[stdout] expected command: <NODE> '<LAUNCHER>' qoder-post-tool-use
+[stdout] issues:
+[stdout] - tokenjuice Qoder CLI hook is not installed
+[stdout] advisories:
+[stdout] - Qoder CLI native hooks are beta; verify model-visible replacement in a fresh session. User and project hook files are merged, so check other scopes for duplicate installations.
+[stdout] repair: tokenjuice install qoder-cli
+exit 0
+"
+`;
+
+exports[`host CLI commands > install, doctor, and uninstall qoderwork 1`] = `
+"$ tokenjuice doctor qoderwork
+[stdout] skill path: <SANDBOX>/home/.qoderwork/skills/tokenjuice/SKILL.md
+[stdout] health: disabled
+[stdout] issues:
+[stdout] - tokenjuice QoderWork skill is not installed
+[stdout] advisories:
+[stdout] - QoderWork support is beta and skill-based. Doctor checks the file, not live skill discovery or execution. Verify tokenjuice inside the tool environment.
+[stdout] repair: tokenjuice install qoderwork
+exit 0
+
+$ tokenjuice install qoderwork
+[stdout] success: qoderwork skill installed successfully
+
+  Skill : <SANDBOX>/home/.qoderwork/skills/tokenjuice/SKILL.md
+  Beta  : guidance skill; verify discovery and execution inside QoderWork
+  Verify: tokenjuice doctor qoderwork
+exit 0
+
+$ tokenjuice doctor qoderwork
+[stdout] skill path: <SANDBOX>/home/.qoderwork/skills/tokenjuice/SKILL.md
+[stdout] health: ok
+[stdout] advisories:
+[stdout] - QoderWork support is beta and skill-based. Doctor checks the file, not live skill discovery or execution. Verify tokenjuice inside the tool environment.
+[stdout] repair: tokenjuice install qoderwork
+exit 0
+
+$ tokenjuice doctor qoderwork --format json
+[stdout] {
+  "skillPath": "<SANDBOX>/home/.qoderwork/skills/tokenjuice/SKILL.md",
+  "fixCommand": "tokenjuice install qoderwork",
+  "advisories": [
+    "QoderWork support is beta and skill-based. Doctor checks the file, not live skill discovery or execution. Verify tokenjuice inside the tool environment."
+  ],
+  "checkedPaths": [
+    "<SANDBOX>/home/.qoderwork/skills/tokenjuice/SKILL.md"
+  ],
+  "missingPaths": [],
+  "status": "ok",
+  "issues": []
+}
+exit 0
+
+$ tokenjuice install qoderwork --format json
+[stdout] {
+  "skillPath": "<SANDBOX>/home/.qoderwork/skills/tokenjuice/SKILL.md"
+}
+exit 0
+
+$ tokenjuice uninstall qoderwork
+[stdout] removed qoderwork skill: yes
+[stdout] skill path: <SANDBOX>/home/.qoderwork/skills/tokenjuice/SKILL.md
+exit 0
+
+$ tokenjuice uninstall qoderwork --format json
+[stdout] {
+  "skillPath": "<SANDBOX>/home/.qoderwork/skills/tokenjuice/SKILL.md",
+  "removed": false
+}
+exit 0
+
+$ tokenjuice doctor qoderwork
+[stdout] skill path: <SANDBOX>/home/.qoderwork/skills/tokenjuice/SKILL.md
+[stdout] health: disabled
+[stdout] issues:
+[stdout] - tokenjuice QoderWork skill is not installed
+[stdout] advisories:
+[stdout] - QoderWork support is beta and skill-based. Doctor checks the file, not live skill discovery or execution. Verify tokenjuice inside the tool environment.
+[stdout] repair: tokenjuice install qoderwork
+exit 0
+"
+`;
+
 exports[`host CLI commands > install, doctor, and uninstall qodo 1`] = `
 "$ tokenjuice doctor qodo
 [stdout] config path: <SANDBOX>/project/.pr_agent.toml
@@ -8539,6 +8912,79 @@ $ tokenjuice doctor qwen-code
 [stdout] advisories:
 [stdout] - Qwen Code PreToolUse hook is not installed.
 [stdout] repair: tokenjuice install qwen-code
+exit 0
+"
+`;
+
+exports[`host CLI commands > install, doctor, and uninstall qwenwork 1`] = `
+"$ tokenjuice doctor qwenwork
+[stdout] skill path: <SANDBOX>/home/.qwenwork/skills/tokenjuice/SKILL.md
+[stdout] health: disabled
+[stdout] issues:
+[stdout] - tokenjuice QwenWork skill is not installed
+[stdout] advisories:
+[stdout] - QwenWork support is beta and skill-based. Doctor checks the file, not live skill discovery or execution. Verify tokenjuice inside the tool environment.
+[stdout] repair: tokenjuice install qwenwork
+exit 0
+
+$ tokenjuice install qwenwork
+[stdout] success: qwenwork skill installed successfully
+
+  Skill : <SANDBOX>/home/.qwenwork/skills/tokenjuice/SKILL.md
+  Beta  : guidance skill; verify discovery and execution inside QwenWork
+  Verify: tokenjuice doctor qwenwork
+exit 0
+
+$ tokenjuice doctor qwenwork
+[stdout] skill path: <SANDBOX>/home/.qwenwork/skills/tokenjuice/SKILL.md
+[stdout] health: ok
+[stdout] advisories:
+[stdout] - QwenWork support is beta and skill-based. Doctor checks the file, not live skill discovery or execution. Verify tokenjuice inside the tool environment.
+[stdout] repair: tokenjuice install qwenwork
+exit 0
+
+$ tokenjuice doctor qwenwork --format json
+[stdout] {
+  "skillPath": "<SANDBOX>/home/.qwenwork/skills/tokenjuice/SKILL.md",
+  "fixCommand": "tokenjuice install qwenwork",
+  "advisories": [
+    "QwenWork support is beta and skill-based. Doctor checks the file, not live skill discovery or execution. Verify tokenjuice inside the tool environment."
+  ],
+  "checkedPaths": [
+    "<SANDBOX>/home/.qwenwork/skills/tokenjuice/SKILL.md"
+  ],
+  "missingPaths": [],
+  "status": "ok",
+  "issues": []
+}
+exit 0
+
+$ tokenjuice install qwenwork --format json
+[stdout] {
+  "skillPath": "<SANDBOX>/home/.qwenwork/skills/tokenjuice/SKILL.md"
+}
+exit 0
+
+$ tokenjuice uninstall qwenwork
+[stdout] removed qwenwork skill: yes
+[stdout] skill path: <SANDBOX>/home/.qwenwork/skills/tokenjuice/SKILL.md
+exit 0
+
+$ tokenjuice uninstall qwenwork --format json
+[stdout] {
+  "skillPath": "<SANDBOX>/home/.qwenwork/skills/tokenjuice/SKILL.md",
+  "removed": false
+}
+exit 0
+
+$ tokenjuice doctor qwenwork
+[stdout] skill path: <SANDBOX>/home/.qwenwork/skills/tokenjuice/SKILL.md
+[stdout] health: disabled
+[stdout] issues:
+[stdout] - tokenjuice QwenWork skill is not installed
+[stdout] advisories:
+[stdout] - QwenWork support is beta and skill-based. Doctor checks the file, not live skill discovery or execution. Verify tokenjuice inside the tool environment.
+[stdout] repair: tokenjuice install qwenwork
 exit 0
 "
 `;
@@ -8978,6 +9424,160 @@ $ tokenjuice doctor ruler
 [stdout] advisories:
 [stdout] - Ruler support is beta and rule-based; run \`ruler apply\` after install so Ruler propagates the rule to configured agents.
 [stdout] repair: tokenjuice install ruler
+exit 0
+"
+`;
+
+exports[`host CLI commands > install, doctor, and uninstall shelley 1`] = `
+"$ tokenjuice doctor shelley
+[stdout] skill path: <SANDBOX>/home/.config/shelley/tokenjuice/SKILL.md
+[stdout] health: disabled
+[stdout] issues:
+[stdout] - tokenjuice Shelley skill is not installed
+[stdout] advisories:
+[stdout] - Shelley support is a guidance skill. Doctor checks the file, not live skill discovery or execution. Shelley must run with the same home directory to discover this user skill.
+[stdout] repair: tokenjuice install shelley
+exit 0
+
+$ tokenjuice install shelley
+[stdout] success: shelley skill installed successfully
+
+  Skill : <SANDBOX>/home/.config/shelley/tokenjuice/SKILL.md
+  Beta  : guidance skill; verify discovery and execution inside Shelley
+  Verify: tokenjuice doctor shelley
+exit 0
+
+$ tokenjuice doctor shelley
+[stdout] skill path: <SANDBOX>/home/.config/shelley/tokenjuice/SKILL.md
+[stdout] health: ok
+[stdout] advisories:
+[stdout] - Shelley support is a guidance skill. Doctor checks the file, not live skill discovery or execution. Shelley must run with the same home directory to discover this user skill.
+[stdout] repair: tokenjuice install shelley
+exit 0
+
+$ tokenjuice doctor shelley --format json
+[stdout] {
+  "skillPath": "<SANDBOX>/home/.config/shelley/tokenjuice/SKILL.md",
+  "fixCommand": "tokenjuice install shelley",
+  "advisories": [
+    "Shelley support is a guidance skill. Doctor checks the file, not live skill discovery or execution. Shelley must run with the same home directory to discover this user skill."
+  ],
+  "checkedPaths": [
+    "<SANDBOX>/home/.config/shelley/tokenjuice/SKILL.md"
+  ],
+  "missingPaths": [],
+  "status": "ok",
+  "issues": []
+}
+exit 0
+
+$ tokenjuice install shelley --format json
+[stdout] {
+  "skillPath": "<SANDBOX>/home/.config/shelley/tokenjuice/SKILL.md"
+}
+exit 0
+
+$ tokenjuice uninstall shelley
+[stdout] removed shelley skill: yes
+[stdout] skill path: <SANDBOX>/home/.config/shelley/tokenjuice/SKILL.md
+exit 0
+
+$ tokenjuice uninstall shelley --format json
+[stdout] {
+  "skillPath": "<SANDBOX>/home/.config/shelley/tokenjuice/SKILL.md",
+  "removed": false
+}
+exit 0
+
+$ tokenjuice doctor shelley
+[stdout] skill path: <SANDBOX>/home/.config/shelley/tokenjuice/SKILL.md
+[stdout] health: disabled
+[stdout] issues:
+[stdout] - tokenjuice Shelley skill is not installed
+[stdout] advisories:
+[stdout] - Shelley support is a guidance skill. Doctor checks the file, not live skill discovery or execution. Shelley must run with the same home directory to discover this user skill.
+[stdout] repair: tokenjuice install shelley
+exit 0
+"
+`;
+
+exports[`host CLI commands > install, doctor, and uninstall snow-cli 1`] = `
+"$ tokenjuice doctor snow-cli
+[stdout] settings path: <SANDBOX>/home/hooks/afterToolCall.json
+[stdout] health: disabled
+[stdout] expected command: <NODE> '<LAUNCHER>' snow-cli-after-tool-call
+[stdout] issues:
+[stdout] - tokenjuice Snow CLI hook is not installed
+[stdout] advisories:
+[stdout] - Snow CLI hooks are beta; verify model-visible replacement in a fresh session. Project afterToolCall rules override global rules. Exit 1 is the native replacement protocol, not a shell failure.
+[stdout] repair: tokenjuice install snow-cli
+exit 0
+
+$ tokenjuice install snow-cli
+[stdout] success: snow-cli hook installed successfully
+
+  Hook        : <SANDBOX>/home/hooks/afterToolCall.json
+  Command     : <NODE> '<LAUNCHER>' snow-cli-after-tool-call
+  Beta        : native terminal output replacement; verify live Snow CLI behavior
+  Verify      : tokenjuice doctor snow-cli
+  Escape hatch: tokenjuice wrap --raw -- <command>
+exit 0
+
+$ tokenjuice doctor snow-cli
+[stdout] settings path: <SANDBOX>/home/hooks/afterToolCall.json
+[stdout] health: ok
+[stdout] expected command: <NODE> '<LAUNCHER>' snow-cli-after-tool-call
+[stdout] configured command: <NODE> '<LAUNCHER>' snow-cli-after-tool-call
+[stdout] advisories:
+[stdout] - Snow CLI hooks are beta; verify model-visible replacement in a fresh session. Project afterToolCall rules override global rules. Exit 1 is the native replacement protocol, not a shell failure.
+[stdout] repair: tokenjuice install snow-cli
+exit 0
+
+$ tokenjuice doctor snow-cli --format json
+[stdout] {
+  "settingsPath": "<SANDBOX>/home/hooks/afterToolCall.json",
+  "status": "ok",
+  "issues": [],
+  "advisories": [
+    "Snow CLI hooks are beta; verify model-visible replacement in a fresh session. Project afterToolCall rules override global rules. Exit 1 is the native replacement protocol, not a shell failure."
+  ],
+  "fixCommand": "tokenjuice install snow-cli",
+  "expectedCommand": "<NODE> '<LAUNCHER>' snow-cli-after-tool-call",
+  "detectedCommand": "<NODE> '<LAUNCHER>' snow-cli-after-tool-call",
+  "checkedPaths": [],
+  "missingPaths": []
+}
+exit 0
+
+$ tokenjuice install snow-cli --format json
+[stdout] {
+  "settingsPath": "<SANDBOX>/home/hooks/afterToolCall.json",
+  "command": "<NODE> '<LAUNCHER>' snow-cli-after-tool-call"
+}
+exit 0
+
+$ tokenjuice uninstall snow-cli
+[stdout] removed snow-cli entries: 1
+[stdout] settings path: <SANDBOX>/home/hooks/afterToolCall.json
+[stdout] enable: tokenjuice install snow-cli
+exit 0
+
+$ tokenjuice uninstall snow-cli --format json
+[stdout] {
+  "settingsPath": "<SANDBOX>/home/hooks/afterToolCall.json",
+  "removed": 0
+}
+exit 0
+
+$ tokenjuice doctor snow-cli
+[stdout] settings path: <SANDBOX>/home/hooks/afterToolCall.json
+[stdout] health: disabled
+[stdout] expected command: <NODE> '<LAUNCHER>' snow-cli-after-tool-call
+[stdout] issues:
+[stdout] - tokenjuice Snow CLI hook is not installed
+[stdout] advisories:
+[stdout] - Snow CLI hooks are beta; verify model-visible replacement in a fresh session. Project afterToolCall rules override global rules. Exit 1 is the native replacement protocol, not a shell failure.
+[stdout] repair: tokenjuice install snow-cli
 exit 0
 "
 `;

@@ -105,10 +105,16 @@ async function session(autonomy = "low") {
   const events = result.stdout.trim().split("\n").map((line) => JSON.parse(line));
   const completed = events.find((event) => event.type === "completion");
   assert.equal(completed?.finalText, "fixture complete");
+  // The stream reports Droid's own IDs even when the provider supplied fixture IDs.
+  const calls = events.filter((event) => event.type === "tool_call" && event.toolName === "Execute");
   const results = events.filter((event) => event.type === "tool_result");
+  assert.equal(calls.length, cases.length);
+  assert.equal(new Set(calls.map((call) => call.id)).size, cases.length);
   assert.equal(results.length, cases.length);
   for (const item of cases) {
-    const result = results.find((event) => event.id === item.id);
+    const call = calls.find((event) => event.parameters?.command === item.command);
+    assert.ok(call?.id, `${item.id}: expected a native Execute call`);
+    const result = results.find((event) => event.id === call.id);
     const failed = item.id === "failure";
     assert.equal(result?.isError, failed, `${item.id}: native failure flag must survive`);
     const content = failed ? result.error?.message : result.value;
@@ -152,9 +158,11 @@ try {
   assert.equal(doctor.status, "ok");
   // Input rewrites require High autonomy in the pinned host. Never approve tools
   // from the hook or disable permissions to make the acceptance test pass.
-  await assert.rejects(session("low"), /insufficient permission to proceed/u);
-  assert.equal(modelRequests, 1, "Low autonomy must stop before delivering a rewritten tool result");
-  assert.equal(observed.size, 0);
+  for (const level of ["low", "medium"]) {
+    await assert.rejects(session(level), /insufficient permission to proceed/u);
+    assert.equal(modelRequests, 1, `${level} autonomy must stop before delivering a rewritten tool result`);
+    assert.equal(observed.size, 0);
+  }
   const installed = await session("high");
   const listing = installed.get("listing");
   assert.ok(listing.includes("80 matches"), "installed hook must compact the real shell listing before model delivery");

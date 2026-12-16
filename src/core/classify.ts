@@ -2,6 +2,7 @@ import type { ClassificationResult, CompiledRule, JsonRule, ToolExecutionInput }
 
 import { getCommandName, getGitSubcommand } from "./command-identity.js";
 import { deriveCommandMatchCandidates, type CommandMatchCandidate } from "./command-match.js";
+import { matchesJavaLauncher } from "./java-launcher.js";
 
 function includesAll(argv: string[], expected: string[]): boolean {
   return expected.every((part) => argv.includes(part));
@@ -111,6 +112,10 @@ export function matchesRule(ruleLike: RuleLike, input: ToolExecutionInput): bool
     return false;
   }
 
+  if (rule.match.java && !matchesJavaLauncher(argv, rule.match.java)) {
+    return false;
+  }
+
   if (rule.match.argv0 && !rule.match.argv0.includes(argv[0] ?? "")) {
     return false;
   }
@@ -147,7 +152,8 @@ function scoreRule(ruleLike: RuleLike, argv: string[]): number {
   const prefixLength = rule.match.argvPrefixes ? matchingPrefixLength(argv, rule.match.argvPrefixes) : 0;
   return (
     (rule.priority ?? 0) * 1000
-    + (rule.match.argv0?.length ?? 0) * 100
+    + (rule.match.java ? 150 : 0)
+    + (rule.match.argv0?.length ? 100 : 0)
     + (prefixLength ? 100 + (prefixLength - 1) * 50 : 0)
     + (rule.match.gitSubcommands?.length ?? 0) * 60
     + (rule.match.argvIncludes?.reduce((sum, parts) => sum + parts.length, 0) ?? 0) * 40

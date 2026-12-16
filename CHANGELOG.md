@@ -9,6 +9,7 @@
 - Count only emitted Codex rewrites toward net character savings in the log analyzer, and report events without usable sizes separately.
 - Use the same command family in the Codex last-event snapshot and history, omitting the full shell command from both.
 - Keep command arguments out of artifact statistics, including the command selected during rule matching.
+- Keep unchanged stderr output byte-for-byte in `wrap`, including the original line ending, and measure the text actually emitted.
 - Preserve `wrap --raw` and `wrap --full` in post-tool hooks when a local build runs from `dist/cli/main.js` in a differently named checkout.
 - Match exact command prefixes with `argvPrefixes` in built-in, project and user rules, including nested subcommands such as `uv run ruff check`.
 - Add beta Tuanjie Codely CLI `BeforeTool` wrapping for shell commands, with installer, diagnostics and removal support.

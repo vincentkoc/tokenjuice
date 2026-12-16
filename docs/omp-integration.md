@@ -41,8 +41,11 @@ shorter. Custom fields on that text block survive. The extension does not return
 `details` or `isError`, so OMP retains its original trace and execution metadata.
 
 Failed results, missing success metadata, background jobs, truncated or already
-minimized output, images, multiple content blocks, timeout-adjustment notices,
-wall-time notices, native replies and Spotlight output remain unchanged.
+minimized output, incomplete streams, images, multiple content blocks,
+timeout-adjustment notices, native replies and Spotlight output remain unchanged.
+When OMP 19 reports a timing notice, the extension checks the final
+`[took …s]` line against the elapsed milliseconds. It compacts only the
+command output and keeps that footer intact. Unknown formats pass through.
 Exact file reads and explicit wrapping also remain unchanged:
 
 ```sh
@@ -55,9 +58,10 @@ includes them.
 
 ## Verification status
 
-The design references were inspected at source revision
-`dafe7eebfc2af04661f5edf4c86f19e61429c9df`. Acceptance uses the published OMP
-18.20.0 package rather than assuming current source matches that binary:
+The following links document the original OMP 18 integration. For OMP 19, see
+the [timing format](https://github.com/can1357/oh-my-pi/blob/67e3ac158b31c811b126d7e0e201ce62c60001b7/packages/coding-agent/src/tools/details/bash.ts),
+[Bash completion metadata](https://github.com/can1357/oh-my-pi/blob/67e3ac158b31c811b126d7e0e201ce62c60001b7/packages/coding-agent/src/tools/bash.ts)
+and [endpoint detection](https://github.com/can1357/oh-my-pi/blob/67e3ac158b31c811b126d7e0e201ce62c60001b7/docs/models.md#detected-endpoint-type).
 
 - [Native package installation and manifest loading](https://github.com/can1357/oh-my-pi/blob/dafe7eebfc2af04661f5edf4c86f19e61429c9df/docs/plugin-manager-installer-plumbing.md)
 - [Extension loading and profile paths](https://github.com/can1357/oh-my-pi/blob/dafe7eebfc2af04661f5edf4c86f19e61429c9df/docs/extension-loading.md)
@@ -75,7 +79,7 @@ pnpm build
 node scripts/omp-e2e.mjs /path/to/bun /path/to/omp/dist/cli.js
 ```
 
-The fixture uses OMP 18.20.0 and Bun 1.4.4, isolated HOME/agent configuration
+The fixture uses OMP 19.4.9 and Bun 1.4.5, isolated HOME/agent configuration
 and a loopback OpenAI-compatible model endpoint. It exercises the real plugin
 manager's link, list, doctor, disable, enable and uninstall operations. Five fresh
 sessions compare baseline, installed, disabled, re-enabled and uninstalled states.
@@ -88,8 +92,11 @@ and verify unchanged metadata, failure flags, exact/raw bytes and failed output.
 The observers do not replace tools or modify results. OMP's own shell minimizer
 is disabled in the disposable fixture to keep its output reduction separate.
 
-This passes on macOS arm64 with the pinned native host/runtime and on Linux x64
-against the standard package build in [native CI](https://github.com/vincentkoc/tokenjuice/actions/runs/43573866426/job/132384027141). Other versions,
-remote providers, interactive permission modes and desktop sessions remain
-unqualified. No account credentials or paid model are used. 18.20.0 is a tested
-version, not a claimed minimum.
+Within a session, the observer and follow-up request must agree on the full
+result, including any timing notice. Across sessions, only the verified timing
+footer is excluded when comparing raw and exact reads. The local endpoint
+answers OMP's provider discovery requests separately from model completions.
+
+[Earlier Linux CI](https://github.com/vincentkoc/tokenjuice/actions/runs/43573866426/job/132384027141)
+covers 18.20.0. Remote providers, interactive permissions and desktop sessions
+need separate verification. The fixture uses no account credentials or paid model.

@@ -22,8 +22,23 @@ tokenjuice doctor continue
 - The only documented escape hatch is `tokenjuice wrap --raw -- <command>`.
 - Existing `.continue/rules/tokenjuice.md` content is backed up before install.
 
-## Current beta caveat
+## Check the CLI
 
-Continue rules are model instructions, not command hooks. This integration does
-not intercept or rewrite tool output; it nudges Continue toward tokenjuice's
-wrapper when the agent is deciding how to run shell commands.
+Continue CLI 1.5.47 loads the [workspace rule](https://docs.continue.dev/customize/deep-dives/rules)
+into the model request. The model still chooses which commands to wrap. For the
+same failing command with and without `--keep-failures`, Continue reports the
+exit code and stderr in the next request. It leaves stdout out of that error.
+
+With `@continuedev/cli@1.5.47` installed, run the fixture on macOS or Linux.
+
+```sh
+pnpm build
+node scripts/continue-e2e.mjs "$(command -v cn)"
+```
+
+The fixture runs [`cn`](https://docs.continue.dev/cli/quickstart) with
+`--auto` in a disposable Git project. A local scripted model requests fixed
+commands. The fixture compares a direct listing, its compacted form, a raw
+listing, a read with CRLF line endings and both failing commands. It verifies
+that uninstall removes the guidance and leaves another workspace rule active.
+Editor sessions and model adherence remain unverified.

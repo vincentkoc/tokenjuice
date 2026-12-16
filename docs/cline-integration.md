@@ -1,7 +1,7 @@
 # Cline integration
 
 `tokenjuice install cline` installs an executable `~/.cline/hooks/PreToolUse`
-script. Cline CLI 3.0.74 discovers that filename and accepts `overrideInput`
+script. Cline CLI 3.0.76 discovers that filename and accepts `overrideInput`
 from its `tool_call` hook to replace the complete `run_commands` input.
 The hook wraps each command through the shared `tokenjuice wrap` pipeline before
 execution, so compacted output reaches the next model request.
@@ -43,14 +43,14 @@ tokenjuice wrap --keep-failures -- <command>
 
 ## Native acceptance
 
-`scripts/cline-e2e.mjs <pinned-cline-binary>` runs real Cline CLI 3.0.74 against
+`scripts/cline-e2e.mjs <pinned-cline-binary>` runs real Cline CLI 3.0.76 against
 a disposable loopback OpenAI-compatible provider. No account credentials are
 needed. Baseline, ignored legacy-hook and installed-hook sessions capture the
 actual hook requests and follow-up model requests. They check an 80-file listing,
 exact CRLF content, explicit wrapping, raw bypass, complete exit-7 output with
 stderr, and a batch containing both compacted and raw commands. The fixture also
-checks migration and uninstall. Linux CI runs the pinned native package; macOS
-arm64 is checked locally.
+checks that the hook leaves the final `submit_and_exit` call untouched, then
+verifies migration and uninstall. Linux CI runs the pinned native package.
 
 This qualifies the pinned CLI version. Desktop sessions, other versions, remote
 providers and interactive permission modes need separate acceptance. A healthy

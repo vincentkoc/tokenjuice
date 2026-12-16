@@ -87,12 +87,16 @@ const server = createServer(async (request, response) => {
       }
     }
     const next = hasExecute ? cases.find((item) => !observed.has(item.id)) : undefined;
-    const delta = next
-      ? { role: "assistant", tool_calls: [{
-          index: 0, id: next.id, type: "function",
-          function: { name: shellTool.function.name, arguments: JSON.stringify({ commands: commandsFor(next) }) },
-        }] }
-      : { role: "assistant", content: "fixture complete" };
+    const name = next ? shellTool.function.name : "submit_and_exit";
+    assert.ok(payload.tools.some((tool) => tool.function?.name === name), `missing tool: ${name}`);
+    const input = next ? { commands: commandsFor(next) } : { summary: "fixture complete", verified: true };
+    const delta = {
+      role: "assistant",
+      tool_calls: [{
+        index: 0, id: next?.id ?? "done", type: "function",
+        function: { name, arguments: JSON.stringify(input) },
+      }],
+    };
     response.writeHead(200, { "Content-Type": "text/event-stream" });
     const chunk = (value, finishReason) => `data: ${JSON.stringify({
       id: "fixture", object: "chat.completion.chunk", created: 0, model: "fixture",
@@ -100,7 +104,7 @@ const server = createServer(async (request, response) => {
       usage: { prompt_tokens: 1, completion_tokens: 1, total_tokens: 2 },
     })}\n\n`;
     response.write(chunk(delta, null));
-    response.write(chunk({}, next ? "tool_calls" : "stop"));
+    response.write(chunk({}, "tool_calls"));
     response.end("data: [DONE]\n\n");
   } catch (error) {
     serverError = error;
@@ -119,7 +123,8 @@ async function session() {
   assert.ok(result.stdout.includes("fixture complete"));
   const events = result.stdout.trim().split("\n").map(JSON.parse);
   const finished = events.filter(item => item.type === "agent_event" && item.event.type === "content_end" && item.event.contentType === "tool");
-  assert.equal(finished.length, cases.length);
+  assert.equal(finished.length, cases.length + 1);
+  assert.equal(finished.at(-1).event.toolName, "submit_and_exit");
   for (const item of cases) {
     const event = finished.find(entry => entry.event.toolCallId === item.id)?.event;
     assert.equal(event?.toolName, "run_commands");
@@ -139,7 +144,7 @@ try {
   await new Promise((ready) => server.listen(0, "127.0.0.1", ready));
   await run(host, ["auth", "openai", "--config", configDir, "--data-dir", join(configDir, "data"), "--apikey", "fixture-no-secret", "--modelid", "fixture", "--baseurl", `http://127.0.0.1:${server.address().port}/v1`]);
   const version = (await run(host, ["--version"])).stdout.trim();
-  assert.equal(version, "3.0.74");
+  assert.equal(version, "3.0.76");
   const baseline = await session();
   const legacyDir = join(home, "Documents", "Cline", "Hooks");
   await mkdir(legacyDir, { recursive: true });
@@ -174,7 +179,11 @@ process.stdout.write(output);
     assert.equal(rewritten.get(item.id).success, baseline.get(item.id).success);
   }
   const seen = (await readFile(receipts, "utf8")).trim().split("\n").map(JSON.parse);
-  assert.equal(seen.length, cases.length);
+  assert.equal(seen.length, cases.length + 1);
+  const terminal = seen.pop();
+  assert.equal(terminal.payload.hookName, "tool_call");
+  assert.equal(terminal.payload.tool_call.name, "submit_and_exit");
+  assert.deepEqual(terminal.response, {});
   for (const [index, receipt] of seen.entries()) {
     assert.equal(receipt.payload.hookName, "tool_call");
     assert.equal(receipt.payload.tool_call.name, "run_commands");

@@ -1,12 +1,14 @@
-import { mkdir, rename, rm, writeFile } from "node:fs/promises";
-import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
+import { isAbsolute, join, relative, resolve, sep } from "node:path";
 
 import {
   collectTokenjuiceGuidanceIssues,
   buildTokenjuiceGuidanceBullets,
   TOKENJUICE_WRAP_COMMAND,
 } from "../shared/instruction-guidance.js";
-import { readInstructionFile, removeInstructionFile, writeInstructionFile } from "../shared/instruction-file.js";
+import { installDedicatedInstruction, matchesDedicatedInstruction, uninstallDedicatedInstruction } from "../shared/dedicated-instruction.js";
+import { readInstructionFile } from "../shared/instruction-file.js";
+import { createSymlinkGuard } from "../shared/path-ancestors.js";
+import { readSettingsFile, writeChangedSettingsFile, type SettingsFile } from "../shared/settings-file.js";
 import {
   type PathDoctorReport,
   buildInstructionDoctorReportFields,
@@ -66,10 +68,6 @@ async function getDefaultConfigPath(options: KiloRuleOptions = {}): Promise<stri
   return getRootConfigPath(options);
 }
 
-function getProjectConfigPaths(options: KiloRuleOptions = {}): string[] {
-  return [getDotConfigPath(options), getRootConfigPath(options)];
-}
-
 function getInstructionRefForRule(rulePath: string, options: KiloRuleOptions = {}): string {
   const projectDir = resolve(getProjectDir(options));
   const resolvedRulePath = resolve(rulePath);
@@ -93,12 +91,6 @@ type InstructionsArrayLocation =
   | { kind: "array"; arrayStart: number; arrayEnd: number }
   | { kind: "invalid"; message: string }
   | { kind: "missing" };
-
-type ConfigUpdateResult = {
-  configPath: string;
-  updated: boolean;
-  backupPath?: string;
-};
 
 function skipWhitespaceAndComments(text: string, index: number): number {
   let cursor = index;
@@ -404,50 +396,41 @@ function removeKiloConfigInstruction(text: string, instructionRef: string): { te
   }
 }
 
-async function writeTextFileWithBackup(filePath: string, text: string): Promise<{ backupPath?: string }> {
-  const existing = await readInstructionFile(filePath);
-  let backupPath: string | undefined;
-  if (existing.exists) {
-    backupPath = `${filePath}.bak`;
-    await writeFile(backupPath, existing.text, "utf8");
-  }
+type ProjectConfig = { name: "root" | "dot"; file: SettingsFile };
 
-  await mkdir(dirname(filePath), { recursive: true });
-  const tempPath = `${filePath}.tmp`;
-  await writeFile(tempPath, text, "utf8");
-  await rename(tempPath, filePath);
-  return backupPath ? { backupPath } : {};
+const rejectLink = createSymlinkGuard((path) => `cannot use a symlink as a Kilo rule or project config: ${path}`);
+
+async function readProjectConfigs(options: KiloRuleOptions, rulePath: string) {
+  await rejectLink(rulePath);
+  async function read(name: ProjectConfig["name"], path: string): Promise<ProjectConfig> {
+    await rejectLink(path);
+    const file = await readSettingsFile(path);
+    if (file.logicalPath === resolve(rulePath) || file.targetPath === resolve(rulePath)) {
+      throw new Error("Kilo Code rule and project config must be different files");
+    }
+    return { name, file };
+  }
+  const dot = await read("dot", getDotConfigPath(options));
+  const root = await read("root", getRootConfigPath(options));
+  return { configs: [dot, root], active: dot.file.data ? dot : root };
 }
 
-async function ensureKiloConfig(configPath: string, instructionRef: string): Promise<ConfigUpdateResult> {
-  const existing = await readInstructionFile(configPath);
-  const updated = ensureKiloConfigInstruction(existing.text, instructionRef);
-  if (!updated.updated) {
-    return { configPath, updated: false };
-  }
-  const written = await writeTextFileWithBackup(configPath, updated.text);
-  return {
-    configPath,
-    updated: true,
-    ...(written.backupPath ? { backupPath: written.backupPath } : {}),
-  };
+type ConfigName = ProjectConfig["name"];
+
+function ruleTemplate(added: readonly ConfigName[]): string {
+  return TOKENJUICE_KILO_RULE + `<!-- tokenjuice:kilo added ${added.join(",") || "none"} -->\n`;
 }
 
-async function removeKiloConfigRef(configPath: string, instructionRef: string): Promise<ConfigUpdateResult> {
-  const existing = await readInstructionFile(configPath);
-  if (!existing.exists) {
-    return { configPath, updated: false };
+// Match complete generated documents, including the original unannotated
+// format. A copied heading or a note in local instructions cannot claim a config.
+function managedRule(text: string, active: ConfigName) {
+  const variants: ConfigName[][] = [[], ["dot"], ["root"], ["dot", "root"]];
+  for (const added of variants) {
+    const template = ruleTemplate(added);
+    if (matchesDedicatedInstruction(text, template)) return { template, added };
   }
-  const updated = removeKiloConfigInstruction(existing.text, instructionRef);
-  if (!updated.updated) {
-    return { configPath, updated: false };
-  }
-  const written = await writeTextFileWithBackup(configPath, updated.text);
-  return {
-    configPath,
-    updated: true,
-    ...(written.backupPath ? { backupPath: written.backupPath } : {}),
-  };
+  if (text === TOKENJUICE_KILO_RULE) return { template: text, added: [active] };
+  return undefined;
 }
 
 export async function installKiloRule(
@@ -455,57 +438,64 @@ export async function installKiloRule(
   options: KiloRuleOptions = {},
 ): Promise<InstallKiloRuleResult> {
   const resolvedRulePath = rulePath ?? getDefaultRulePath(options);
-  const resolvedConfigPath = await getDefaultConfigPath(options);
   const instructionRef = getInstructionRefForRule(resolvedRulePath, options);
+  const { active } = await readProjectConfigs(options, resolvedRulePath);
+  const config = active.file;
+  const updated = ensureKiloConfigInstruction(config.data?.toString("utf8") ?? "", instructionRef);
   const previousRule = await readInstructionFile(resolvedRulePath);
-  const result = await writeInstructionFile(resolvedRulePath, TOKENJUICE_KILO_RULE);
-  let configResult: ConfigUpdateResult;
+  const previous = managedRule(previousRule.text, active.name);
+  const added = new Set(previous?.added);
+  if (updated.updated) added.add(active.name);
+  const template = ruleTemplate([...added].sort());
+  const result = await installDedicatedInstruction(
+    resolvedRulePath, template, previous ? { previousTemplate: previous.template } : {},
+  );
+  let configBackupPath: string | undefined;
   try {
-    configResult = await ensureKiloConfig(resolvedConfigPath, instructionRef);
+    if (updated.updated) configBackupPath = await writeChangedSettingsFile(config, updated.text);
   } catch (error) {
-    if (previousRule.exists) {
-      await mkdir(dirname(resolvedRulePath), { recursive: true });
-      await writeFile(resolvedRulePath, previousRule.text, "utf8");
-    } else {
-      await rm(resolvedRulePath, { force: true });
+    if (!previousRule.exists || result.backupPath) {
+      await uninstallDedicatedInstruction(resolvedRulePath, template);
+    } else if (previous && previous.template !== template) {
+      await installDedicatedInstruction(resolvedRulePath, previous.template, { previousTemplate: template });
     }
     throw error;
   }
   return {
     rulePath: result.filePath,
-    configPath: configResult.configPath,
+    configPath: config.path,
     ...(result.backupPath ? { backupPath: result.backupPath } : {}),
-    ...(configResult.backupPath ? { configBackupPath: configResult.backupPath } : {}),
+    ...(configBackupPath ? { configBackupPath } : {}),
   };
 }
 
 export async function uninstallKiloRule(rulePath?: string, options: KiloRuleOptions = {}): Promise<UninstallKiloRuleResult> {
   const resolvedRulePath = rulePath ?? getDefaultRulePath(options);
-  const resolvedConfigPath = await getDefaultConfigPath(options);
   const instructionRef = getInstructionRefForRule(resolvedRulePath, options);
+  const { configs, active } = await readProjectConfigs(options, resolvedRulePath);
   const existing = await readInstructionFile(resolvedRulePath);
-  if (existing.exists && !existing.text.includes(TOKENJUICE_KILO_RULE_MARKER)) {
-    return {
-      rulePath: resolvedRulePath,
-      configPath: resolvedConfigPath,
-      removed: false,
-      configUpdated: false,
-    };
+  const managed = managedRule(existing.text, active.name);
+  if (!managed) {
+    return { rulePath: resolvedRulePath, configPath: active.file.path, removed: false, configUpdated: false };
   }
-  const result = existing.exists
-    ? await removeInstructionFile(resolvedRulePath)
-    : { filePath: resolvedRulePath, removed: false };
-  const configResults = await Promise.all(getProjectConfigPaths(options).map((configPath) => removeKiloConfigRef(configPath, instructionRef)));
-  const configUpdated = configResults.some((configResult) => configResult.updated);
-  const configBackupPaths = configResults.flatMap((configResult) => configResult.backupPath ? [configResult.backupPath] : []);
-  const configBackupPath = configResults.find((configResult) => configResult.configPath === resolvedConfigPath)?.backupPath ?? configBackupPaths[0];
+  const configBackupPaths: string[] = [];
+  const result = await uninstallDedicatedInstruction(resolvedRulePath, managed.template, {
+    async beforeRemove() {
+      for (const { name, file } of configs) {
+        if (!managed.added.includes(name) || !file.data) continue;
+        const updated = removeKiloConfigInstruction(file.data.toString("utf8"), instructionRef);
+        if (!updated.updated) continue;
+        const backupPath = await writeChangedSettingsFile(file, updated.text);
+        if (backupPath) configBackupPaths.push(backupPath);
+      }
+    },
+  });
   return {
     rulePath: result.filePath,
-    configPath: resolvedConfigPath,
+    configPath: active.file.path,
     removed: result.removed,
-    configUpdated,
-    ...(configBackupPath ? { configBackupPath } : {}),
-    ...(configBackupPaths.length > 0 ? { configBackupPaths } : {}),
+    configUpdated: configBackupPaths.length > 0,
+    ...(configBackupPaths.length ? { configBackupPath: configBackupPaths[0]!, configBackupPaths } : {}),
   };
 }
 

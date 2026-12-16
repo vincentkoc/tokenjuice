@@ -101,6 +101,8 @@ async function instructionTarget(
 
   // A 0.x project can share the file without imposing any ordering requirements.
   const declarations = await Promise.all([...projects].map(async (root) => ({ root, state: await localDeclaration(root) })));
+  const linked = declarations.find(({ state }) => state === "directory-issue");
+  if (linked) return { file, projectDir: linked.root };
   const ordered = declarations.filter(({ state }) => state !== "legacy");
   if (new Set(ordered.map(({ state }) => state)).size > 1) {
     throw new Error("Resolve conflicting declarations for tokenjuice.md in the projects sharing this instruction directory.");

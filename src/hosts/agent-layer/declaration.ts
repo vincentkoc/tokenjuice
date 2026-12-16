@@ -4,6 +4,7 @@ import { join, posix } from "node:path";
 import type { TomlTable, TomlValue } from "smol-toml";
 
 import { readInstructionFile } from "../shared/instruction-file.js";
+import { rejectSymlinkPathComponents } from "../shared/path-ancestors.js";
 
 const MISSING_DECLARATION =
   'Agent Layer 1.x needs [[instructions.local]] in .agent-layer/config.toml with selectors = ["tokenjuice.md"] and a unique nonnegative order. Use the filename only once across local and imported instructions.';
@@ -14,9 +15,13 @@ export const ACTIVE_DECLARATION =
 const INVALID_CONFIG =
   "Cannot check the tokenjuice.md declaration. Fix .agent-layer/config.toml with al doctor before changing local instructions.";
 
-type Declaration = "legacy" | "missing" | "invalid" | "unreadable" | "unknown-pin" | "conflicting-file" | "ready";
+const DIRECTORY_ISSUE =
+  "Agent Layer 1.x needs accessible, unlinked directories for .agent-layer and .agent-layer/instructions. Check them before running al sync.";
+
+type Declaration = "directory-issue" | "legacy" | "missing" | "invalid" | "unreadable" | "unknown-pin" | "conflicting-file" | "ready";
 
 export function declarationIssue(state: Declaration): string | undefined {
+  if (state === "directory-issue") return DIRECTORY_ISSUE;
   if (state === "conflicting-file") return "Resolve the conflicting filename in .agent-layer/instructions. Use the exact spelling tokenjuice.md.";
   if (state === "unknown-pin") {
     return "Check .agent-layer/al.version before changing local instructions. Expected a 0.x or 1.x pin such as 1.9.5 or v1.9.5.";
@@ -30,8 +35,12 @@ function isTable(value: TomlValue | undefined): value is TomlTable {
   return !!value && typeof value === "object" && !Array.isArray(value) && !(value instanceof Date);
 }
 
-function tables(value: TomlValue | undefined): TomlTable[] {
-  return Array.isArray(value) ? value.filter(isTable) : [];
+type InstructionBlock = TomlTable & { selectors: [string] };
+
+function isBlockList(value: TomlValue): value is InstructionBlock[] {
+  return Array.isArray(value) && value.every((block) => isTable(block) &&
+    Array.isArray(block.selectors) && block.selectors.length === 1 && typeof block.selectors[0] === "string"
+  );
 }
 
 export const INSTRUCTION_NAME = "tokenjuice.md";
@@ -50,10 +59,8 @@ async function hasConflictingFile(root: string): Promise<boolean> {
   }
 }
 
-function selectsTokenjuiceFile({ selectors }: TomlTable): boolean {
-  return Array.isArray(selectors) && selectors.some((selector) =>
-    typeof selector === "string" && isInstructionName(posix.basename(selector)),
-  );
+function selectsTokenjuiceFile({ selectors }: InstructionBlock): boolean {
+  return isInstructionName(posix.basename(selectors[0]));
 }
 
 // Agent Layer owns the config and instruction precedence. Only al sync
@@ -63,6 +70,13 @@ export async function localDeclaration(project: string): Promise<Declaration> {
   const pin = (await readInstructionFile(join(root, "al.version"))).text.trim();
   const version = /^v?([01])\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)$/u.exec(pin);
   if (!version) return "unknown-pin";
+  if (version[1] === "1") {
+    try {
+      await rejectSymlinkPathComponents(join(root, "instructions", INSTRUCTION_NAME), project, DIRECTORY_ISSUE);
+    } catch {
+      return "directory-issue";
+    }
+  }
   if (await hasConflictingFile(root)) return "conflicting-file";
   if (version[1] === "0") return "legacy";
 
@@ -75,14 +89,15 @@ export async function localDeclaration(project: string): Promise<Declaration> {
   } catch {
     return "unreadable";
   }
-  if (!isTable(instructions)) return "missing";
-  const locals = tables(instructions.local);
+  if (instructions === undefined) return "missing";
+  if (!isTable(instructions)) return "invalid";
+  const { local: locals = [], imports = [] } = instructions;
+  if (!isBlockList(locals) || !isBlockList(imports)) return "invalid";
   const matches = locals.filter(selectsTokenjuiceFile);
   const match = matches[0];
   if (!match) return "missing";
-  if (matches.length !== 1 || !Array.isArray(match.selectors) || match.selectors.length !== 1 || match.selectors[0] !== INSTRUCTION_NAME) return "invalid";
+  if (matches.length !== 1 || match.selectors[0] !== INSTRUCTION_NAME) return "invalid";
   if (typeof match.order !== "bigint" || match.order < 0n || match.order > 0x7fff_ffff_ffff_ffffn) return "invalid";
-  const imports = tables(instructions.imports);
   const duplicateOrder = [...locals, ...imports].some((block) => block !== match && block.order === match.order);
   return duplicateOrder || imports.some(selectsTokenjuiceFile) ? "invalid" : "ready";
 }

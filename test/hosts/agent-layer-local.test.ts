@@ -174,43 +174,37 @@ describe("Agent Layer local instruction order", () => {
     return { other, otherConfig };
   }
 
-  it.skipIf(process.platform === "win32")("keeps a shared instruction when project declarations disagree", async () => {
+  it.skipIf(process.platform === "win32")("preserves a shared file when 1.x cannot sync the directory", async () => {
     const { other, otherConfig } = await shareInstructions();
     await writeFile(config, declaration);
     await writeFile(otherConfig, declaration);
-    await installAgentLayerInstructions(undefined, { projectDir });
+    await installAgentLayerInstructions(undefined, { projectDir: other });
     const before = await readFile(path, "utf8");
 
     await writeFile(otherConfig, "");
-    await expect(uninstallAgentLayerInstructions(path)).rejects.toThrow("conflicting declarations");
-    await expect(doctorAgentLayerInstructions(path, { projectDir: other })).rejects.toThrow("conflicting declarations");
-    await expect(installAgentLayerInstructions(undefined, { projectDir })).rejects.toThrow("conflicting declarations");
+    await expect(uninstallAgentLayerInstructions(path)).rejects.toThrow("unlinked directories");
+    expect((await doctorAgentLayerInstructions(path, { projectDir: other })).status).toBe("broken");
+    await expect(installAgentLayerInstructions(undefined, { projectDir })).rejects.toThrow("unlinked directories");
     await writeFile(config, "");
     await writeFile(otherConfig, declaration);
-    await expect(uninstallAgentLayerInstructions(undefined, { projectDir })).rejects.toThrow("conflicting declarations");
+    await expect(uninstallAgentLayerInstructions(undefined, { projectDir })).rejects.toThrow("unlinked directories");
+    await writeFile(join(other, ".agent-layer", "al.version"), "0.9.1\n");
+    await expect(uninstallAgentLayerInstructions(path)).rejects.toThrow("unlinked directories");
     expect(await readFile(path, "utf8")).toBe(before);
-
-    await writeFile(otherConfig, "");
-    expect((await uninstallAgentLayerInstructions(path)).removed).toBe(true);
   });
 
-  it.skipIf(process.platform === "win32").each([true, false])(
-    "follows the 1.x declaration for a shared instruction (legacy link owner %s)",
-    async (legacyLink) => {
-      const { other, otherConfig } = await shareInstructions();
-      const legacy = legacyLink ? projectDir : other;
-      const current = legacyLink ? otherConfig : config;
-      await writeFile(join(legacy, ".agent-layer", "al.version"), "0.9.1\n");
-      await writeFile(legacyLink ? config : otherConfig, "");
-      await writeFile(current, declaration);
-      await installAgentLayerInstructions(undefined, { projectDir });
-      expect((await doctorAgentLayerInstructions(path)).status).toBe("ok");
-      await expect(uninstallAgentLayerInstructions(path)).rejects.toThrow("before uninstalling");
-      await writeFile(current, "");
-      await expect(installAgentLayerInstructions(path)).rejects.toThrow("unique nonnegative order");
-      expect((await uninstallAgentLayerInstructions(undefined, { projectDir })).removed).toBe(true);
-    },
-  );
+  it.skipIf(process.platform === "win32")("honors a 1.x declaration reached through a legacy project", async () => {
+    const { otherConfig } = await shareInstructions();
+    await writeFile(join(projectDir, ".agent-layer", "al.version"), "0.9.1\n");
+    await writeFile(config, "");
+    await writeFile(otherConfig, declaration);
+    await installAgentLayerInstructions(undefined, { projectDir });
+    expect((await doctorAgentLayerInstructions(path)).status).toBe("ok");
+    await expect(uninstallAgentLayerInstructions(path)).rejects.toThrow("before uninstalling");
+    await writeFile(otherConfig, "");
+    await expect(installAgentLayerInstructions(path)).rejects.toThrow("unique nonnegative order");
+    expect((await uninstallAgentLayerInstructions(undefined, { projectDir })).removed).toBe(true);
+  });
 
   it("still manages a custom file separately from the declared instruction", async () => {
     const custom = join(projectDir, "extras", "tokenjuice.md");
@@ -264,6 +258,22 @@ describe("Agent Layer local instruction order", () => {
     expect(await readFile(path, "utf8")).toBe(before);
     await writeFile(config, "", { flag: "wx" });
     expect((await uninstallAgentLayerInstructions(path)).removed).toBe(true);
+  });
+
+  it.each([
+    ["a single table", declaration.replace("[[instructions.local]]", "[instructions.local]")],
+    ["a scalar selector", declaration.replace('["tokenjuice.md"]', '"tokenjuice.md"')],
+    ["a filename list", '[instructions]\nlocal = ["tokenjuice.md"]\n'],
+  ])("preserves instructions when local uses %s", async (_, text) => {
+    await writeFile(config, declaration);
+    await installAgentLayerInstructions(undefined, { projectDir });
+    const before = await readFile(path, "utf8");
+    await writeFile(config, text);
+    await expect(installAgentLayerInstructions(path)).rejects.toThrow("unique nonnegative order");
+    await expect(uninstallAgentLayerInstructions(path)).rejects.toThrow("before uninstalling");
+    expect((await doctorAgentLayerInstructions(path)).status).toBe("broken");
+    expect(await readFile(path, "utf8")).toBe(before);
+    expect(await readFile(config, "utf8")).toBe(text);
   });
 
   it("leaves the instruction in place if TOML cannot be parsed", async () => {

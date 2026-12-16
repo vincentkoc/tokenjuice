@@ -97,13 +97,15 @@ async function instructionTarget(
   const [owner] = projects;
   if (!owner) return { file };
   if (name !== INSTRUCTION_NAME) throw new Error("Agent Layer requires the exact filename tokenjuice.md.");
-  if (projects.size > 1) {
-    const declarations = await Promise.all([...projects].map(localDeclaration));
-    if (new Set(declarations).size > 1) {
-      throw new Error("Resolve conflicting declarations for tokenjuice.md in the projects sharing this instruction directory.");
-    }
+  if (projects.size === 1) return { file, projectDir: owner };
+
+  // A 0.x project can share the file without imposing any ordering requirements.
+  const declarations = await Promise.all([...projects].map(async (root) => ({ root, state: await localDeclaration(root) })));
+  const ordered = declarations.filter(({ state }) => state !== "legacy");
+  if (new Set(ordered.map(({ state }) => state)).size > 1) {
+    throw new Error("Resolve conflicting declarations for tokenjuice.md in the projects sharing this instruction directory.");
   }
-  return { file, projectDir: owner };
+  return { file, projectDir: ordered[0]?.root ?? owner };
 }
 
 async function assertInitializedAgentLayerProject(projectDir: string): Promise<void> {

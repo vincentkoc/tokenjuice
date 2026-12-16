@@ -45,7 +45,8 @@ project’s instruction path directly. Use the exact filename `tokenjuice.md`
 even on case-insensitive filesystems. A custom file outside the project’s
 instruction directory stays independent. If a directory link connects two
 projects, keep their declarations for `tokenjuice.md` consistent. Tokenjuice
-refuses conflicting declarations for a shared file.
+refuses conflicting declarations for a shared file. If only one project
+uses Agent Layer 1.x, its declaration governs the file.
 
 Running `al sync` checks the complete configuration and refreshes client files. See [Agent Layer’s instruction reference](https://agent-layer.dev/docs/reference/#git-backed-instructions)
 for import and ordering options.

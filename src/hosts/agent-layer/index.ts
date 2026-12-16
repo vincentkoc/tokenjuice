@@ -1,3 +1,4 @@
+import { lstat } from "node:fs/promises";
 import { basename, dirname, join, relative, resolve } from "node:path";
 
 import { findExistingAncestor } from "../shared/path-ancestors.js";
@@ -73,11 +74,20 @@ async function canonicalDirectory(directory: string): Promise<string> {
 async function matchesDirectory(directory: string, target: string): Promise<boolean> {
   if (directory === target) return true;
   try {
-    return !relative(await canonicalDirectory(directory), target);
+    const candidate = await canonicalDirectory(directory);
+    if (!relative(candidate, target)) return true;
+    if (candidate.toLowerCase() !== target.toLowerCase()) return false;
+
+    // A missing instructions directory retains the caller's spelling. Ask the
+    // existing parent whether this volume treats case variants as one name.
+    const parent = dirname(directory);
+    const normal = await lstat(parent);
+    const upper = await lstat(join(dirname(parent), ".AGENT-LAYER"));
+    return normal.dev === upper.dev && normal.ino === upper.ino;
   } catch (error) {
     // The requested directory resolved first. Only this additional lookup is optional.
     const code = (error as NodeJS.ErrnoException).code;
-    if (code === "ENOTDIR" || code === "ELOOP" || code === "EACCES" || code === "EPERM") return false;
+    if (code === "ENOENT" || code === "ENOTDIR" || code === "ELOOP" || code === "EACCES" || code === "EPERM") return false;
     throw error;
   }
 }

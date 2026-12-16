@@ -74,27 +74,34 @@ describe("Agent Layer local instruction order", () => {
     expect(await readFile(config, "utf8")).toBe(text);
   });
 
-  it("follows the filesystem's case handling for the managed directory", async () => {
+  it.each([
+    [".AGENT-LAYER", true],
+    [".agent-layer", false],
+  ] as const)("checks directory aliases under %s (already exists %s)", async (rootName, exists) => {
     const other = join(projectDir, "other");
-    const dir = join(other, ".AGENT-LAYER", "INSTRUCTIONS");
+    const root = join(other, rootName);
+    const dir = join(root, "INSTRUCTIONS");
     const target = join(dir, "tokenjuice.md");
-    const source = join(other, ".AGENT-LAYER", "config.toml");
-    await mkdir(dir, { recursive: true });
-    await writeFile(join(other, ".AGENT-LAYER", "al.version"), "1.9.5\n");
+    const source = join(root, "config.toml");
+    await mkdir(exists ? dir : root, { recursive: true });
+    await writeFile(join(root, "al.version"), "1.9.5\n");
     await writeFile(source, "");
-    const same = await access(join(other, ".agent-layer", "instructions")).then(() => true, () => false);
-    if (!same) {
-      await installAgentLayerInstructions(target);
-      expect((await uninstallAgentLayerInstructions(target)).removed).toBe(true);
-      return;
-    }
+    const alias = join(other, rootName === ".agent-layer" ? ".AGENT-LAYER" : ".agent-layer");
+    const same = await access(alias).then(() => true, () => false);
 
-    await expect(installAgentLayerInstructions(target)).rejects.toThrow("unique nonnegative order");
+    const outcome = await installAgentLayerInstructions(target).then(
+      () => "installed",
+      (error: Error) => error.message,
+    );
+    expect(outcome).toMatch(same ? /unique nonnegative order/u : /^installed$/u);
     await writeFile(source, declaration);
     await installAgentLayerInstructions(target);
-    const before = await readFile(target, "utf8");
-    await expect(uninstallAgentLayerInstructions(target)).rejects.toThrow("before uninstalling");
-    expect(await readFile(target, "utf8")).toBe(before);
+    const result = await uninstallAgentLayerInstructions(target).then(
+      ({ removed }) => removed ? "removed" : "absent",
+      (error: Error) => error.message,
+    );
+    expect(result).toMatch(same ? /before uninstalling/u : /^removed$/u);
+    expect(await access(target).then(() => true, () => false)).toBe(same);
   });
 
   it("rejects an undeclared managed file given by explicit path", async () => {

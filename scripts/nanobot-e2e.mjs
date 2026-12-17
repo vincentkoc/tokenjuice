@@ -39,13 +39,15 @@ const run = createProcessRunner({ cwd: project, env });
 const quote = (value) => `'${value.replaceAll("'", "'\\''")}'`;
 const skillPath = "skills/tokenjuice/SKILL.md";
 const listing = "find fixtures -type f";
-const direct = [{ id: "direct", name: "exec", args: { command: listing } }];
+// The default one-second wait can return a live session instead of its exit status.
+const shell = (id, command) => ({ id, name: "exec", args: { command, yield_time_ms: 10_000 } });
+const direct = [shell("direct", listing)];
 const installed = [
   { id: "skill", name: "read_file", args: { path: skillPath } },
-  { id: "compact", name: "exec", args: { command: "tokenjuice wrap -- " + listing } },
-  { id: "exact", name: "exec", args: { command: "cat exact.txt" } },
-  { id: "raw", name: "exec", args: { command: "tokenjuice wrap --raw -- " + listing } },
-  { id: "failure", name: "exec", args: { command: "tokenjuice wrap --keep-failures -- node fail.cjs" } },
+  shell("compact", "tokenjuice wrap -- " + listing),
+  shell("exact", "cat exact.txt"),
+  shell("raw", "tokenjuice wrap --raw -- " + listing),
+  shell("failure", "tokenjuice wrap --keep-failures -- node fail.cjs"),
 ];
 let cases = direct;
 let requests = 0;

@@ -77,7 +77,9 @@ try {
         execute: async ({ command }) => ({ command, output: raw, exitCode: selected === 3 ? 7 : 0, native: true }) }) }, outputProcessors: [processor] });
     const result = await agent.generate("run the fixture", { maxSteps: 3 });
     assert.equal(result.text, "fixture complete");
+    assert.equal(requests.length, 2, "Mastra must deliver the tool call in the next request");
     const data = JSON.parse(observed());
+    assert.equal(data.command, commands[selected]);
     assert.equal(data.native, true);
     assert.equal(data.exitCode, selected === 3 ? 7 : 0);
     if (selected === 0) assert.ok(data.output.includes("80 matches") && data.output.length < raw.length);

@@ -25,7 +25,9 @@ during tests or scripted installs.
   for terminal commands likely to produce long output.
 - The instruction file tells LeanCTL to treat compacted output as authoritative.
 - The only documented escape hatch is `tokenjuice wrap --raw -- <command>`.
-- Existing `.leanctl/instructions.md` content is backed up before install.
+- Install backs up existing `.leanctl/instructions.md` content. Uninstall keeps
+  local edits and restores the original only if the installed file is unchanged.
+  If the recorded backup is missing, restore it before retrying uninstall.
 
 ## Current beta caveat
 

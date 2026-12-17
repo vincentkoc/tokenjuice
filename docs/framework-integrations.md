@@ -1,6 +1,6 @@
 # framework integrations
 
-Hermes, GitHub Copilot SDK, LangChain, Mastra, and FastMCP use native result replacement. They share tokenjuice's reducers, exact-read policy, and raw bypass. Only a proven shell exit code of zero is eligible. Unknown status, failed commands, background work, and truncated captures stay unchanged.
+Hermes, Copilot SDK, LangChain, Mastra, and FastMCP use native result replacement. They share tokenjuice's reducers, exact-read policy, and raw bypass. Only a proven shell exit code of zero is eligible. Unknown status, failed commands, background work, and truncated captures stay unchanged.
 
 These integrations use the application's native plugin or middleware lifecycle. They do not add `tokenjuice install` targets or change an application's permission policy. Keep existing permission hooks when composing callbacks.
 
@@ -59,6 +59,20 @@ See the official [terminal transform contract](https://hermes-agent.nousresearch
 
 ## GitHub Copilot SDK
 
+Microsoft Copilot SDK 2.x reads session callbacks from `hooks.handlers`.
+Pass the adapter to your configured client when you create a session.
+
+```ts
+import { createCopilotSdkHooks } from "tokenjuice/copilot-sdk";
+
+const session = await client.createSession({
+  // Keep your model, inference and permission options here.
+  hooks: { handlers: createCopilotSdkHooks() },
+});
+```
+
+GitHub Copilot SDK 1.x reads the same callbacks directly from `hooks`.
+
 ```ts
 import { createCopilotSdkHooks } from "tokenjuice/copilot-sdk";
 
@@ -70,7 +84,7 @@ const session = await client.createSession({
 
 Compose `onPostToolUse` with any existing callback; do not silently overwrite application hooks. The adapter handles native `bash` results with a recognized completion footer and exit zero. It preserves the result envelope, telemetry, session log, and completion footer. Failed, running, unknown, and non-Bash results pass through. A successful tool invocation alone does not prove that its shell command succeeded.
 
-See [Copilot SDK post-tool hooks](https://docs.github.com/en/copilot/how-tos/copilot-sdk/hooks/post-tool-use).
+See [Copilot SDK post-tool hooks](https://docs.github.com/en/copilot/how-tos/copilot-sdk/hooks/post-tool-use) and the [SDK 2.x migration guide](https://github.com/microsoft/copilot-sdk/blob/main/docs/v2-breaking-changes.md).
 
 ## LangChain
 
@@ -146,7 +160,7 @@ See [FastMCP response middleware](https://gofastmcp.com/servers/middleware#modif
 
 ## verification and removal
 
-CI pins Hermes v0.22.5 (`bf0203a794a07aac3ff764972ab9087baa4e4f4e`), Copilot SDK 1.0.34, Mastra 1.89.0, LangChain 1.7.0, and FastMCP 4.2.10. `scripts/hermes-e2e.py` verifies native plugin doctor/discovery/removal and Agent model requests. `scripts/frameworks-node-e2e.mjs` inspects follow-up native SDK/Agent model requests through a loopback provider. `scripts/frameworks-python-e2e.py` inspects sync/async LangChain model requests and FastMCP proxy client results. No external model credentials are needed.
+CI pins Hermes v0.22.5 (`bf0203a794a07aac3ff764972ab9087baa4e4f4e`), GitHub Copilot SDK 1.0.34, Microsoft Copilot SDK 2.0.15, Mastra 1.89.0, LangChain 1.7.0, and FastMCP 4.2.10. `scripts/hermes-e2e.py` verifies native plugin doctor/discovery/removal and Agent model requests. `scripts/frameworks-node-e2e.mjs` inspects follow-up native SDK/Agent model requests through a loopback provider. `scripts/frameworks-python-e2e.py` inspects sync/async LangChain model requests and FastMCP proxy client results. No external model credentials are needed.
 
 The native framework job caches the Hermes source archive by SHA-256. Each run verifies the digest before extraction. Only a push to `main` can populate the cache. When updating Hermes, change the pinned commit and `HERMES_SHA256` together in [CI](../.github/workflows/ci.yml).
 

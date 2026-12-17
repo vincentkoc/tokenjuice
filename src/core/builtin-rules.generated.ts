@@ -142,6 +142,7 @@ import rule_task_python from "../rules/task/python.json" with { type: "json" };
 import rule_task_ruby from "../rules/task/ruby.json" with { type: "json" };
 import rule_task_uv from "../rules/task/uv.json" with { type: "json" };
 import rule_tests_bun_test from "../rules/tests/bun-test.json" with { type: "json" };
+import rule_tests_cargo_nextest_list from "../rules/tests/cargo-nextest-list.json" with { type: "json" };
 import rule_tests_cargo_test from "../rules/tests/cargo-test.json" with { type: "json" };
 import rule_tests_deno_test from "../rules/tests/deno-test.json" with { type: "json" };
 import rule_tests_go_test from "../rules/tests/go-test.json" with { type: "json" };
@@ -301,6 +302,7 @@ export const BUNDLED_BUILTIN_RULES: JsonRule[] = [
   rule_task_ruby as JsonRule, // rules/task/ruby.json
   rule_task_uv as JsonRule, // rules/task/uv.json
   rule_tests_bun_test as JsonRule, // rules/tests/bun-test.json
+  rule_tests_cargo_nextest_list as JsonRule, // rules/tests/cargo-nextest-list.json
   rule_tests_cargo_test as JsonRule, // rules/tests/cargo-test.json
   rule_tests_deno_test as JsonRule, // rules/tests/deno-test.json
   rule_tests_go_test as JsonRule, // rules/tests/go-test.json

@@ -1,0 +1,42 @@
+{
+  "id": "tests/cargo-nextest-list",
+  "family": "test-results",
+  "description": "Count plain cargo nextest test listings. Keep structured output, verbose reports and filter expressions intact.",
+  "match": {
+    "toolNames": ["exec"],
+    "argvPrefixes": [["cargo", "nextest", "list"], ["cargo-nextest", "nextest", "list"]]
+  },
+  "passthrough": {
+    "unlessSuccessful": true,
+    "flags": [
+      "--message-format",
+      "--list-type",
+      "--verbose",
+      "-v",
+      "--filter-expr",
+      "--filterset",
+      "-E",
+      "--package",
+      "-p",
+      "--ignored",
+      "--include-ignored",
+      "-h"
+    ],
+    "unlessOutputMatches": "^    Finished `test` profile \\[[^\\r\\n\\]]+\\] target\\(s\\) in [\\d.]+s\\r?\\n\\S+ \\S+",
+    "unlessEveryLineMatches": [
+      "   Compiling [\\w-]+ v\\d[\\w.+-]*(?: \\([^\\r\\n()]+\\))?",
+      "    Finished `test` profile \\[[^\\r\\n\\]]+\\] target\\(s\\) in [\\d.]+s",
+      "[\\w.-]+(?:::[\\w.-]+(?:/[\\w.-]+)?)? [\\w.-]+(?:::[\\w.-]+)*"
+    ]
+  },
+  "summarize": {
+    "head": 4,
+    "tail": 3
+  },
+  "counters": [
+    {
+      "name": "test",
+      "pattern": "^\\S+ "
+    }
+  ]
+}

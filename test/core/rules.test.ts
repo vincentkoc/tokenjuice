@@ -184,6 +184,7 @@ describe("rules", () => {
       "task/ruby",
       "task/uv",
       "tests/bun-test",
+      "tests/cargo-nextest-list",
       "tests/cargo-test",
       "tests/deno-test",
       "tests/go-test",

@@ -27,6 +27,7 @@
 - Preserve earlier backups when updating standalone Codex hooks. Leave unchanged reinstalls and repeated removals alone.
 - Stop Codex hook updates if the shared renderer is missing. This prevents duplicate hooks and hooks returning after uninstall.
 - Use Cargo’s finished profile line for clean builds, checks and Clippy runs. Preserve warnings, errors and machine-readable messages.
+- Count test names in `cargo nextest list`. Keep JSON, verbose listings and build diagnostics intact.
 - Restore OpenCode V2.5 compaction for successful foreground shell results while preserving exit status, timing, incomplete output and failures.
 - Restore the original Aider, Continue and Windsurf files on uninstall. Keep unrelated files and local edits, and skip unchanged reinstalls.
 - Keep existing OpenCode plugin backups and skip rewriting an unchanged plugin on reinstall.

@@ -1,0 +1,16 @@
+{
+  "id": "tests-cargo-nextest-list-basic",
+  "ruleId": "tests/cargo-nextest-list",
+  "input": {
+    "toolName": "exec",
+    "command": "cargo nextest list",
+    "combinedText": "    Finished `test` profile [unoptimized] target(s) in 0.01s\nfixture::bin/server serves_files\nfixture tests::it_covers_scenario_01\nfixture tests::it_covers_scenario_02\nfixture tests::it_covers_scenario_03\nfixture tests::it_covers_scenario_04\nfixture tests::it_covers_scenario_05\nfixture tests::it_covers_scenario_06\nfixture tests::it_covers_scenario_07\nfixture tests::it_covers_scenario_08\nfixture tests::it_covers_scenario_09\nfixture tests::it_covers_scenario_10\nfixture tests::it_covers_scenario_11\nfixture tests::it_covers_scenario_12\nfixture tests::it_covers_scenario_13\nfixture tests::it_covers_scenario_14\nfixture tests::it_covers_scenario_15\nfixture tests::it_covers_scenario_16\nfixture::requests checks_request\n",
+    "exitCode": 0
+  },
+  "expect": {
+    "matchedReducer": "tests/cargo-nextest-list",
+    "family": "test-results",
+    "contains": ["18 tests", "fixture::bin/server serves_files", "fixture::requests checks_request"],
+    "excludes": ["scenario_09"]
+  }
+}

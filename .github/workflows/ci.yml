@@ -138,7 +138,7 @@ jobs:
 
       - name: Extract pinned MiMo Code host
         run: |
-          curl --fail --location --retry 3 --output "$RUNNER_TEMP/mimo.tar.gz" https://github.com/XiaomiMiMo/MiMo-Code/releases/download/v0.1.18/mimocode-linux-x64.tar.gz
+          curl --fail --location --retry 3 --retry-all-errors --output "$RUNNER_TEMP/mimo.tar.gz" https://github.com/XiaomiMiMo/MiMo-Code/releases/download/v0.1.18/mimocode-linux-x64.tar.gz
           printf '%s  %s\n' 89774d40aa5b9c298b2532781a9f682b895663534ef8943f93471e436a3ad854 "$RUNNER_TEMP/mimo.tar.gz" | sha256sum --check --status
           mkdir -p "$RUNNER_TEMP/tokenjuice-mimo"
           tar -xzf "$RUNNER_TEMP/mimo.tar.gz" -C "$RUNNER_TEMP/tokenjuice-mimo"
@@ -200,7 +200,7 @@ jobs:
         run: pnpm build
       - name: Install pinned MiniMax Code host
         run: |
-          curl --fail --location --retry 3 --output "$RUNNER_TEMP/minimax-code.tgz" https://github.com/MiniMax-AI/minimax-code/releases/download/v0.8.5/minimax-code-0.8.5.tar.gz
+          curl --fail --location --retry 3 --retry-all-errors --output "$RUNNER_TEMP/minimax-code.tgz" https://github.com/MiniMax-AI/minimax-code/releases/download/v0.8.5/minimax-code-0.8.5.tar.gz
           printf '%s  %s\n' d3704f09973bfb3504c6272a6f9370cf61bf22d1086e9500f2b20fcba8594e4f "$RUNNER_TEMP/minimax-code.tgz" | sha256sum --check --status
           mkdir -p "$RUNNER_TEMP/tokenjuice-minimax"
           printf '%s\n' '{"private":true,"allowScripts":{"better-sqlite3":true,"protobufjs":false}}' > "$RUNNER_TEMP/tokenjuice-minimax/package.json"
@@ -303,7 +303,7 @@ jobs:
           key: zcode-macos-arm64-${{ env.ZCODE_SHA256 }}
       - name: Download pinned ZCode image
         if: steps.zcode-image.outputs.cache-hit != 'true'
-        run: curl --fail --location --retry 3 --output "$RUNNER_TEMP/zcode.dmg" https://cdn-zcode.z.ai/zcode/electron/releases/3.18.2/macos-arm64/ZCode-3.18.2-mac-arm64.dmg
+        run: curl --fail --location --retry 3 --retry-all-errors --output "$RUNNER_TEMP/zcode.dmg" https://cdn-zcode.z.ai/zcode/electron/releases/3.18.2/macos-arm64/ZCode-3.18.2-mac-arm64.dmg
       - name: Verify pinned ZCode image
         run: printf '%s  %s\n' "$ZCODE_SHA256" "$RUNNER_TEMP/zcode.dmg" | shasum -a 256 --check --status
       - name: Save verified ZCode image for subsequent runs
@@ -347,7 +347,7 @@ jobs:
         run: npm install --prefix "$RUNNER_TEMP/tokenjuice-t3-codex" --ignore-scripts --no-audit --no-fund @openai/codex@0.178.0
       - name: Extract pinned T3 host
         run: |
-          curl --fail --location --retry 3 --output "$RUNNER_TEMP/t3.tar.gz" https://github.com/pingdotgg/t3code/releases/download/v0.1.16/t3-0.1.16-linux-x64.tar.gz
+          curl --fail --location --retry 3 --retry-all-errors --output "$RUNNER_TEMP/t3.tar.gz" https://github.com/pingdotgg/t3code/releases/download/v0.1.16/t3-0.1.16-linux-x64.tar.gz
           printf '%s  %s\n' f1ba7ef3a640126cfdffd328e2ddbc3d634aa251189889f10b2242a481d413ca "$RUNNER_TEMP/t3.tar.gz" | sha256sum --check --status
           mkdir -p "$RUNNER_TEMP/tokenjuice-t3"
           tar -xzf "$RUNNER_TEMP/t3.tar.gz" -C "$RUNNER_TEMP/tokenjuice-t3" --strip-components=1
@@ -522,7 +522,7 @@ jobs:
           key: hermes-source-${{ env.HERMES_SHA256 }}
       - name: Download pinned Hermes archive
         if: steps.hermes-source.outputs.cache-hit != 'true'
-        run: curl --fail --location --retry 3 --retry-delay 20 --output "$RUNNER_TEMP/hermes.tar.gz" https://codeload.github.com/NousResearch/hermes-agent/tar.gz/bf0203a794a07aac3ff764972ab9087baa4e4f4e
+        run: curl --fail --location --retry 3 --retry-all-errors --retry-delay 20 --output "$RUNNER_TEMP/hermes.tar.gz" https://codeload.github.com/NousResearch/hermes-agent/tar.gz/bf0203a794a07aac3ff764972ab9087baa4e4f4e
       - name: Verify pinned Hermes archive
         run: printf '%s  %s\n' "$HERMES_SHA256" "$RUNNER_TEMP/hermes.tar.gz" | sha256sum --check --status
       - name: Save verified Hermes archive for subsequent runs
@@ -692,7 +692,7 @@ jobs:
 
       - name: Extract pinned Goose host
         run: |
-          curl --fail --location --retry 3 --output "$RUNNER_TEMP/goose.tar.bz2" https://github.com/aaif-goose/goose/releases/download/v1.62.0/goose-x86_64-unknown-linux-gnu.tar.bz2
+          curl --fail --location --retry 3 --retry-all-errors --output "$RUNNER_TEMP/goose.tar.bz2" https://github.com/aaif-goose/goose/releases/download/v1.62.0/goose-x86_64-unknown-linux-gnu.tar.bz2
           printf '%s  %s\n' f161f421c5ccf604b344d750dbeab85fa1b651a2fe6ea6e697f0b7a0762acdb2 "$RUNNER_TEMP/goose.tar.bz2" | sha256sum --check --status
           mkdir -p "$RUNNER_TEMP/tokenjuice-goose"
           tar -xjf "$RUNNER_TEMP/goose.tar.bz2" -C "$RUNNER_TEMP/tokenjuice-goose"
@@ -702,7 +702,7 @@ jobs:
 
       - name: Extract pinned Crush host
         run: |
-          curl --fail --location --retry 3 --output "$RUNNER_TEMP/crush.tar.gz" https://github.com/charmbracelet/crush/releases/download/v0.105.0/crush_0.105.0_Linux_x86_64.tar.gz
+          curl --fail --location --retry 3 --retry-all-errors --output "$RUNNER_TEMP/crush.tar.gz" https://github.com/charmbracelet/crush/releases/download/v0.105.0/crush_0.105.0_Linux_x86_64.tar.gz
           printf '%s  %s\n' 6ead7a88f2e947213ce80e4cbd3fe39bfabf30de28c1244d81ac05bd38f2e1ad "$RUNNER_TEMP/crush.tar.gz" | sha256sum --check --status
           mkdir -p "$RUNNER_TEMP/tokenjuice-crush"
           tar -xzf "$RUNNER_TEMP/crush.tar.gz" -C "$RUNNER_TEMP/tokenjuice-crush" --strip-components=1
@@ -712,7 +712,7 @@ jobs:
 
       - name: Extract pinned Ante host
         run: |
-          curl --fail --location --retry 3 --output "$RUNNER_TEMP/ante.tar.gz" https://download.ante.run/releases/v0.3.1/ante-v0.3.1-linux-x86_64-musl.tar.gz
+          curl --fail --location --retry 3 --retry-all-errors --output "$RUNNER_TEMP/ante.tar.gz" https://download.ante.run/releases/v0.3.1/ante-v0.3.1-linux-x86_64-musl.tar.gz
           printf '%s  %s\n' eb66c8c1adf87a504d56535e9472a52ac146d36813d2cedb7cba0194a28e2e97 "$RUNNER_TEMP/ante.tar.gz" | sha256sum --check --status
           mkdir -p "$RUNNER_TEMP/tokenjuice-ante"
           tar -xzf "$RUNNER_TEMP/ante.tar.gz" -C "$RUNNER_TEMP/tokenjuice-ante" ante

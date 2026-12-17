@@ -50,13 +50,23 @@ const server = createServer(async (request, response) => {
       for (const call of message.tool_calls ?? []) {
         if (call.function?.name !== "bash") continue;
         const command = JSON.parse(call.function.arguments).command;
-        const item = cases.find(item => item.id === call.id || item.command === command);
-        if (item) calls.set(call.id, item.id);
+        const item = cases.find(item => item.id === call.id);
+        assert.ok(item, "unexpected Bash call ID");
+        assert.equal(command, item.command, "native history must preserve the command for each call");
+        calls.set(call.id, item.id);
       }
     }
+    const delivered = [];
     for (const message of payload.messages ?? []) {
-      if (message.role === "tool" && calls.has(message.tool_call_id)) observed.set(calls.get(message.tool_call_id), text(message.content));
+      if (message.role !== "tool" || !calls.has(message.tool_call_id)) continue;
+      const id = calls.get(message.tool_call_id);
+      delivered.push(id);
+      const value = text(message.content);
+      if (observed.has(id)) assert.equal(value, observed.get(id), "changed earlier result for " + id);
+      else observed.set(id, value);
     }
+    assert.deepEqual(delivered, cases.slice(0, modelRequests - 1).map(item => item.id),
+      "each Bash result must reach the next model request in order");
     const next = cases.find(item => !observed.has(item.id));
     if (next) assert.ok(payload.tools?.some(tool => tool.function?.name === "bash"), "standalone OmO must expose native Bash");
     const delta = next ? { role: "assistant", tool_calls: [{ index: 0, id: next.id, type: "function",
@@ -69,7 +79,7 @@ const server = createServer(async (request, response) => {
     response.write(chunk({}, next ? "tool_calls" : "stop"));
     response.end("data: [DONE]\n\n");
   } catch (error) {
-    serverError = error;
+    serverError ??= error;
     response.writeHead(500).end("invalid fixture request");
   }
 });
@@ -113,6 +123,7 @@ async function session(run, agentDir) {
   for (const item of cases) {
     const event = results.find(event => event.toolCallId === item.id);
     assert.ok(event, `missing native ${item.id} result`);
+    assert.equal(event.isError, item.id === "failure", item.id + ": unexpected tool status");
     const visible = text(event.result.content);
     assert.equal(visible, values.get(item.id), `${item.id}: native event and next model request must agree`);
     const hooked = native.find(event => event.toolCallId === item.id);
@@ -122,7 +133,6 @@ async function session(run, agentDir) {
     assert.equal(text(hooked.content), visible, `${item.id}: final output must match post-tool projection`);
     if (hooked.structuredContent) assert.equal(hooked.structuredContent.exit_code, item.id === "failure" ? 7 : 0);
     else if (item.id !== "failure") assert.equal(hooked.details.status, "completed");
-    assert.equal(event.isError, item.id === "failure");
   }
   return { text: values, results: native };
 }
@@ -140,7 +150,7 @@ try {
   await new Promise(ready => server.listen(0, "127.0.0.1", ready));
   await configureModel(defaultAgentDir);
   const version = (await run(process.execPath, [host, "--version"])).stdout.trim();
-  assert.equal(version, "omo 5.1.101 (engine: senpi 2026.12.6)");
+  assert.equal(version, "omo 5.1.135 (engine: senpi 2026.12.16-5)");
   const baseline = await session(run, defaultAgentDir);
   assert.equal(baseline.text.get("status").trimEnd().split("\n").length, 80);
   assert.equal(baseline.text.get("exact"), exact.replaceAll("\r\n", "\n").trimEnd(), "native Bash normalizes CRLF and trims trailing whitespace before adapter processing");

@@ -84,14 +84,22 @@ const server = createServer(async (request, response) => {
         if (call.function?.name !== "bash") continue;
         const input = JSON.parse(call.function.arguments);
         const item = cases.find(item => item.command === input.command);
-        if (item) calls.set(call.id, item.id);
+        assert.ok(item, "unexpected Bash command");
+        calls.set(call.id, item.id);
       }
     }
+    const delivered = [];
     for (const message of payload.messages ?? []) {
-      if (message.role === "tool" && calls.has(message.tool_call_id)) {
-        observed.set(calls.get(message.tool_call_id), textContent(message.content));
-      }
+      if (message.role !== "tool") continue;
+      const id = calls.get(message.tool_call_id);
+      assert.ok(id, "missing Bash call for tool result");
+      delivered.push(id);
+      const content = textContent(message.content);
+      if (observed.has(id)) assert.equal(content, observed.get(id), `changed earlier result for ${id}`);
+      else observed.set(id, content);
     }
+    assert.deepEqual(delivered, cases.slice(0, modelRequests - 1).map(item => item.id),
+      "each Bash result must reach the next model request in order");
     const next = cases.find(item => !observed.has(item.id));
     const delta = next ? { role: "assistant", tool_calls: [{
       index: 0, id: next.id, type: "function",
@@ -156,7 +164,8 @@ try {
     ...["llm-deepseek", "llm-deepseek-account", "session-title-llm"].map(id => ({ id, disabled: true })),
   ]));
   const version = (await runHost(["--version"])).stdout.trim();
-  assert.equal(version, "0.2.2-alpha.2");
+  assert.ok(["0.2.2-alpha.2", "0.3.0-rc.3"].includes(version), `unqualified DeepSeek Harness ${version}`);
+  if (process.argv[4]) assert.equal(version, process.argv[4]);
   const baselineConfig = (await runHost(["--profile", "headless", "--dump-config"])).stdout;
   const baseline = await session();
   assert.equal((baseline.get("status").match(/modified:/g) ?? []).length, 80, baseline.get("status"));
@@ -185,7 +194,8 @@ try {
   assert.equal(removed, baselineConfig, "removal must restore the native baseline composition");
   const manifest = JSON.parse(await readFile(join(env.DSH_HOME, "profiles", "headless", "package.json"), "utf8"));
   assert.equal(manifest.dependencies?.["tokenjuice-deepseek-harness"], undefined);
-  console.log(JSON.stringify({ ok: true, host: "deepseek-harness", version, modelRequests, results: [...installed.keys()] }));
+  assert.deepEqual(await session(), baseline, "a fresh session must see native results after plugin removal");
+  console.log(JSON.stringify({ ok: true, host: "deepseek-harness", version, removal: true, modelRequests, results: [...installed.keys()] }));
 } finally {
   server.closeAllConnections();
   await new Promise(done => server.close(done));

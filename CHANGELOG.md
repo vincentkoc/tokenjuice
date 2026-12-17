@@ -4,6 +4,7 @@
 
 - Explain how to retain failed command output in the project guidance installed by `tokenjuice install agents-md`.
 - Exclude AppleDouble files and extended attributes from CLI tarballs built on macOS.
+- Support DeepSeek Harness `0.3.0-rc.3` alongside `0.2.2-alpha.2`. Check native output again after removing the plugin.
 - Preserve verified OMP 19 timing notices when compacting successful Bash results and leave incomplete output untouched.
 - Restore only the Pi extension replaced by the current install. Leave unrelated backups alone and stop if the recorded copy has changed.
 - List available hosts and aliases from the CLI registries, including Empryo and SoulForge. Keep retired hooks visible for diagnosis and removal only.

@@ -471,11 +471,13 @@ jobs:
       - name: Build native fixture CLI
         run: pnpm build
 
-      - name: Install pinned DeepSeek Harness
-        run: npm install --prefix "$RUNNER_TEMP/tokenjuice-deepseek" --ignore-scripts --no-audit --no-fund @deepseek-ai/dsh@0.2.2-alpha.2
-
-      - name: Verify DeepSeek native profile and model-visible tool results
-        run: node scripts/deepseek-e2e.mjs "$RUNNER_TEMP/tokenjuice-deepseek/node_modules/@deepseek-ai/dsh/lib/bin.js"
+      - name: Verify both supported DeepSeek Harness profiles and tool results
+        run: |
+          for version in 0.2.2-alpha.2 0.3.0-rc.3; do
+            prefix="$RUNNER_TEMP/tokenjuice-deepseek-$version"
+            npm install --prefix "$prefix" --ignore-scripts --no-audit --no-fund "@deepseek-ai/dsh@$version"
+            node scripts/deepseek-e2e.mjs "$prefix/node_modules/@deepseek-ai/dsh/lib/bin.js" dist/cli/main.js "$version"
+          done
 
   frameworks-native:
     runs-on: ubuntu-latest

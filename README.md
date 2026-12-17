@@ -40,7 +40,7 @@ The catalog below covers CLI and editor harnesses, desktop clients, instruction 
 Each name links to its setup guide. **Pre-tool wrapping** rewrites commands before execution; **result replacement** compacts captured output; **guidance** asks the agent to call `tokenjuice wrap` and is not automatic.
 Manual imports, retired hooks, and experimental routes are marked separately.
 
-Support varies by host and version. The [support matrix](docs/adapter-support-matrix.md) records native acceptance and remaining gaps; the [verification inventory](docs/verification-inventory.md) covers every installer target and alias.
+Check the [support matrix](docs/adapter-support-matrix.md) for tested versions and known gaps. The [verification inventory](docs/verification-inventory.md) lists every installer target and alias.
 A passing doctor check confirms managed configuration, not host loading or model-visible output.
 
 ### harness and framework catalog
@@ -61,7 +61,7 @@ A passing doctor check confirms managed configuration, not host loading or model
 | — | [ZCode](docs/zcode-integration.md) | Pre-tool wrapping | `tokenjuice install zcode` | User `~/.zcode/cli/config.json`; native agent fixture |
 | <img width="48" height="48" src="docs/logos/aictl.png" alt="aictl" /> | [aictl](docs/aictl-integration.md) | Guidance | `tokenjuice install aictl` | `AICTL.md` |
 | <img width="48" height="48" src="docs/logos/aider.png" alt="Aider" /> | [Aider](docs/aider-integration.md) | Guidance | `tokenjuice install aider` | `CONVENTIONS.tokenjuice.md` |
-| — | [Alma](docs/alma-integration.md) | Native pre-tool plugin | Copy `dist/hosts/alma/bundle/` into Alma’s plugin directory | Foreground Bash wrapping. Verified on Linux Alma Server 0.4.1176. |
+| — | [Alma](docs/alma-integration.md) | Native pre-tool plugin | Copy `dist/hosts/alma/bundle/` into Alma’s plugin directory | Wraps foreground Bash commands. Alma controls permissions. Tested on Linux Alma Server. |
 | <img width="48" height="48" src="docs/logos/amazon-q.png" alt="Amazon Q Developer CLI / Kiro compatibility" /> | [Amazon Q Developer CLI / Kiro compatibility](docs/amazon-q-integration.md) | Guidance | `tokenjuice install amazon-q` | `.amazonq/rules/tokenjuice.md` |
 | <img width="48" height="48" src="docs/logos/amp.png" alt="Amp" /> | [Amp](docs/amp-integration.md) | Guidance | `tokenjuice install amp` | `AGENTS.md` / `AGENT.md` / `CLAUDE.md` |
 | <img width="48" height="48" src="docs/logos/ante.png" alt="Antigma Ante" /> | [Antigma Ante](docs/ante-integration.md) | Guidance | `tokenjuice install ante` | project `AGENTS.md` or `CLAUDE.md` |
@@ -78,14 +78,14 @@ A passing doctor check confirms managed configuration, not host loading or model
 | <img width="48" height="48" src="docs/logos/charlie.png" alt="Charlie" /> | [Charlie](docs/charlie-integration.md) | Guidance | `tokenjuice install charlie` | `AGENTS.md` |
 | <img width="48" height="48" src="docs/logos/claude-code.png" alt="Claude Code" /> | [Claude Code](docs/spec.md#install-doctor-and-uninstall) | Pre-tool wrapping | `tokenjuice install claude-code` | `~/.claude/settings.json` |
 | <img width="48" height="48" src="docs/logos/clawdbot.png" alt="Clawdbot" /> | [Clawdbot](docs/clawdbot-integration.md) | Guidance | `tokenjuice install clawdbot` | `skills/tokenjuice/SKILL.md` |
-| <img width="48" height="48" src="docs/logos/cline.png" alt="Cline" /> | [Cline](docs/cline-integration.md) | Pre-tool wrapping | `tokenjuice install cline` | `~/.cline/hooks/PreToolUse`; native CLI 3.0.74 input wrapping |
+| <img width="48" height="48" src="docs/logos/cline.png" alt="Cline" /> | [Cline](docs/cline-integration.md) | Pre-tool wrapping | `tokenjuice install cline` | `~/.cline/hooks/PreToolUse` wraps `run_commands` in trusted workspaces |
 | <img width="48" height="48" src="docs/logos/codeant.png" alt="CodeAnt" /> | [CodeAnt](docs/codeant-integration.md) | Guidance | `tokenjuice install codeant` | `.codeant/instructions.json` |
 | <img width="48" height="48" src="docs/logos/codebuddy.png" alt="CodeBuddy" /> | [CodeBuddy](docs/codebuddy-integration.md) | Pre-tool wrapping | `tokenjuice install codebuddy` | `~/.codebuddy/settings.json` |
 | <img width="48" height="48" src="docs/logos/codebuff.png" alt="Codebuff" /> | [Codebuff](docs/codebuff-integration.md) | Guidance | `tokenjuice install codebuff` | `AGENTS.md` |
 | <img width="48" height="48" src="docs/logos/codegen.png" alt="Codegen" /> | [Codegen](docs/codegen-integration.md) | Guidance | `tokenjuice install codegen` | `AGENTS.md` |
 | <img width="48" height="48" src="docs/logos/coder-agents.png" alt="Coder Agents" /> | [Coder Agents](docs/coder-agents-integration.md) | Guidance | `tokenjuice install coder-agents` | `.agents/skills/tokenjuice/SKILL.md` |
 | <img width="48" height="48" src="docs/logos/coderabbit.png" alt="CodeRabbit" /> | [CodeRabbit](docs/coderabbit-integration.md) | Guidance | `tokenjuice install coderabbit` | `.coderabbit.yaml` |
-| <img width="48" height="48" src="docs/logos/codex-cli.png" alt="Codex CLI" /> | [Codex CLI](docs/codex-integration.md) | Explicit wrapping | `tokenjuice wrap -- <command>` | Native 0.166.0 hooks lack exit status; automatic compaction stays off |
+| <img width="48" height="48" src="docs/logos/codex-cli.png" alt="Codex CLI" /> | [Codex CLI](docs/codex-integration.md) | Explicit wrapping | `tokenjuice wrap -- <command>` | The hook leaves output unchanged when Codex omits the exit status. Use explicit wrapping for compaction. |
 | <img width="48" height="48" src="docs/logos/command-code.png" alt="Command Code" /> | [Command Code](docs/command-code-integration.md) | Explicit wrapping | `tokenjuice wrap -- <command>` | Additive hook retired; scoped legacy cleanup remains available |
 | — | [Community Grok CLI](docs/grok-cli-integration.md) | Explicit wrapping | `tokenjuice wrap -- <command>` | [Automatic hook retired](docs/grok-cli-integration.md) |
 | <img width="48" height="48" src="docs/logos/continue.png" alt="Continue" /> | [Continue](docs/continue-integration.md) | Guidance | `tokenjuice install continue` | `.continue/rules/tokenjuice.md` |
@@ -100,7 +100,7 @@ A passing doctor check confirms managed configuration, not host loading or model
 | <img width="48" height="48" src="docs/logos/dot-agents.png" alt="dot-agents" /> | [dot-agents](docs/dot-agents-integration.md) | Guidance | `tokenjuice install dot-agents` | `~/.agents/rules/global/rules.mdc`; run `dot-agents sync` after install or uninstall |
 | <img width="48" height="48" src="docs/logos/doubao-work.png" alt="Doubao Work" /> | [Doubao Work](docs/doubao-work-integration.md) | Manual skill import | Import the packaged [Doubao Work skill](packaging/skills/doubao-work/tokenjuice/SKILL.md) | Personal file/folder import; native execution unqualified |
 | <img width="48" height="48" src="docs/logos/droid.png" alt="Droid (Factory CLI)" /> | [Droid (Factory CLI)](docs/droid-integration.md) | Pre-tool wrapping | `tokenjuice install droid` | `~/.factory/hooks.json` or legacy settings |
-| — | [Empryo / SoulForge](docs/empryo-integration.md) | Pre-tool wrapping | `tokenjuice install empryo` (alias `soulforge`) | Project `.soulforge/config.json`; native 2.20.25 tested with [output limits](docs/empryo-integration.md#native-acceptance-and-limits) |
+| — | [Empryo / SoulForge](docs/empryo-integration.md) | Pre-tool wrapping | `tokenjuice install empryo` (alias `soulforge`) | Project hook in `.soulforge/config.json`. Check the [output limits](docs/empryo-integration.md#native-acceptance-and-limits). |
 | <img width="48" height="48" src="docs/logos/eca.png" alt="ECA" /> | [ECA](docs/eca-integration.md) | Guidance | `tokenjuice install eca` | `.eca/skills/tokenjuice/SKILL.md` |
 | <img width="48" height="48" src="docs/logos/elyra.png" alt="Elyra" /> | [Elyra](docs/elyra-integration.md) | Guidance | `tokenjuice install elyra` | `.elyra/skills/tokenjuice/SKILL.md` |
 | <img width="48" height="48" src="docs/logos/fastmcp.png" alt="FastMCP" /> | [FastMCP](docs/framework-integrations.md#fastmcp) | Python middleware | `pip install 'tokenjuice-integrations[fastmcp]'` | Add `TokenjuiceMiddleware` to the server or proxy; routed MCP traffic only |
@@ -108,7 +108,7 @@ A passing doctor check confirms managed configuration, not host loading or model
 | <img width="48" height="48" src="docs/logos/forgecode.png" alt="ForgeCode" /> | [ForgeCode](docs/forgecode-integration.md) | Guidance | `tokenjuice install forgecode` | `AGENTS.md` |
 | — | [fx](docs/fx-integration.md) | Guidance | `tokenjuice install fx` | Project `AGENTS.md`; set `FX_PROJECT_DIR` for another workspace |
 | <img width="48" height="48" src="docs/logos/gemini-cli.png" alt="Gemini CLI" /> | [Gemini CLI](docs/gemini-cli-integration.md) | Pre-tool wrapping | `tokenjuice install gemini-cli` | `~/.gemini/settings.json`; `BeforeTool` command wrapping |
-| <img width="48" height="48" src="docs/logos/copilot-cli.png" alt="GitHub Copilot CLI" /> | [GitHub Copilot CLI](docs/copilot-cli-integration.md) | Result replacement | `tokenjuice install copilot-cli` | native Bash replacement; [1.0.105 acceptance](docs/copilot-cli-integration.md) |
+| <img width="48" height="48" src="docs/logos/copilot-cli.png" alt="GitHub Copilot CLI" /> | [GitHub Copilot CLI](docs/copilot-cli-integration.md) | Result replacement | `tokenjuice install copilot-cli` | User hook in `$COPILOT_HOME/hooks/tokenjuice-cli.json` for successful Bash results |
 | <img width="48" height="48" src="docs/logos/copilot-cli.png" alt="GitHub Copilot coding agent" /> | [GitHub Copilot coding agent](docs/copilot-agent-integration.md) | Result replacement | `tokenjuice install copilot-agent` | `.github/hooks/tokenjuice-agent.json` |
 | <img width="48" height="48" src="docs/logos/copilot-cli.png" alt="GitHub Copilot SDK" /> | [GitHub Copilot SDK](docs/framework-integrations.md#github-copilot-sdk) | SDK result hook | `createCopilotSdkHooks()` from `tokenjuice/copilot-sdk` | Compose with application `onPostToolUse` hooks; successful Bash results only |
 | <img width="48" height="48" src="docs/logos/gitlab-duo.png" alt="GitLab Duo Agent Platform" /> | [GitLab Duo Agent Platform](docs/gitlab-duo-integration.md) | Guidance | `tokenjuice install gitlab-duo` | `.gitlab/duo/chat-rules.md` |
@@ -136,13 +136,13 @@ A passing doctor check confirms managed configuration, not host loading or model
 | — | [miniQ](docs/miniq-integration.md) | Guidance skill | `tokenjuice install miniq` | Project `.miniq/skills`; live discovery and execution unverified |
 | <img width="48" height="48" src="docs/logos/mini-swe-agent.png" alt="mini-SWE-agent" /> | [mini-SWE-agent](docs/mini-swe-agent-integration.md) | Guidance | `tokenjuice install mini-swe-agent` | `.mini-swe-agent/tokenjuice.yaml` |
 | — | [MiniMax Code](docs/minimax-code-integration.md) | Native plugin / pre-tool wrapping | Copy the packaged plugin into the active local catalog, then `mcode plugin enable tokenjuice@local` | Foreground Bash; native loading and model delivery unqualified |
-| — | [MiMo Code](docs/mimo-code-integration.md) | Result replacement (beta) | `tokenjuice install mimo-code` | Native file hook; CLI `0.1.18` loopback fixture |
+| — | [MiMo Code](docs/mimo-code-integration.md) | Result replacement (beta) | `tokenjuice install mimo-code` | `tool.execute.after` compacts successful Bash output and preserves the exit status |
 | <img width="48" height="48" src="docs/logos/mistral-vibe.png" alt="Mistral Vibe" /> | [Mistral Vibe](docs/mistral-vibe-integration.md) | Guidance | `tokenjuice install mistral-vibe` | `AGENTS.md` |
 | — | [Muse Code](docs/muse-code-integration.md) | Guidance | `tokenjuice install muse-code` | project skill at `.agents/skills/tokenjuice/SKILL.md`; native discovery pending |
 | <img width="48" height="48" src="docs/logos/mux-xum.png" alt="Mux / Xum" /> | [Mux / Xum](docs/mux-integration.md) | Explicit wrapping | `tokenjuice wrap -- <command>` | [Automatic hook retired](docs/mux-integration.md) |
 | — | [nanobot](docs/nanobot-integration.md) | Guidance | `tokenjuice install nanobot` | `<workspace>/skills/tokenjuice/SKILL.md`; set `NANOBOT_WORKSPACE` for custom workspaces |
 | — | [NovaKit CLI](docs/novakit-integration.md) | Guidance | `tokenjuice install novakit` | `NOVAKIT.md` |
-| — | [Snow CLI](docs/snow-cli-integration.md) | Result replacement (beta) | `tokenjuice install snow-cli` | Native `afterToolCall`; Snow 0.9.20 local headless acceptance passed |
+| — | [Snow CLI](docs/snow-cli-integration.md) | Result replacement (beta) | `tokenjuice install snow-cli` | `afterToolCall` compacts successful terminal stdout and preserves stderr |
 | — | [Paimon](docs/paimon-integration.md) | Guidance skill | `tokenjuice install paimon` | Native user skills; live acceptance pending |
 | — | [Mister Morph](docs/mister-morph-integration.md) | Guidance skill | `tokenjuice install mister-morph` | Native user skills; live acceptance pending |
 | — | [Shelley](docs/shelley-integration.md) | Guidance skill | `tokenjuice install shelley` | Native user skills; live acceptance pending |
@@ -151,11 +151,11 @@ A passing doctor check confirms managed configuration, not host loading or model
 | <img width="48" height="48" src="docs/logos/openwebui.png" alt="Open WebUI" /> | [Open WebUI](docs/openwebui-integration.md) | Manual tool import (beta) | `tokenjuice install openwebui` | `.openwebui/tools/tokenjuice_compact.py`; then import in Workspace Tools |
 | <img width="48" height="48" src="docs/logos/clawdbot.png" alt="OpenClaw" /> | [OpenClaw](https://docs.openclaw.ai/tools/tokenjuice) | External plugin | `openclaw plugins install @openclaw/tokenjuice` | `~/.openclaw/openclaw.json`; enable plugin and restart Gateway (see below) |
 | <img width="48" height="48" src="docs/logos/opencode.png" alt="OpenCode V1" /> | [OpenCode V1](docs/spec.md#install-doctor-and-uninstall) | Result replacement | `tokenjuice install opencode` | `~/.config/opencode/plugins/tokenjuice.js` |
-| <img width="48" height="48" src="docs/logos/opencode.png" alt="OpenCode V2" /> | [OpenCode V2](docs/opencode-v2-integration.md) | Result replacement | `tokenjuice install opencode-v2` | foreground `shell` result replacement; native v2.0.18 and v2.5.0 acceptance |
-| — | [oh-my-pi (omp)](docs/omp-integration.md) | Native package extension | `omp plugin install tokenjuice` | Successful foreground Bash content; native 18.20.0 model-request acceptance |
-| — | [OpenHanako / HanaAgent](docs/openhanako-integration.md) | Native result plugin | Copy `dist/hosts/openhanako/bundle/` into Hana’s plugin directory | Completed successful `exec_command`; Linux app-core v0.450.0 verified; desktop/PTY unverified |
+| <img width="48" height="48" src="docs/logos/opencode.png" alt="OpenCode V2" /> | [OpenCode V2](docs/opencode-v2-integration.md) | Result replacement | `tokenjuice install opencode-v2` | Compacts foreground `shell` results. Install the V2 plugin on the machine that runs the server. |
+| — | [oh-my-pi (omp)](docs/omp-integration.md) | Native package extension | `omp plugin install tokenjuice` | Compacts successful foreground Bash results through the OMP package extension |
+| — | [OpenHanako / HanaAgent](docs/openhanako-integration.md) | Native result plugin | Copy `dist/hosts/openhanako/bundle/` into Hana’s plugin directory | Verified on Linux app-core for completed `exec_command` results. Desktop and PTY sessions remain unverified. |
 | <img width="48" height="48" src="docs/logos/openhands.png" alt="OpenHands" /> | [OpenHands](docs/openhands-integration.md) | Explicit wrapping | `tokenjuice wrap -- <command>` | Manual wrapping; [legacy hook cleanup](docs/openhands-integration.md) |
-| — | [OmO](docs/omo-integration.md) | Result replacement | `tokenjuice install omo` | Native OmO 5.1.101 root Bash results; exact/raw/failure preserved |
+| — | [OmO](docs/omo-integration.md) | Result replacement | `tokenjuice install omo` | Standalone OmO handles root Bash results and preserves exact reads, raw output and failures |
 | <img width="48" height="48" src="docs/logos/pi.png" alt="pi" /> | [pi](docs/spec.md#install-doctor-and-uninstall) | Result replacement | `tokenjuice install pi` | `~/.pi/agent/extensions/tokenjuice.js` |
 | — | [pi-go](docs/pi-go-integration.md) | Guidance | `tokenjuice install pi-go` | `.pi/skills/tokenjuice/SKILL.md` |
 | <img width="48" height="48" src="docs/logos/plandex.png" alt="Plandex" /> | [Plandex](docs/plandex-integration.md) | Guidance | `tokenjuice install plandex` | `PLANDEX.tokenjuice.md` |

@@ -3,8 +3,9 @@
 agents.ge support is beta.
 
 `tokenjuice install agentsge` writes `.agents/rules/tokenjuice-agentsge.md`
-in the current workspace. agents.ge treats `.agents/` as the project memory
-source of truth and syncs rules into generated agent entrypoints.
+in the current workspace. Initialize the project with `agents init` if it does
+not yet have an `.agents/` directory. Run `agents sync` to refresh the instructions
+that point agents to the rules directory.
 
 ## Install
 
@@ -16,7 +17,7 @@ tokenjuice doctor agentsge
 
 ## Behavior
 
-- The source rule tells synced coding-agent entrypoints to prefer
+- The source rule asks agents that read it to prefer
   `tokenjuice wrap -- <command>` for terminal commands likely to produce long
   output.
 - The source rule tells downstream agents to treat compacted output as
@@ -32,3 +33,13 @@ tokenjuice doctor agentsge
 agents.ge is a project-memory and sync layer, not a command runtime. This
 integration does not intercept shell output; it adds a tokenjuice source rule
 that agents.ge can propagate to the agent entrypoints it manages.
+
+## What reaches the agent
+
+With the npm package `agentsge@0.2.1` (CLI banner `0.2.0`), `agents sync` writes
+pointers in `AGENTS.md`, `CLAUDE.md`, `GEMINI.md` and `.cursorrules`. They tell
+agents to read `.agents/rules/`. The commands live only in the rule file.
+Check that your agent reads that directory before relying on the guidance.
+
+The [sync fixture](../scripts/rule-sync-e2e.mjs) checks those pointers and the
+source rule before installation, after installation and after removal.

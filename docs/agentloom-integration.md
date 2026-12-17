@@ -42,3 +42,15 @@ agentloom sync
 Agentloom is a config sync layer, not a command runtime. This integration does
 not intercept shell output; it adds a tokenjuice source rule that Agentloom can
 sync to the provider configs it manages.
+
+## What sync writes
+
+The [native fixture](../scripts/rule-sync-e2e.mjs) exercises Agentloom 0.1.13
+with local Claude, Cursor and Codex targets. In that configuration, sync
+updates existing regular `AGENTS.md` and `CLAUDE.md` files. If you want these
+targets, create the project instruction files before syncing. The same run
+creates `.cursor/rules/tokenjuice-agentloom.mdc` for Cursor.
+
+After uninstalling, run sync again and review the proposed removal of the
+stale Cursor rule. The fixture approves removal only inside a disposable
+project. Inspect your own sync plan with `agentloom sync --local --dry-run`.

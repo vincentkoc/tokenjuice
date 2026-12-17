@@ -50,6 +50,7 @@ import rule_filesystem_git_lfs_ls_files from "../rules/filesystem/git-lfs-ls-fil
 import rule_filesystem_git_ls_files from "../rules/filesystem/git-ls-files.json" with { type: "json" };
 import rule_filesystem_ls from "../rules/filesystem/ls.json" with { type: "json" };
 import rule_filesystem_rg_files from "../rules/filesystem/rg-files.json" with { type: "json" };
+import rule_filesystem_tokei from "../rules/filesystem/tokei.json" with { type: "json" };
 import rule_formal_apalache from "../rules/formal/apalache.json" with { type: "json" };
 import rule_formal_lake_build from "../rules/formal/lake-build.json" with { type: "json" };
 import rule_formal_lake_lint from "../rules/formal/lake-lint.json" with { type: "json" };
@@ -207,6 +208,7 @@ export const BUNDLED_BUILTIN_RULES: JsonRule[] = [
   rule_filesystem_git_ls_files as JsonRule, // rules/filesystem/git-ls-files.json
   rule_filesystem_ls as JsonRule, // rules/filesystem/ls.json
   rule_filesystem_rg_files as JsonRule, // rules/filesystem/rg-files.json
+  rule_filesystem_tokei as JsonRule, // rules/filesystem/tokei.json
   rule_formal_apalache as JsonRule, // rules/formal/apalache.json
   rule_formal_lake_build as JsonRule, // rules/formal/lake-build.json
   rule_formal_lake_lint as JsonRule, // rules/formal/lake-lint.json

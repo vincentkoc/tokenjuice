@@ -1,0 +1,16 @@
+{
+  "id": "filesystem-tokei-preserved",
+  "ruleId": "filesystem/tokei",
+  "input": {
+    "toolName": "exec",
+    "argv": ["tokei", "--files", "."],
+    "command": "tokei --files .",
+    "combinedText": "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n Language              Files        Lines         Code     Comments       Blanks\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n Go                       12           12           12            0            0\n────────────────────────────────────────────────────────────────────────────────\n ./group00/build.go                     1            1            0            0\n ./group01/build.go                     1            1            0            0\n ./group02/build.go                     1            1            0            0\n ./group03/build.go                     1            1            0            0\nwarning: source file changed\n ./group05/build.go                     1            1            0            0\n ./group06/build.go                     1            1            0            0\n ./group07/build.go                     1            1            0            0\n ./group08/build.go                     1            1            0            0\n ./group09/build.go                     1            1            0            0\n ./group10/build.go                     1            1            0            0\n ./group11/build.go                     1            1            0            0\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n Total                    12           12           12            0            0\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n",
+    "exitCode": 0
+  },
+  "expect": {
+    "matchedReducer": "filesystem/tokei",
+    "family": "filesystem-inventory",
+    "contains": ["warning: source file changed", "./group06/build.go", " Total "]
+  }
+}

@@ -306,11 +306,13 @@ describe("compactBashResult", () => {
     expect(kept.rawText).toBe(visibleText);
   });
 
-  it("keeps tree output raw under the safe-inventory inspection policy", async () => {
+  it.each(["tree", "tree src"])("keeps %s output raw under the safe-inventory inspection policy", async (command) => {
+    const files = Array.from({ length: 80 }, (_, index) => `    ├── file-${index}.ts`);
     const outcome = await compactBashResult({
       source: "pi",
-      command: "tree src",
-      visibleText: Array.from({ length: 40 }, (_, index) => `src/file-${index + 1}.ts`).join("\n"),
+      command,
+      visibleText: [command === "tree" ? "." : "src", "└── lib", ...files, "    └── last.ts", "", "2 directories, 81 files"].join("\n"),
+      exitCode: 0,
       inspectionPolicy: "allow-safe-inventory",
       genericFallbackMinSavedChars: 120,
       genericFallbackMaxRatio: 0.75,

@@ -47,6 +47,7 @@
 - Use the same command family in the Codex last-event snapshot and history, omitting the full shell command from both.
 - Keep Oxfmt’s check result and configuration notices. Shorten long Knip unused-file inventories while retaining counts and hints.
 - Keep command arguments out of artifact statistics, including the command selected during rule matching.
+- Keep top-level names and native totals in long `tree` listings. Preserve JSON, XML, links and errors.
 - Count simple one-column `eza` listings without shortening long-format output or errors.
 - Keep the verdict for clean Ruff and ty checks, including `uv run`. Preserve diffs, findings, fixes and structured output.
 - Preserve previous Claude Code settings backups and skip the write when the installed hook already matches.

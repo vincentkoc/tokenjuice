@@ -1,0 +1,16 @@
+{
+  "id": "filesystem-tree-preserved",
+  "ruleId": "filesystem/tree",
+  "input": {
+    "toolName": "exec",
+    "argv": ["tree"],
+    "command": "tree",
+    "combinedText": ".\n├── group-00\n│   ├── report-00.ts\n│   ├── report-01.ts\n│   ├── report-02.ts\n│   ├── report-03.ts\n│   ├── report-04.ts\n│   └── report-05.ts\n├── group-01 -> group-02\n│   ├── report-00.ts\n│   ├── report-01.ts\n│   ├── report-02.ts\n│   ├── report-03.ts\n│   ├── report-04.ts\n│   └── report-05.ts\n└── group-02\n    ├── report-00.ts\n    ├── report-01.ts\n    ├── report-02.ts\n    ├── report-03.ts\n    ├── report-04.ts\n    └── report-05.ts\n\n4 directories, 18 files\n",
+    "exitCode": 0
+  },
+  "expect": {
+    "matchedReducer": "filesystem/tree",
+    "family": "filesystem-listing",
+    "contains": ["group-00", "group-01 -> group-02", "report-04.ts", "group-02"]
+  }
+}

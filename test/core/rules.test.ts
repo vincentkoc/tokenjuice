@@ -48,6 +48,7 @@ describe("rules", () => {
       "archive/unzip",
       "archive/zip",
       "build/cargo",
+      "build/cargo-tree",
       "build/cmake",
       "build/deno-check",
       "build/dotnet",

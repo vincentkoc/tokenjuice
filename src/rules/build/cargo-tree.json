@@ -1,0 +1,44 @@
+{
+  "id": "build/cargo-tree",
+  "family": "build-rust",
+  "description": "Sample standard Cargo dependency trees. Preserve custom formats, diagnostics and dependency investigations.",
+  "match": {
+    "toolNames": ["exec"],
+    "argvPrefixes": [["cargo", "tree"]]
+  },
+  "passthrough": {
+    "unlessSuccessful": true,
+    "flags": [
+      "--format",
+      "-f",
+      "--edges",
+      "-e",
+      "--prefix",
+      "--invert",
+      "-i",
+      "--duplicates",
+      "-d",
+      "--no-dedupe",
+      "--graph",
+      "--charset"
+    ],
+    "unlessOutputMatches": "^[\\w-]+ v\\d+\\.\\d+\\.\\d+[\\s\\S]*^[│ ]*[├└]── ",
+    "unlessEveryLineMatches": [
+      "(?:[│ ]*[├└]── )?[\\w-]+ v\\d+\\.\\d+\\.\\d+(?:[-+][\\w.+-]+)?(?: \\(proc-macro\\))?(?: \\([^\\r\\n()]+\\))?(?: \\(\\*\\))?",
+      "[│ ]*\\[(?:build|dev)-dependencies\\]"
+    ]
+  },
+  "summarize": {
+    "head": 3,
+    "tail": 2
+  },
+  "counters": [
+    {
+      "name": "dependency row",
+      "pattern": "[├└]── "
+    }
+  ],
+  "transforms": {
+    "stripAnsi": true
+  }
+}

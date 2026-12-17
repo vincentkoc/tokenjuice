@@ -61,6 +61,7 @@ such as `--max-capture-bytes 16777216` before `--`. This limit also applies to
 | `ruff check`, `ruff format --check`, `ty check` | Clean checks keep the verdict. Findings, diffs and JSON output stay intact. The rules also recognize `uv run` and `uvx`. |
 | `tokei --files .` | Keep the header, language counts and project total together in long tables. JSON and unfamiliar formats pass through. |
 | `mypy`, `pyright`, `basedpyright` | The clean summary replaces verbose progress. Notes, warnings and errors keep the original report. |
+| `cargo tree` | Count dependency rows and show a sample of plain trees. Keep custom formats, inverted trees, feature reports, duplicate searches and diagnostics intact. |
 | `cargo build`, `cargo check`, `cargo clippy` | Clean runs end with the finished profile. Warnings and JSON messages stay intact. |
 | `deno check`, `deno lint`, `deno fmt --check`, `deno test` | Repeated filenames and passing checks can be shortened. Test output, failures and format diffs stay intact. |
 | `go list`, `go list -deps` | Plain package paths show the count and a sample. Module queries, custom templates, JSON, test listings and diagnostics keep the original output. |

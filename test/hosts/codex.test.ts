@@ -342,6 +342,37 @@ require("node:fs").writeFileSync(${JSON.stringify(commandMarker)}, "called");
     },
   );
 
+  it.each(["install", "uninstall"])("preserves the registered Codex fragment and hooks on %s without codex-hooks", async (action) => {
+    process.env.PATH = "";
+    const home = await createTempDir();
+    const hooksPath = join(home, "hooks.json");
+    const fragments = join(home, "hooks.d");
+    const fragment = join(fragments, "tokenjuice.post-tool-use.json");
+    await installCodexHook(hooksPath);
+    const original = await readFile(hooksPath, "utf8");
+    await mkdir(fragments);
+    await writeFile(fragment, original);
+
+    const result = action === "install" ? installCodexHook(hooksPath, { local: true }) : uninstallCodexHook(hooksPath);
+    await expect(result).rejects.toThrow("restore codex-hooks on PATH");
+    expect(await readFile(hooksPath, "utf8")).toBe(original);
+    expect(await readFile(fragment, "utf8")).toBe(original);
+    expect((await readdir(home)).sort()).toEqual(["hooks.d", "hooks.json"]);
+  });
+
+  it("allows standalone hook changes alongside an unrelated fragment", async () => {
+    process.env.PATH = "";
+    const home = await createTempDir();
+    const hooksPath = join(home, "hooks.json");
+    const fragment = join(home, "hooks.d", "another-integration.json");
+    await mkdir(dirname(fragment));
+    await writeFile(fragment, '{"hooks":{}}');
+
+    expect((await installCodexHook(hooksPath)).writer).toBe("standalone");
+    expect((await uninstallCodexHook(hooksPath)).removed).toBe(1);
+    expect(await readFile(fragment, "utf8")).toBe('{"hooks":{}}');
+  });
+
   it("keeps previous standalone backups through reinstall and uninstall", async () => {
     process.env.PATH = "";
     const home = await createTempDir();

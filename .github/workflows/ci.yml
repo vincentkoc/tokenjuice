@@ -173,7 +173,7 @@ jobs:
         run: pnpm build
 
       - name: Install pinned Codex host
-        run: npm install --prefix "$RUNNER_TEMP/tokenjuice-codex" --ignore-scripts --no-audit --no-fund @openai/codex@0.175.0
+        run: npm install --prefix "$RUNNER_TEMP/tokenjuice-codex" --ignore-scripts --no-audit --no-fund @openai/codex@0.178.0
 
       - name: Verify Codex model-visible tool results
         run: node scripts/codex-e2e.mjs "$RUNNER_TEMP/tokenjuice-codex/node_modules/.bin/codex"

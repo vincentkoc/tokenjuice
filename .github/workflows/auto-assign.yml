@@ -2,14 +2,11 @@ name: Auto Assign
 
 on:
   issues:
-    types:
-      - opened
-      - reopened
-  pull_request_target:
-    types:
-      - opened
-      - reopened
-      - ready_for_review
+    types: [opened, reopened]
+  # A deliberate CI skip also skips pull request triage.
+  workflow_run:
+    workflows: [CI]
+    types: [requested]
 
 permissions:
   issues: write
@@ -17,30 +14,53 @@ permissions:
 
 jobs:
   assign:
+    if: github.event_name == 'issues' || github.event.workflow_run.event == 'pull_request'
     runs-on: ubuntu-latest
     steps:
-      - name: Assign maintainer
+      # Read GitHub metadata only. Never check out the PR or consume CI artifacts here.
+      - name: Assign maintainer and apply release labels
         uses: actions/github-script@v9
         with:
           script: |
             const assignee = "vincentkoc";
-            const issueNumber =
-              context.payload.issue?.number ?? context.payload.pull_request?.number;
-
-            if (!issueNumber) {
-              core.setFailed("Could not determine issue or pull request number.");
+            const { issue, workflow_run: run } = context.payload;
+            const assign = async (number) => {
+              try {
+                await github.rest.issues.addAssignees({
+                  ...context.repo, issue_number: number, assignees: [assignee],
+                });
+              } catch (error) {
+                core.warning(`Could not assign ${assignee} to #${number}: ${error.message}`);
+              }
+            };
+            if (issue) {
+              await assign(issue.number);
               return;
             }
 
-            try {
-              await github.rest.issues.addAssignees({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                issue_number: issueNumber,
-                assignees: [assignee],
-              });
-            } catch (error) {
-              const status = typeof error?.status === "number" ? `status ${error.status}: ` : "";
-              const message = error?.message ?? String(error);
-              core.warning(`Could not assign ${assignee}: ${status}${message}`);
+            // Fork runs can have an empty pull_requests list. Match the live head.
+            if (!run.head_repository || !run.head_branch) return;
+            const { data } = await github.rest.pulls.list({
+              ...context.repo, state: "open",
+              head: run.head_repository.owner.login + ":" + run.head_branch,
+            });
+            const associated = run.pull_requests ?? [];
+            const matches = data.filter(pr =>
+              (!associated.length || associated.some(link => link.number === pr.number)) &&
+              pr.head.repo?.id === run.head_repository.id &&
+              pr.head.ref === run.head_branch && pr.head.sha === run.head_sha
+            );
+            for (const pr of matches) {
+              if (!pr.assignees.some(a => a.login === assignee)) await assign(pr.number);
+
+              const type = /^(feat|feature|enhancement|fix|bug|perf|refactor|docs|build|ci|test|tests|chore|dep|deps|dependencies)(?:\(.+\))?:/i;
+              const labels = [
+                pr.title.match(type)?.[1].toLowerCase(),
+                /^chore\(release\):/i.test(pr.title) && "skip-changelog",
+              ].filter(label => label && !pr.labels.some(l => l.name === label));
+              if (labels.length) {
+                await github.rest.issues.addLabels({
+                  ...context.repo, issue_number: pr.number, labels,
+                });
+              }
             }

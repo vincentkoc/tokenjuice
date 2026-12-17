@@ -47,7 +47,7 @@ These checks cover CLI behavior. Native host evidence appears in the table.
 | [`agentlink`](agentlink-integration.md) | [File contract](../test/hosts/agentlink.test.ts) | Unqualified; see guide. |
 | [`agentloom`](agentloom-integration.md) | [File contract](../test/hosts/agentloom.test.ts) | [Native sync](../scripts/rule-sync-e2e.mjs) · Agentloom 0.1.13 updates existing Codex and Claude files and generates a Cursor rule. |
 | [`agents-cli`](agents-cli-integration.md) | [File contract](../test/hosts/agents-cli.test.ts) | Unqualified; see guide. |
-| [`agents-md`](agents-md-integration.md), `agentsmd` | [File contract](../test/hosts/agents-md.test.ts) | Unqualified; see guide. |
+| [`agents-md`](agents-md-integration.md), `agentsmd` | [Native Codex fixture](../scripts/codex-e2e.mjs) | Codex CLI 0.178.0 loads the project guidance on macOS. Model adherence and other readers remain unqualified. |
 | [`agentsge`](agentsge-integration.md) | [File contract](../test/hosts/agentsge.test.ts) | [Native sync](../scripts/rule-sync-e2e.mjs) · agentsge 0.2.1 generates pointers to the rules directory. The agent must read the source rule. |
 | [`agentsmesh`](agentsmesh-integration.md) | [File contract](../test/hosts/agentsmesh.test.ts) | [Generated guidance](../scripts/instruction-generation-e2e.mjs) · AgentsMesh 0.44.0 generates Codex CLI instructions. |
 | [`amazon-q`](amazon-q-integration.md) | [File contract](../test/hosts/amazon-q.test.ts) | Unqualified; see guide. |

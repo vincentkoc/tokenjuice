@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Explain how to retain failed command output in the project guidance installed by `tokenjuice install agents-md`.
 - Exclude AppleDouble files and extended attributes from CLI tarballs built on macOS.
 - Preserve verified OMP 19 timing notices when compacting successful Bash results and leave incomplete output untouched.
 - Restore only the Pi extension replaced by the current install. Leave unrelated backups alone and stop if the recorded copy has changed.
@@ -22,6 +23,7 @@
 - Preserve earlier backups when updating standalone Codex hooks. Leave unchanged reinstalls and repeated removals alone.
 - Use Cargo’s finished profile line for clean builds, checks and Clippy runs. Preserve warnings, errors and machine-readable messages.
 - Restore OpenCode V2.5 compaction for successful foreground shell results while preserving exit status, timing, incomplete output and failures.
+- Restore the original Aider, Continue and Windsurf files on uninstall. Keep unrelated files and local edits, and skip unchanged reinstalls.
 - Keep existing OpenCode plugin backups and skip rewriting an unchanged plugin on reinstall.
 - Let rules keep complete results for machine-readable flags, failed or partial runs, missing completion messages and unexpected lines in otherwise successful logs.
 - Keep the job count in short Lake summaries. Rules can use `filters.keepOnOverflow` to keep complete lines on overflow. Search results retain their context when they fit.

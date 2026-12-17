@@ -96,15 +96,15 @@ describe("aider conventions", () => {
     expect(doctor.issues).toContain("configured Aider convention file still suggests the full escape hatch");
   });
 
-  it("removes an existing convention file without requiring tokenjuice content", async () => {
+  it("leaves an unrelated convention in place on uninstall", async () => {
     const home = await createTempDir();
     const conventionPath = join(home, "CONVENTIONS.tokenjuice.md");
     await writeFile(conventionPath, "custom local convention\n", "utf8");
 
     const removed = await uninstallAiderConvention(conventionPath);
 
-    expect(removed.removed).toBe(true);
-    await expect(access(conventionPath)).rejects.toMatchObject({ code: "ENOENT" });
+    expect(removed.removed).toBe(false);
+    await expect(readFile(conventionPath, "utf8")).resolves.toBe("custom local convention\n");
   });
 
   it("uses AIDER_PROJECT_DIR for the default convention file", async () => {

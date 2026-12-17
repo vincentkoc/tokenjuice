@@ -1,4 +1,4 @@
-import { access, mkdir, mkdtemp, readFile, realpath, rm, symlink, writeFile } from "node:fs/promises";
+import { access, mkdir, mkdtemp, readdir, readFile, realpath, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -327,6 +327,93 @@ describe("Aether prompt integration", () => {
     const doctor = await doctorAetherPrompt();
     expect(doctor.hasTokenjuiceMarker).toBe(false);
     expect(isInstalledHookIntegration(doctor)).toBe(false);
+  });
+
+  it("keeps edited prompts and their settings through uninstall and reinstall", async () => {
+    const home = await createTempDir();
+    const settingsPath = await seedAetherSettings(home);
+    const promptPath = join(home, ".aether", "tokenjuice.md");
+    process.env.AETHER_PROJECT_DIR = home;
+    await writeFile(promptPath, "original\n");
+    await installAetherPrompt();
+    const settings = await readFile(settingsPath, "utf8");
+    const edited = (await readFile(promptPath, "utf8")) + "Keep the project instructions.\n";
+    await writeFile(promptPath, edited);
+
+    await expect(uninstallAetherPrompt()).resolves.toMatchObject({ removed: false, promptsRemoved: 0 });
+    await expect(readFile(promptPath, "utf8")).resolves.toBe(edited);
+    const installed = await installAetherPrompt();
+    expect(installed.backupPath).toBe(`${promptPath}.bak.1`);
+    await expect(uninstallAetherPrompt()).resolves.toMatchObject({ removed: true, promptsRemoved: 0 });
+    await expect(uninstallAetherPrompt()).resolves.toMatchObject({ removed: false, promptsRemoved: 0 });
+    await expect(readFile(promptPath, "utf8")).resolves.toBe(edited);
+    await expect(readFile(settingsPath, "utf8")).resolves.toBe(settings);
+    await expect(readFile(`${promptPath}.bak`, "utf8")).resolves.toBe("original\n");
+  });
+
+  it("keeps prompt references when the settings ownership record is removed", async () => {
+    const home = await createTempDir();
+    const settingsPath = await seedAetherSettings(home);
+    const promptPath = join(home, ".aether", "tokenjuice.md");
+    process.env.AETHER_PROJECT_DIR = home;
+    await installAetherPrompt();
+    const settings = await readFile(settingsPath, "utf8");
+    const edited = (await readFile(promptPath, "utf8")).replace(/^<!-- tokenjuice:aether-settings-added=.* -->\n\n/u, "");
+    expect(edited).toMatch(/^# tokenjuice/u);
+    await writeFile(promptPath, edited);
+
+    await expect(uninstallAetherPrompt()).resolves.toMatchObject({ removed: false, promptsRemoved: 0 });
+    await expect(readFile(promptPath, "utf8")).resolves.toBe(edited);
+    await expect(readFile(settingsPath, "utf8")).resolves.toBe(settings);
+  });
+
+  it.each(["missing", "changed", "redirected"])("checks a %s numbered backup before editing settings", async (kind) => {
+    const home = await createTempDir();
+    const settingsPath = await seedAetherSettings(home);
+    const promptPath = join(home, ".aether", "tokenjuice.md");
+    process.env.AETHER_PROJECT_DIR = home;
+    await writeFile(promptPath, "original\n");
+    await writeFile(`${promptPath}.bak`, "previous\n");
+    const { backupPath } = await installAetherPrompt();
+    expect(backupPath).toBe(`${promptPath}.bak.1`);
+    if (kind === "missing") await rm(`${promptPath}.bak.1`);
+    if (kind === "changed") await writeFile(`${promptPath}.bak.1`, "different\n");
+    if (kind === "redirected") {
+      const installed = await readFile(promptPath, "utf8");
+      await writeFile(promptPath, installed.replace("restore-backup=.bak.1", "restore-backup=.bak"));
+    }
+    const settings = JSON.parse(await readFile(settingsPath, "utf8"));
+    settings.agents.push({ name: "New" });
+    const before = JSON.stringify(settings);
+    await writeFile(settingsPath, before);
+    const prompt = await readFile(promptPath, "utf8");
+    const entries = await readdir(join(home, ".aether"));
+
+    await expect(uninstallAetherPrompt()).rejects.toThrow(/backup/u);
+    await expect(installAetherPrompt()).rejects.toThrow(/backup/u);
+    await expect(readFile(promptPath, "utf8")).resolves.toBe(prompt);
+    await expect(readFile(settingsPath, "utf8")).resolves.toBe(before);
+    await expect(readFile(`${promptPath}.bak`, "utf8")).resolves.toBe("previous\n");
+    await expect(readdir(join(home, ".aether"))).resolves.toEqual(entries);
+  });
+
+  it("restores an unchanged 0.11.3 prompt using its numbered backup", async () => {
+    const home = await createTempDir();
+    const settingsPath = await seedAetherSettings(home);
+    const promptPath = join(home, ".aether", "tokenjuice.md");
+    process.env.AETHER_PROJECT_DIR = home;
+    await writeFile(promptPath, "original\n");
+    await writeFile(`${promptPath}.bak`, "previous\n");
+    await installAetherPrompt();
+    const previous = await readFile(new URL("./fixtures/v0.11.3-aether.md", import.meta.url), "utf8");
+    await writeFile(promptPath, previous);
+
+    await expect(installAetherPrompt()).resolves.toMatchObject({ agentsUpdated: 0 });
+    await expect(readFile(promptPath, "utf8")).resolves.toBe(previous);
+    await expect(uninstallAetherPrompt()).resolves.toMatchObject({ removed: true, promptsRemoved: 2 });
+    await expect(readFile(promptPath, "utf8")).resolves.toBe("original\n");
+    await expect(readFile(settingsPath, "utf8")).resolves.not.toContain(".aether/tokenjuice.md");
+    await expect(readFile(`${promptPath}.bak`, "utf8")).resolves.toBe("previous\n");
   });
 
   it("rejects symlinked prompt restore backups before uninstall rewrites settings", async () => {

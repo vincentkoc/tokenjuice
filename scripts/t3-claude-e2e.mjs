@@ -8,7 +8,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createProcessRunner } from "./e2e-process.mjs";
-import { waitForT3Server } from "./t3-server.mjs";
+import { assertT3ToolProgress, waitForT3Server } from "./t3-server.mjs";
 
 const cli = fileURLToPath(new URL("../dist/cli/main.js", import.meta.url));
 const host = process.argv[2] ? resolve(process.argv[2]) : "t3";
@@ -26,6 +26,7 @@ const env = {
   XDG_STATE_HOME: join(home, ".local", "state"),
   XDG_CACHE_HOME: join(home, ".cache"),
   TMPDIR: join(root, "tmp"),
+  CLAUDE_CODE_TMPDIR: join(root, "tmp"),
   CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1",
   DISABLE_AUTOUPDATER: "1",
   TOKENJUICE_STATS: "0",
@@ -70,13 +71,13 @@ const server = createServer(async (request, response) => {
     if (hasBash) {
       assert.ok(JSON.stringify(payload.messages).includes("native-t3-fixture-sentinel"), "T3 must forward the fresh thread message");
       modelRequests++;
-      assert.ok(modelRequests <= cases.length + 2, "host must make progress through the fixture tools");
       for (const message of payload.messages ?? []) {
         if (message.role !== "user" || !Array.isArray(message.content)) continue;
         for (const block of message.content) {
           if (block.type === "tool_result") observed.set(block.tool_use_id, block);
         }
       }
+      assertT3ToolProgress(cases, observed, modelRequests);
     }
     const next = hasBash ? cases.find((item) => !observed.has(item.id)) : undefined;
     const content = next
@@ -115,7 +116,6 @@ async function session() {
     "--provider", "fixture-claude", "--model", "claude-sonnet-4-6", "--wait", "--json",
     project, "native-t3-fixture-sentinel: run only the disposable fixture shell tools."]);
   assert.ifError(serverError);
-  assert.equal(modelRequests, cases.length + 1, "host must deliver every tool result in a follow-up model request");
   assert.equal(observed.size, cases.length);
   const receipt = JSON.parse(result.stdout);
   assert.equal(receipt.status, "completed");
@@ -149,8 +149,8 @@ try {
   await new Promise((ready) => server.listen(0, "127.0.0.1", ready));
   const version = (await run(host, ["--version"])).stdout.trim();
   const providerVersion = (await run(provider, ["--version"])).stdout.trim();
-  assert.equal(version, "t3 v0.1.15");
-  assert.equal(providerVersion, "2.1.340 (Claude Code)");
+  assert.equal(version, "t3 v0.1.16");
+  assert.equal(providerVersion, "2.1.350 (Claude Code)");
   await writeFile(join(configDir, "settings.json"), JSON.stringify({ permissions: { allow: ["Bash"] } }));
   const originalSettings = await readFile(join(configDir, "settings.json"), "utf8");
   await writeFile(join(baseDir, "userdata", "settings.json"), JSON.stringify({ providerInstances: {

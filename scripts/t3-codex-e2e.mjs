@@ -8,7 +8,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createProcessRunner } from "./e2e-process.mjs";
-import { waitForT3Server } from "./t3-server.mjs";
+import { assertT3ToolProgress, waitForT3Server } from "./t3-server.mjs";
 
 const cli = fileURLToPath(new URL("../dist/cli/main.js", import.meta.url));
 const host = process.argv[2] ? resolve(process.argv[2]) : "t3";
@@ -57,7 +57,6 @@ const server = createServer(async (request, response) => {
     const payload = JSON.parse(body);
     assert.ok(JSON.stringify(payload.input).includes("native-t3-fixture-sentinel"), "T3 must forward the new thread message");
     modelRequests++;
-    assert.ok(modelRequests <= cases.length + 1, "host must make progress through fixture tools");
     const tools = (payload.tools ?? []).flatMap((tool) => tool.type === "namespace"
       ? tool.tools.map((member) => ({ ...member, namespace: tool.name })) : [tool]);
     const shell = tools.find((tool) => ["shell_command", "exec_command", "shell"].includes(tool.name));
@@ -67,7 +66,8 @@ const server = createServer(async (request, response) => {
         observed.set(item.call_id, item.output);
       }
     }
-    contexts = (payload.input ?? []).filter((item) => item.role === "developer" && item.content?.some((part) => part.text?.startsWith("<tokenjuice_compacted_tool_observation>")));
+    contexts.push(...(payload.input ?? []).filter((item) => item.role === "developer" && item.content?.some((part) => part.text?.startsWith("<tokenjuice_compacted_tool_observation>"))));
+    assertT3ToolProgress(cases, observed, modelRequests);
     const next = cases.find((item) => !observed.has(item.id));
     const item = next ? {
       type: "function_call", id: `fc_${next.id}`, call_id: next.id,
@@ -110,7 +110,6 @@ async function session() {
   const receipt = JSON.parse(result.stdout);
   assert.equal(receipt.status, "completed");
   assert.equal(receipt.error, null);
-  assert.equal(modelRequests, cases.length + 1, "every native tool result must reach the next model request");
   assert.equal(observed.size, cases.length);
   assert.equal(contexts.length, 0, "explicit wrapping must not append duplicate observations");
   return new Map([...observed].map(([id, text]) => {
@@ -175,8 +174,8 @@ enabled = false
   }] }));
   const version = (await run(host, ["--version"])).stdout.trim();
   const providerVersion = (await run(provider, ["--version"])).stdout.trim();
-  assert.equal(version, "t3 v0.1.15");
-  assert.equal(providerVersion, "codex-cli 0.175.0");
+  assert.equal(version, "t3 v0.1.16");
+  assert.equal(providerVersion, "codex-cli 0.178.0");
   await writeFile(join(baseDir, "userdata", "settings.json"), JSON.stringify({ providerInstances: {
     "fixture-codex": { driver: "codex", enabled: true, config: {
       setupMode: "existing", binaryPath: provider, homePath: configDir, customModels: ["fixture"],

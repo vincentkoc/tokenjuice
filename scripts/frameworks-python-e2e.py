@@ -3,6 +3,7 @@ if not __debug__:
     raise SystemExit("E2E verification requires Python assertions. Remove -O or -OO and unset PYTHONOPTIMIZE.")
 
 import asyncio
+from importlib.metadata import version
 import json
 import os
 from pathlib import Path
@@ -66,6 +67,8 @@ async def langchain_contract():
             assert len(seen) == 1 and seen[0].tool_call_id == "native-call"
             assert seen[0].artifact == {"command": cases[index][0], "output": text, "exitCode": code, "native": True}
             assert state["messages"][-1].content == "done"
+            assert state["messages"][-2].tool_call_id == seen[0].tool_call_id
+            assert state["messages"][-2].content == seen[0].content
             if index == 0:
                 assert "80 matches" in seen[0].content and len(seen[0].content) < len(text)
             else:
@@ -93,7 +96,10 @@ async def fastmcp_contract():
         for index, (_, text, code) in enumerate(cases):
             result = await client.call_tool("bash", {"case": index})
             data = result.structured_content
+            assert data["command"] == cases[index][0]
             assert data["exitCode"] == code and data["native"] is True
+            assert result.meta["native"] is True
+            assert len(result.content) == 1
             assert json.loads(result.content[0].text) == data
             if index == 0:
                 assert "80 matches" in data["output"] and len(data["output"]) < len(text)
@@ -114,6 +120,8 @@ def bridge_contract():
 
 
 async def main():
+    assert version("langchain") == "1.7.0"
+    assert version("fastmcp") == "4.2.10"
     bridge_contract()
     await langchain_contract()
     await fastmcp_contract()

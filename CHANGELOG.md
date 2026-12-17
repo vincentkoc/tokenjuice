@@ -26,6 +26,7 @@
 - Restore OpenCode V2.5 compaction for successful foreground shell results while preserving exit status, timing, incomplete output and failures.
 - Restore the original Aider, Continue and Windsurf files on uninstall. Keep unrelated files and local edits, and skip unchanged reinstalls.
 - Keep existing OpenCode plugin backups and skip rewriting an unchanged plugin on reinstall.
+- Summarize Git LFS inventories with local content and keep pointer-only entries and JSON intact.
 - Let rules keep complete results for machine-readable flags, failed or partial runs, missing completion messages and unexpected lines in otherwise successful logs.
 - Keep the job count in short Lake summaries. Rules can use `filters.keepOnOverflow` to keep complete lines on overflow. Search results retain their context when they fit.
 - Protect TLC verdicts, state counts and replay seeds, SANY source paths and PlusCal filenames from clipping.

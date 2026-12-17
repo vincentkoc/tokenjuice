@@ -62,6 +62,7 @@ such as `--max-capture-bytes 16777216` before `--`. This limit also applies to
 | `cargo build`, `cargo check`, `cargo clippy` | Clean runs end with the finished profile. Warnings and JSON messages stay intact. |
 | `deno check`, `deno lint`, `deno fmt --check`, `deno test` | Repeated filenames and passing checks can be shortened. Test output, failures and format diffs stay intact. |
 | `golangci-lint run` | Long, clean runs keep the active linters, issue count and elapsed time. |
+| `git lfs ls-files`, `git-lfs ls-files` | Show a count and sample when all entries have local content. Keep every line when a file is a pointer or the caller requests names, sizes or JSON. |
 | `oxfmt --check`, `knip` | Keep the formatter verdict and summarize long unused-file lists. Use `--raw` before acting on a file inventory. |
 
 ## schema

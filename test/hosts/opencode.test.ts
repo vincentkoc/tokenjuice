@@ -1,4 +1,4 @@
-import { mkdtemp, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, readdir, rm, stat, truncate, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -442,16 +442,9 @@ describe("opencode runtime hook", () => {
     const hook = await loadInstalledHook(extensionPath);
 
     const hugePath = join(home, "huge-output.txt");
-    // 8 MiB + 1 byte - one byte over MAX_TRUSTED_FULL_OUTPUT_BYTES in runtime.
-    const oversizedSize = 8 * 1024 * 1024 + 1;
-    const chunk = "x".repeat(64 * 1024);
-    const chunksNeeded = Math.ceil(oversizedSize / chunk.length);
-    const pieces: string[] = [];
-    for (let i = 0; i < chunksNeeded; i += 1) {
-      pieces.push(chunk);
-    }
-    const bigBlob = pieces.join("").slice(0, oversizedSize);
-    await writeFile(hugePath, bigBlob, "utf8");
+    // The reader checks the file size before reading the contents.
+    await writeFile(hugePath, "x");
+    await truncate(hugePath, 8 * 1024 * 1024 + 1);
 
     const visible = "...output truncated...\n\nFull output saved to: " + hugePath;
     const output: FakeToolOutput = {

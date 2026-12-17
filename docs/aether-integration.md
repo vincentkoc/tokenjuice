@@ -28,6 +28,6 @@ assembled prompt again after removal.
 ## Verification
 
 The [native fixture](../scripts/instruction-generation-e2e.mjs) uses Aether
-0.10.15 with the minimal Anthropic preset and its `Default` agent. It checks
+0.10.18 with the minimal Anthropic preset and its `Default` agent. It checks
 the output of `aether show-prompt` before install, after install and after
 removal. Aether receives an instruction. The agent decides when to follow it.

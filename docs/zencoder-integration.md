@@ -18,8 +18,10 @@ there. Set `ZENCODER_PROJECT_DIR=/path/to/repo` to target a specific repository
 in scripts or tests.
 
 If the target rule file already exists, tokenjuice backs it up before replacing
-it. `tokenjuice uninstall zencoder` only removes tokenjuice-managed Zen Rules;
-when a pre-tokenjuice backup exists, uninstall restores that backup.
+it. Uninstall leaves edited Zen Rules alone and restores the recorded backup
+only when the installed rule is unchanged. New installs record a checksum
+for the backup name and contents. If the backup is missing or changed,
+restore it before retrying.
 
 The installed rule tells Zencoder to use:
 

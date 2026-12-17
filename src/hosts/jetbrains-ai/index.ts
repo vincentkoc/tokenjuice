@@ -1,5 +1,4 @@
-import { mkdir, rename, writeFile } from "node:fs/promises";
-import { dirname, join, resolve } from "node:path";
+import { join, resolve } from "node:path";
 
 import { doctorOwnedInstructionFile } from "../shared/owned-instruction-doctor.js";
 
@@ -8,6 +7,7 @@ import { findGitRoot } from "../shared/project-root.js";
 import {
   collectTokenjuiceGuidanceIssues,
   buildTokenjuiceGuidanceBullets,
+  TOKENJUICE_RAW_COMMAND,
   TOKENJUICE_WRAP_COMMAND,
 } from "../shared/instruction-guidance.js";
 import { createRestorableRuleCommands } from "../shared/restorable-rule.js";
@@ -53,6 +53,8 @@ async function getDefaultRulePath(options: JetBrainsAiRuleOptions = {}): Promise
   return join(await resolveProjectDir(options), ".aiassistant", "rules", "tokenjuice.md");
 }
 
+const wrapBullet = `- When running terminal commands from JetBrains AI Assistant chat, prefer \`${TOKENJUICE_WRAP_COMMAND}\` for commands likely to produce long output.`;
+
 function buildJetBrainsAiRule({ restoreBackupSuffix }: { restoreBackupSuffix?: string | undefined } = {}): string {
   return [
     TOKENJUICE_JETBRAINS_AI_OWNERSHIP_MARKER,
@@ -60,11 +62,23 @@ function buildJetBrainsAiRule({ restoreBackupSuffix }: { restoreBackupSuffix?: s
     "",
     `# ${TOKENJUICE_JETBRAINS_AI_RULE_MARKER}`,
     "",
-    ...buildTokenjuiceGuidanceBullets({
-      wrapBullet: `- When running terminal commands from JetBrains AI Assistant chat, prefer \`${TOKENJUICE_WRAP_COMMAND}\` for commands likely to produce long output.`,
-    }),
+    ...buildTokenjuiceGuidanceBullets({ wrapBullet }),
     "",
   ].join("\n");
+}
+
+function matchesLegacyRule(text: string): boolean {
+  if (!text.includes(TOKENJUICE_JETBRAINS_AI_LEGACY_RESTORE_BACKUP_MARKER)) return false;
+  const header = [
+    TOKENJUICE_JETBRAINS_AI_OWNERSHIP_MARKER,
+    TOKENJUICE_JETBRAINS_AI_LEGACY_RESTORE_BACKUP_MARKER,
+  ].join("\n");
+  return text === buildJetBrainsAiRule().replace(TOKENJUICE_JETBRAINS_AI_OWNERSHIP_MARKER, header)
+    || text === [
+      header, "", `# ${TOKENJUICE_JETBRAINS_AI_RULE_MARKER}`, "",
+      `- When running terminal commands from JetBrains AI Assistant chat, prefer \`${TOKENJUICE_WRAP_COMMAND}\`.`,
+      `- Use \`${TOKENJUICE_RAW_COMMAND}\` when exact output is required.`,
+    ].join("\n");
 }
 
 function isTokenjuiceJetBrainsAiRuleText(text: string): boolean {
@@ -84,21 +98,11 @@ function readRestoreBackupSuffix(text: string): string | undefined {
   return suffix;
 }
 
-async function writeJetBrainsAiRuleWithoutBackup(
-  rulePath: string,
-  { restoreBackupSuffix }: { restoreBackupSuffix?: string | undefined } = {},
-): Promise<void> {
-  await mkdir(dirname(rulePath), { recursive: true });
-  const tempPath = `${rulePath}.tmp`;
-  await writeFile(tempPath, buildJetBrainsAiRule({ restoreBackupSuffix }), "utf8");
-  await rename(tempPath, rulePath);
-}
-
 const restorableCommands = createRestorableRuleCommands({
   buildText: buildJetBrainsAiRule,
   isManagedText: isTokenjuiceJetBrainsAiRuleText,
+  isLegacyText: matchesLegacyRule,
   readRestoreBackupSuffix,
-  writeWithoutBackup: writeJetBrainsAiRuleWithoutBackup,
   refusalMessage: (filePath) => `refusing to remove ${filePath}; it does not look like the tokenjuice JetBrains AI Assistant rule. Review and remove it manually, or reinstall tokenjuice jetbrains-ai first.`,
 });
 

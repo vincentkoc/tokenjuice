@@ -1,5 +1,4 @@
-import { mkdir, rename, writeFile } from "node:fs/promises";
-import { dirname, join, resolve } from "node:path";
+import { join, resolve } from "node:path";
 
 import { findGitRoot } from "../shared/project-root.js";
 
@@ -104,21 +103,10 @@ function readRestoreBackupSuffix(text: string): string | undefined {
   return suffix;
 }
 
-async function writeZencoderRuleWithoutBackup(
-  rulePath: string,
-  { restoreBackupSuffix }: { restoreBackupSuffix?: string | undefined } = {},
-): Promise<void> {
-  await mkdir(dirname(rulePath), { recursive: true });
-  const tempPath = `${rulePath}.tmp`;
-  await writeFile(tempPath, buildZencoderRule({ restoreBackupSuffix }), "utf8");
-  await rename(tempPath, rulePath);
-}
-
 const restorableCommands = createRestorableRuleCommands({
   buildText: buildZencoderRule,
   isManagedText: isTokenjuiceZencoderRuleText,
   readRestoreBackupSuffix,
-  writeWithoutBackup: writeZencoderRuleWithoutBackup,
   refusalMessage: (filePath) => `refusing to remove ${filePath}; it does not look like the tokenjuice Zencoder rule. Review and remove it manually, or reinstall tokenjuice zencoder first.`,
 });
 

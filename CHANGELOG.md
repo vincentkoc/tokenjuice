@@ -10,6 +10,7 @@
 - List available hosts and aliases from the CLI registries, including Empryo and SoulForge. Keep retired hooks visible for diagnosis and removal only.
 - Preserve repository file reads through `git show`, `gh api` and `ghx api`, including JSON content and decoded blobs.
 - Keep language totals and the project total together in long per-file Tokei reports.
+- Preserve edited JetBrains AI Assistant and Zencoder rules and stop if the original backup is missing.
 - Match Java main classes and runnable JAR names in rules. Count `argv0` aliases once so a generic executable list cannot outweigh a specific launch target.
 - Summarize clean SANY parser and PlusCal translation logs. Keep semantic errors even when SANY exits successfully.
 - Keep the seed, final verdict and state counts for completed TLC searches. Preserve counterexamples and tool-mode output.

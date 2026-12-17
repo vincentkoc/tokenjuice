@@ -1,23 +1,16 @@
-import { rename, rm, writeFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import { lstat, rename, writeFile } from "node:fs/promises";
 
-import { readInstructionFile, removeInstructionFile } from "./instruction-file.js";
+import { pathEntryExists, readInstructionFile, removeInstructionFile, writeTextFileWithoutBackup } from "./instruction-file.js";
 import type { RemoveInstructionFileResult, WriteInstructionFileResult } from "./instruction-file.js";
 
 async function chooseBackupSuffix(filePath: string): Promise<string> {
-  const primaryBackup = await readInstructionFile(`${filePath}.bak`);
-  if (!primaryBackup.exists) {
-    return ".bak";
-  }
-
-  const secondaryBackup = await readInstructionFile(`${filePath}.tokenjuice.bak`);
-  if (!secondaryBackup.exists) {
-    return ".tokenjuice.bak";
-  }
+  if (!await pathEntryExists(filePath + ".bak")) return ".bak";
+  if (!await pathEntryExists(filePath + ".tokenjuice.bak")) return ".tokenjuice.bak";
 
   for (let index = 1; ; index += 1) {
     const suffix = `.tokenjuice-${index}.bak`;
-    const candidate = await readInstructionFile(`${filePath}${suffix}`);
-    if (!candidate.exists) {
+    if (!await pathEntryExists(filePath + suffix)) {
       return suffix;
     }
   }
@@ -26,35 +19,64 @@ async function chooseBackupSuffix(filePath: string): Promise<string> {
 export function createRestorableRuleCommands(config: {
   buildText: (options?: { restoreBackupSuffix?: string | undefined }) => string;
   isManagedText: (text: string) => boolean;
+  isLegacyText?: (text: string) => boolean;
   readRestoreBackupSuffix: (text: string) => string | undefined;
-  writeWithoutBackup: (filePath: string, options?: { restoreBackupSuffix?: string | undefined }) => Promise<void>;
   refusalMessage: (filePath: string) => string;
 }) {
+  function generated(text: string) {
+    if (!config.isManagedText(text)) return undefined;
+    const note = /<!-- tokenjuice:rule-backup=([a-f0-9]{64}) -->\n$/u.exec(text);
+    const body = note ? text.slice(0, note.index) : text;
+    const suffix = config.readRestoreBackupSuffix(body);
+    if (suffix && !/^\.(?:bak|tokenjuice(?:-[1-9]\d*)?\.bak)$/u.test(suffix)) return undefined;
+    if (note && !suffix) return undefined;
+    if (body !== config.buildText({ restoreBackupSuffix: suffix }) && !config.isLegacyText?.(body)) return undefined;
+    return { body, suffix, digest: note?.[1] };
+  }
+
+  function backupDigest(suffix: string, original: string): string {
+    return createHash("sha256").update(suffix).update("\0").update(original).digest("hex");
+  }
+
+  async function checkBackup(filePath: string, suffix: string, digest?: string): Promise<string> {
+    const backupPath = filePath + suffix;
+    const entry = await lstat(backupPath).catch(error => {
+      if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+      return undefined;
+    });
+    if (!entry?.isFile()) {
+      throw new Error(`rule backup is missing or not a regular file: ${backupPath}`);
+    }
+    const backup = await readInstructionFile(backupPath);
+    if (!backup.exists || generated(backup.text)) {
+      throw new Error(`cannot restore rule from missing or generated backup: ${backupPath}`);
+    }
+    // Older releases recorded just the suffix. New installs also bind it to the original text.
+    if (digest && digest !== backupDigest(suffix, backup.text)) {
+      throw new Error(`rule backup does not match the installation: ${backupPath}`);
+    }
+    return backup.text;
+  }
+
   async function install(filePath: string): Promise<WriteInstructionFileResult> {
     const existing = await readInstructionFile(filePath);
-    if (existing.exists && config.isManagedText(existing.text)) {
-      const restoreBackupSuffix = config.readRestoreBackupSuffix(existing.text);
-      const expectedRule = config.buildText({ restoreBackupSuffix });
-      if (existing.text === expectedRule) {
-        return { filePath };
-      }
-
-      const backupPath = `${filePath}${await chooseBackupSuffix(filePath)}`;
-      await writeFile(backupPath, existing.text, "utf8");
-      await config.writeWithoutBackup(filePath, { restoreBackupSuffix });
-      return { filePath, backupPath };
+    if (!existing.exists) {
+      await writeTextFileWithoutBackup(filePath, config.buildText());
+      return { filePath };
     }
+    const managed = generated(existing.text);
+    const original = managed?.suffix ? await checkBackup(filePath, managed.suffix, managed.digest) : existing.text;
+    if (managed && managed.body === config.buildText({ restoreBackupSuffix: managed.suffix })) return { filePath };
+    const nextSuffix = await chooseBackupSuffix(filePath);
+    const suffix = managed ? managed.suffix : nextSuffix;
+    const body = config.buildText({ restoreBackupSuffix: suffix });
 
-    if (existing.exists) {
-      const backupSuffix = await chooseBackupSuffix(filePath);
-      const backupPath = `${filePath}${backupSuffix}`;
-      await writeFile(backupPath, existing.text, "utf8");
-      await config.writeWithoutBackup(filePath, { restoreBackupSuffix: backupSuffix });
-      return { filePath, backupPath };
-    }
-
-    await config.writeWithoutBackup(filePath);
-    return { filePath };
+    // A legacy upgrade keeps its original restore target and backs up the older generated rule separately.
+    const backupPath = filePath + nextSuffix;
+    await writeFile(backupPath, existing.text, { encoding: "utf8", flag: "wx" });
+    const note = suffix ? `<!-- tokenjuice:rule-backup=${backupDigest(suffix, original)} -->\n` : "";
+    await writeTextFileWithoutBackup(filePath, body + note);
+    return { filePath, backupPath };
   }
 
   async function uninstall(filePath: string): Promise<RemoveInstructionFileResult> {
@@ -62,23 +84,14 @@ export function createRestorableRuleCommands(config: {
     if (existing.exists && !config.isManagedText(existing.text)) {
       throw new Error(config.refusalMessage(filePath));
     }
-
-    const restoreBackupSuffix = config.readRestoreBackupSuffix(existing.text);
-    const backupPath = restoreBackupSuffix ? `${filePath}${restoreBackupSuffix}` : "";
-    const backup = restoreBackupSuffix ? await readInstructionFile(backupPath) : { exists: false, text: "" };
-    if (
-      existing.exists
-      && restoreBackupSuffix
-      && backup.exists
-      && !config.isManagedText(backup.text)
-    ) {
-      await rm(filePath, { force: true });
-      await rename(backupPath, filePath);
+    const managed = generated(existing.text);
+    if (!managed) return { filePath, removed: false };
+    if (managed.suffix) {
+      await checkBackup(filePath, managed.suffix, managed.digest);
+      await rename(filePath + managed.suffix, filePath);
       return { filePath, removed: true };
     }
-
-    const result = await removeInstructionFile(filePath);
-    return { filePath: result.filePath, removed: result.removed };
+    return removeInstructionFile(filePath);
   }
 
   return { install, uninstall };

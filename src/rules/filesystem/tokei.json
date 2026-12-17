@@ -1,0 +1,30 @@
+{
+  "id": "filesystem/tokei",
+  "family": "filesystem-inventory",
+  "description": "Keep Tokei language and total rows together when a per-file table is too long.",
+  "match": {
+    "toolNames": ["exec"],
+    "argv0": ["tokei"]
+  },
+  "passthrough": {
+    "unlessSuccessful": true,
+    "flags": ["--output", "-o", "--languages", "-h", "--verbose", "-v"],
+    "unlessOutputMatches": "^ +Language +Files +Lines +Code +Comments +Blanks *\\r?$[\\s\\S]*^ +Total(?: +\\d+){5} *\\r?\\n[━]{12,}\\s*$",
+    "unlessEveryLineMatches": [
+      "[━─]{12,}",
+      " +Language +Files +Lines +Code +Comments +Blanks",
+      " +[A-Za-z][A-Za-z0-9#+._/-]*(?: [A-Za-z][A-Za-z0-9#+._/-]*)*(?: +\\d+){5}",
+      " +\\./\\S+(?: +\\d+){4}"
+    ]
+  },
+  "filters": {
+    "keepOnOverflow": ["^ +Language +Files ", "^ +[A-Za-z].*?(?: +\\d+){5}$"]
+  },
+  "summarize": {
+    "head": 7,
+    "tail": 3
+  },
+  "transforms": {
+    "stripAnsi": true
+  }
+}

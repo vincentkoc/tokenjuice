@@ -80,6 +80,7 @@ const server = createServer(async (request, response) => {
       assert.ok(modelRequests <= cases.length + 2, "host must make progress through the fixture tools");
       // Follow the host's returned tool-call IDs rather than assuming fixture IDs survive.
       const calls = new Map();
+      const delivered = [];
       for (const message of payload.messages ?? []) {
         for (const call of message.tool_calls ?? []) {
           if (!["Bash", "Shell"].includes(call.function?.name)) continue;
@@ -90,9 +91,14 @@ const server = createServer(async (request, response) => {
       }
       for (const message of payload.messages ?? []) {
         if (message.role === "tool" && calls.has(message.tool_call_id)) {
-          observed.set(calls.get(message.tool_call_id), textContent(message.content));
+          const id = calls.get(message.tool_call_id);
+          delivered.push(id);
+          const value = textContent(message.content);
+          if (observed.has(id)) assert.equal(value, observed.get(id), "changed earlier result for " + id);
+          else observed.set(id, value);
         }
       }
+      assert.deepEqual(delivered, cases.slice(0, modelRequests - 1).map((item) => item.id), "host must deliver each tool result once in order");
     }
     if (probeEnabled && hasExecute) {
       for (const item of cases) {
@@ -168,7 +174,9 @@ decision = "allow"
 pattern = "Bash"
 `);
   const version = (await run(host, ["--version"])).stdout.trim();
-  assert.equal(version, "2.9.1");
+  assert.equal(version, "2.10.1");
+  const configPath = join(configDir, "config.toml");
+  const original = await readFile(configPath, "utf8");
   const baseline = await session();
   const probe = join(root, "observation-hook.mjs");
   await writeFile(receiptsPath, "");
@@ -216,7 +224,21 @@ timeout = 10
   // Retired install must fail before changing a real current-host configuration.
   await assert.rejects(run(process.execPath, [cli, "install", "kimi", "--local"]), /cannot replace tool output/u);
   assert.equal(await readFile(join(configDir, "config.toml"), "utf8"), before);
-  process.stdout.write(`${JSON.stringify({ ok: true, host: "kimi", version, modelRequestsPerSession: modelRequests })}\n`);
+  // Replace the observation probe with the exact block written by the old installer.
+  probeEnabled = false;
+  await writeFile(configPath, original + [
+    "# tokenjuice:kimi begin", "[[hooks]]", 'event = "PostToolUse"',
+    'matcher = "Shell"', 'command = "tokenjuice kimi-post-tool-use"',
+    "timeout = 30", "# tokenjuice:kimi end", "",
+  ].join("\n"));
+  const removed = JSON.parse((await run(process.execPath, [cli, "uninstall", "kimi", "--format", "json"])).stdout);
+  assert.equal(removed.removed, 1);
+  assert.equal(await readFile(configPath, "utf8"), original);
+  const uninstalled = await session();
+  for (const { id } of cases) {
+    assert.equal(normalize(uninstalled.get(id)), normalize(baseline.get(id)), id + " after uninstall");
+  }
+  process.stdout.write(`${JSON.stringify({ ok: true, host: "kimi", version, sessions: 3, modelRequestsPerSession: modelRequests })}\n`);
 
 } finally {
   server.closeAllConnections();

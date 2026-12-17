@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 
 import assert from "node:assert/strict";
-import { appendFile, lstat, mkdir, mkdtemp, readFile, realpath, writeFile } from "node:fs/promises";
+import { constants } from "node:fs";
+import { appendFile, lstat, mkdir, mkdtemp, open, readFile, realpath, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -68,6 +69,21 @@ function checkGuidance(text, installed) {
   }
 }
 
+async function readInstalledInstructions(path) {
+  const file = await open(path, constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0) | (constants.O_NONBLOCK ?? 0));
+  try {
+    const metadata = await file.stat();
+    assert.ok(metadata.isFile(), "expected a regular instruction file");
+    if (constants.O_NOFOLLOW === undefined) {
+      const entry = await lstat(path);
+      assert.ok(entry.isFile() && entry.dev === metadata.dev && entry.ino === metadata.ino);
+    }
+    return await file.readFile();
+  } finally {
+    await file.close();
+  }
+}
+
 for (const [i, [host, version, source]] of hosts.entries()) {
   const binary = resolve(process.argv[2 + i]);
   const home = await realpath(await mkdtemp(join(tmpdir(), `tokenjuice-${host}-generation-`)));
@@ -103,12 +119,11 @@ for (const [i, [host, version, source]] of hosts.entries()) {
     await project.beforeInstall?.();
     await tj("install");
     const path = join(cwd, source);
-    assert.ok((await lstat(path)).isFile());
-    const installed = await readFile(path);
+    const installed = await readInstalledInstructions(path);
     assert.equal((await tj("doctor")).status, "ok");
     checkGuidance(await project.render(), true);
     await tj("install");
-    assert.deepEqual(await readFile(path), installed, `${host} reinstall changed the instructions`);
+    assert.deepEqual(await readInstalledInstructions(path), installed, `${host} reinstall changed the instructions`);
     checkGuidance(await project.render(), true);
     await project.beforeRemoval?.();
     assert.equal((await tj("uninstall")).removed, true);

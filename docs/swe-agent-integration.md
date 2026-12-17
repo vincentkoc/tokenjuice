@@ -22,6 +22,10 @@ tokenjuice doctor swe-agent
 tokenjuice uninstall swe-agent
 ```
 
+Uninstall leaves local edits intact. If install replaced a custom file, uninstall
+restores it only while the generated file is unchanged. Restore a missing backup
+at the path in the error before retrying.
+
 ## behavior
 
 - The fragment keeps SWE-agent command execution unchanged.

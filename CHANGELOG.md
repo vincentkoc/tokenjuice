@@ -26,6 +26,7 @@
 - Read current Codex hook segments in the log analyzer, flag partial data and add `--hooks-only` for audits without session access.
 - Preserve earlier backups when updating standalone Codex hooks. Leave unchanged reinstalls and repeated removals alone.
 - Stop Codex hook updates if the shared renderer is missing. This prevents duplicate hooks and hooks returning after uninstall.
+- Count dependency rows in plain `cargo tree` output. Keep formatted and inverted trees intact.
 - Use Cargo’s finished profile line for clean builds, checks and Clippy runs. Preserve warnings, errors and machine-readable messages.
 - Restore OpenCode V2.5 compaction for successful foreground shell results while preserving exit status, timing, incomplete output and failures.
 - Restore the original Aider, Continue and Windsurf files on uninstall. Keep unrelated files and local edits, and skip unchanged reinstalls.
@@ -43,11 +44,13 @@
 - Preserve edits to Coder, ECA, Elyra, nanobot and pi-go skills. Keep the installed skill if its recorded backup is missing.
 - Count only emitted Codex rewrites toward net character savings in the log analyzer, and report events without usable sizes separately.
 - Count and sample plain `go list` package paths. Preserve formatted, JSON and module output.
+- Keep local edits to Docker Agent, SWE-agent and mini-SWE-agent files. Restore the original through mini-SWE-agent’s XML to JSON upgrade.
 - Shorten Deno check, lint, format-check and passing test logs. Preserve test output, failures and format diffs.
 - Use the same command family in the Codex last-event snapshot and history, omitting the full shell command from both.
 - Keep Oxfmt’s check result and configuration notices. Shorten long Knip unused-file inventories while retaining counts and hints.
 - Keep command arguments out of artifact statistics, including the command selected during rule matching.
 - Count simple one-column `eza` listings without shortening long-format output or errors.
+- Restore replaced Bito guidelines on uninstall. Keep the config reference when the guideline has local edits or its backup cannot be verified.
 - Keep the verdict for clean Ruff and ty checks, including `uv run`. Preserve diffs, findings, fixes and structured output.
 - Preserve previous Claude Code settings backups and skip the write when the installed hook already matches.
 - Use the Vite 8.4.1 development dependency already pinned in the manifest. Remove the older override that forced Vitest to use 8.3.5.

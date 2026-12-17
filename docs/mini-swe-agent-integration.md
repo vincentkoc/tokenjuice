@@ -22,6 +22,10 @@ tokenjuice doctor mini-swe-agent
 tokenjuice uninstall mini-swe-agent
 ```
 
+Uninstall leaves local edits intact. If install replaced a custom file, uninstall
+restores it only while the generated file is unchanged. Restore a missing backup
+at the path in the error before retrying.
+
 Set `MINI_SWE_AGENT_PROJECT_DIR=/path/to/workspace` to override the target
 workspace explicitly.
 

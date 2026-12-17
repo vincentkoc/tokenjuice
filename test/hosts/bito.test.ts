@@ -2,8 +2,9 @@ import { access, mkdtemp, mkdir, readFile, realpath, rm, symlink, writeFile } fr
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
+import * as markerFiles from "../../src/hosts/shared/marker-instructions.js";
 import { doctorBitoGuidelines, doctorInstalledHooks, installBitoGuidelines, uninstallBitoGuidelines } from "../../src/index.js";
 
 const tempDirs: string[] = [];
@@ -149,6 +150,73 @@ describe("Bito guidelines", () => {
     expect(config).toContain("# tokenjuice:bito begin");
     await expect(readFile(join(home, ".bito.yaml.bak"), "utf8")).resolves.toContain("suggestion_mode");
     await expect(readFile(join(home, ".bito", "tokenjuice.md.bak"), "utf8")).resolves.toContain("old guideline");
+    const repeated = await installBitoGuidelines({ projectDir: home });
+    expect(repeated.guidelinesBackupPath).toBeUndefined();
+    expect(repeated.configBackupPath).toBeUndefined();
+    expect((await uninstallBitoGuidelines({ projectDir: home })).removed).toBe(true);
+    expect(await readFile(result.guidelinesPath, "utf8")).toBe("old guideline\n");
+    expect(await readFile(result.configPath, "utf8")).toBe("suggestion_mode: essential\n");
+    expect((await uninstallBitoGuidelines({ projectDir: home })).removed).toBe(false);
+  });
+
+  it("keeps the active configuration and guideline if the backup is missing or changed", async () => {
+    const projectDir = await createTempDir();
+    const path = join(projectDir, ".bito", "tokenjuice.md");
+    await mkdir(join(projectDir, ".bito"));
+    await writeFile(path, "team rules\r\n");
+    await writeFile(path + ".bak", "unrelated");
+    const { configPath, guidelinesBackupPath } = await installBitoGuidelines({ projectDir });
+    expect(guidelinesBackupPath).toBe(path + ".bak.1");
+    const active = await readFile(path, "utf8");
+    const config = await readFile(configPath, "utf8");
+    await writeFile(guidelinesBackupPath!, "unverified");
+    await expect(uninstallBitoGuidelines({ projectDir })).rejects.toThrow("missing or changed");
+    await rm(guidelinesBackupPath!);
+    await expect(uninstallBitoGuidelines({ projectDir })).rejects.toThrow("missing or changed");
+    expect(await readFile(configPath, "utf8")).toBe(config);
+    expect(await readFile(path, "utf8")).toBe(active);
+    await writeFile(guidelinesBackupPath!, "team rules\r\n");
+    expect((await uninstallBitoGuidelines({ projectDir })).removed).toBe(true);
+    expect(await readFile(path, "utf8")).toBe("team rules\r\n");
+    expect(await readFile(path + ".bak", "utf8")).toBe("unrelated");
+  });
+
+  it("keeps both files recoverable if the config cannot be written", async () => {
+    const projectDir = await createTempDir();
+    const path = join(projectDir, ".bito", "tokenjuice.md");
+    await mkdir(join(projectDir, ".bito"));
+    await writeFile(path, "Team rule\n");
+    const install = vi.spyOn(markerFiles, "installMarkerDelimitedBlock").mockRejectedValueOnce(new Error("config busy"));
+    try {
+      await expect(installBitoGuidelines({ projectDir })).rejects.toThrow("config busy");
+    } finally {
+      install.mockRestore();
+    }
+    expect(await readFile(path, "utf8")).toBe("Team rule\n");
+    const { configPath } = await installBitoGuidelines({ projectDir });
+    const active = await readFile(path, "utf8");
+    const remove = vi.spyOn(markerFiles, "uninstallMarkerDelimitedBlock").mockRejectedValueOnce(new Error("config busy"));
+    try {
+      await expect(uninstallBitoGuidelines({ projectDir })).rejects.toThrow("config busy");
+    } finally {
+      remove.mockRestore();
+    }
+    expect(await readFile(path, "utf8")).toBe(active);
+    expect(await readFile(configPath, "utf8")).toContain("# tokenjuice:bito begin");
+    expect((await uninstallBitoGuidelines({ projectDir })).removed).toBe(true);
+    expect(await readFile(path, "utf8")).toBe("Team rule\n");
+    await expect(access(configPath)).rejects.toMatchObject({ code: "ENOENT" });
+  });
+
+  it("leaves an edited guideline and its config reference in place", async () => {
+    const projectDir = await createTempDir();
+    const { configPath, guidelinesPath } = await installBitoGuidelines({ projectDir });
+    const config = await readFile(configPath, "utf8");
+    const edited = (await readFile(guidelinesPath, "utf8")) + "Team addition\n";
+    await writeFile(guidelinesPath, edited);
+    expect((await uninstallBitoGuidelines({ projectDir })).removed).toBe(false);
+    expect(await readFile(guidelinesPath, "utf8")).toBe(edited);
+    expect(await readFile(configPath, "utf8")).toBe(config);
   });
 
   it("refuses user-owned custom_guidelines instead of duplicating them", async () => {

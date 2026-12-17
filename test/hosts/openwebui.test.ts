@@ -79,12 +79,40 @@ describe("openwebui tool", () => {
     expect(result.backupPath).toBeUndefined();
     expect(tool).toContain("tokenjuice compact terminal output");
     expect(tool).toContain("class Tools:");
+    expect(tool).toContain('"toolName": "exec"');
+    expect(tool).toContain('"source": "openwebui"');
     expect(tool).toContain("compact_terminal_output");
     expect(tool).toContain("await asyncio.to_thread(");
     expect(tool).toContain("[tokenjuice_bin, \"reduce-json\", \"--format\", \"json\"]");
     expect(tool).toContain("The command string is metadata only; it is never executed by this tool.");
     expect(tool).not.toContain("shell=True");
     expect(tool).not.toContain("tokenjuice wrap -- <command>");
+  });
+
+  it("migrates or removes the exact previous export while retaining local changes", async () => {
+    const directory = await createTempDir();
+    const toolPath = join(directory, "migrated.py");
+    await installOpenWebUITool(toolPath);
+    const current = await readFile(toolPath, "utf8");
+    const legacy = current.replace('"toolName": "exec"', '"toolName": "openwebui-tool"');
+    await writeFile(toolPath, legacy);
+    expect((await doctorOpenWebUITool(toolPath)).status).toBe("broken");
+    expect((await installOpenWebUITool(toolPath)).backupPath).toBeUndefined();
+    expect(await readFile(toolPath, "utf8")).toBe(current);
+    expect((await uninstallOpenWebUITool(toolPath)).removed).toBe(true);
+    await expect(access(toolPath)).rejects.toMatchObject({ code: "ENOENT" });
+
+    const legacyPath = join(directory, "legacy.py");
+    await writeFile(legacyPath, legacy);
+    expect((await uninstallOpenWebUITool(legacyPath)).removed).toBe(true);
+
+    const editedPath = join(directory, "edited.py");
+    const edited = legacy + "# local customization\n";
+    await writeFile(editedPath, edited);
+    await expect(uninstallOpenWebUITool(editedPath)).rejects.toThrow("refusing to remove");
+    await installOpenWebUITool(editedPath);
+    await uninstallOpenWebUITool(editedPath);
+    expect(await readFile(editedPath, "utf8")).toBe(edited);
   });
 
   it.skipIf(!hasPython3)("writes Python source that parses", async () => {
@@ -111,6 +139,19 @@ describe("openwebui tool", () => {
     expect(result.backupPath).toBe(`${toolPath}.bak`);
     await expect(readFile(`${toolPath}.bak`, "utf8")).resolves.toBe("custom local tool\n");
     await expect(readFile(toolPath, "utf8")).resolves.toContain("reduce-json");
+    const managed = await readFile(toolPath, "utf8");
+    expect(managed).toMatch(/# tokenjuice:restore \.bak [a-f0-9]{64}\n$/u);
+    expect((await doctorOpenWebUITool(toolPath)).status).toBe("ok");
+    expect((await installOpenWebUITool(toolPath)).backupPath).toBeUndefined();
+    await writeFile(toolPath, managed + "# local addition\n");
+    await expect(uninstallOpenWebUITool(toolPath)).rejects.toThrow("refusing to remove");
+    await writeFile(toolPath, managed);
+    await writeFile(result.backupPath!, "other content");
+    await expect(uninstallOpenWebUITool(toolPath)).rejects.toThrow("missing or changed");
+    expect(await readFile(toolPath, "utf8")).toBe(managed);
+    await writeFile(result.backupPath!, "custom local tool\n");
+    expect((await uninstallOpenWebUITool(toolPath)).removed).toBe(true);
+    expect(await readFile(toolPath, "utf8")).toBe("custom local tool\n");
   });
 
   it("reports installed and uninstalled tool health", async () => {

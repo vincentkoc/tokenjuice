@@ -1,0 +1,16 @@
+{
+  "id": "tests-cargo-nextest-list-preserved",
+  "ruleId": "tests/cargo-nextest-list",
+  "input": {
+    "toolName": "exec",
+    "argv": ["cargo", "nextest", "list"],
+    "command": "cargo nextest list",
+    "combinedText": "    Finished `test` profile [unoptimized] target(s) in 0.01s\nfixture tests::it_covers_scenario_00\nfixture tests::it_covers_scenario_01\nfixture tests::it_covers_scenario_02\nfixture tests::it_covers_scenario_03\nfixture tests::it_covers_scenario_04\nfixture tests::it_covers_scenario_05\nfixture tests::it_covers_scenario_06\nfixture tests::it_covers_scenario_07\nfixture tests::it_covers_scenario_08\nwarning: unexpected test metadata\nfixture tests::it_covers_scenario_09\nfixture tests::it_covers_scenario_10\nfixture tests::it_covers_scenario_11\nfixture tests::it_covers_scenario_12\nfixture tests::it_covers_scenario_13\nfixture tests::it_covers_scenario_14\nfixture tests::it_covers_scenario_15\nfixture tests::it_covers_scenario_16\nfixture tests::it_covers_scenario_17\n",
+    "exitCode": 0
+  },
+  "expect": {
+    "matchedReducer": "tests/cargo-nextest-list",
+    "family": "test-results",
+    "contains": ["scenario_00", "warning: unexpected test metadata", "scenario_09", "scenario_17"]
+  }
+}

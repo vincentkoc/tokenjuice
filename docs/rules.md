@@ -65,6 +65,7 @@ such as `--max-capture-bytes 16777216` before `--`. This limit also applies to
 | `mypy`, `pyright`, `basedpyright` | The clean summary replaces verbose progress. Notes, warnings and errors keep the original report. |
 | `cargo tree` | Count dependency rows and show a sample of plain trees. Keep custom formats, inverted trees, feature reports, duplicate searches and diagnostics intact. |
 | `cargo build`, `cargo check`, `cargo clippy` | Clean runs end with the finished profile. Warnings and JSON messages stay intact. |
+| `cargo nextest list` | Count tests and show a sample from plain listings. Preserve JSON, verbose output, filter expressions and diagnostics. |
 | `deno check`, `deno lint`, `deno fmt --check`, `deno test` | Repeated filenames and passing checks can be shortened. Test output, failures and format diffs stay intact. |
 | `go list`, `go list -deps` | Plain package paths show the count and a sample. Module queries, custom templates, JSON, test listings and diagnostics keep the original output. |
 | `golangci-lint run` | Long, clean runs keep the active linters, issue count and elapsed time. |

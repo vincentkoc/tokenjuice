@@ -1,4 +1,4 @@
-import { realpath, rename, rm, writeFile } from "node:fs/promises";
+import { realpath, rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
 import {
@@ -8,7 +8,6 @@ import {
   writeTextFileWithoutBackup,
   readInstructionFile,
   removeInstructionFile,
-  writeInstructionFile,
 } from "../shared/instruction-file.js";
 
 import { createProjectInstructionPathResolver, createSymlinkGuard } from "../shared/path-ancestors.js";
@@ -103,6 +102,10 @@ function buildLeanCtlInstructions(
   ].join("\n");
 }
 
+function matchesGeneratedInstructions(text: string): boolean {
+  return text === buildLeanCtlInstructions({ restoreBackupSuffix: readRestoreBackupSuffix(text) });
+}
+
 export async function installLeanCtlInstructions(
   instructionsPath?: string,
   options: LeanCtlInstructionsOptions = {},
@@ -110,16 +113,8 @@ export async function installLeanCtlInstructions(
   const resolvedInstructionsPath = await resolveInstructionsPath(instructionsPath, options);
   await rejectInstallSidecarSymlinks(resolvedInstructionsPath);
   const existing = await readInstructionFile(resolvedInstructionsPath);
-  if (existing.exists && isTokenjuiceLeanCtlInstructionsText(existing.text)) {
-    const nextInstructions = buildLeanCtlInstructions({ restoreBackupSuffix: readRestoreBackupSuffix(existing.text) });
-    if (existing.text === nextInstructions) {
-      return { instructionsPath: resolvedInstructionsPath };
-    }
-    const result = await writeInstructionFile(resolvedInstructionsPath, nextInstructions);
-    return {
-      instructionsPath: result.filePath,
-      ...(result.backupPath ? { backupPath: result.backupPath } : {}),
-    };
+  if (existing.exists && matchesGeneratedInstructions(existing.text)) {
+    return { instructionsPath: resolvedInstructionsPath };
   }
 
   if (existing.exists) {
@@ -142,7 +137,7 @@ export async function uninstallLeanCtlInstructions(
 ): Promise<UninstallLeanCtlInstructionsResult> {
   const resolvedInstructionsPath = await resolveInstructionsPath(instructionsPath, options);
   const existing = await readInstructionFile(resolvedInstructionsPath);
-  if (!existing.exists || !isTokenjuiceLeanCtlInstructionsText(existing.text)) {
+  if (!existing.exists || !matchesGeneratedInstructions(existing.text)) {
     return { instructionsPath: resolvedInstructionsPath, removed: false };
   }
   const restoreBackupSuffix = readRestoreBackupSuffix(existing.text);
@@ -150,11 +145,11 @@ export async function uninstallLeanCtlInstructions(
     const backupPath = `${resolvedInstructionsPath}${restoreBackupSuffix}`;
     await rejectInstructionSymlink(backupPath);
     const backup = await readInstructionFile(backupPath);
-    if (backup.exists && !isTokenjuiceLeanCtlInstructionsText(backup.text)) {
-      await rm(resolvedInstructionsPath, { force: true });
-      await rename(backupPath, resolvedInstructionsPath);
-      return { instructionsPath: resolvedInstructionsPath, removed: true };
+    if (!backup.exists || matchesGeneratedInstructions(backup.text)) {
+      throw new Error(`cannot restore LeanCTL instructions from missing or generated backup: ${backupPath}`);
     }
+    await rename(backupPath, resolvedInstructionsPath);
+    return { instructionsPath: resolvedInstructionsPath, removed: true };
   }
   const result = await removeInstructionFile(resolvedInstructionsPath);
   return { instructionsPath: result.filePath, removed: result.removed };

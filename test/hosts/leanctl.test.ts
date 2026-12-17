@@ -189,6 +189,38 @@ describe("LeanCTL instructions", () => {
     await expect(access(`${instructionsPath}.bak.1`)).rejects.toMatchObject({ code: "ENOENT" });
   });
 
+  it("keeps local additions with a marker, even after another install", async () => {
+    const projectDir = await createTempDir();
+    const path = join(projectDir, ".leanctl", "instructions.md");
+    await mkdir(join(projectDir, ".leanctl"));
+    await writeFile(path, "original\r\n");
+    await installLeanCtlInstructions(path, { projectDir });
+    const edited = await readFile(path, "utf8") + "Project instructions\r\n";
+    await writeFile(path, edited);
+
+    expect((await uninstallLeanCtlInstructions(path, { projectDir })).removed).toBe(false);
+    expect(await readFile(path, "utf8")).toBe(edited);
+    expect((await installLeanCtlInstructions(path, { projectDir })).backupPath).toBe(path + ".bak.1");
+    expect((await uninstallLeanCtlInstructions(path, { projectDir })).removed).toBe(true);
+    expect((await uninstallLeanCtlInstructions(path, { projectDir })).removed).toBe(false);
+    expect(await readFile(path, "utf8")).toBe(edited);
+    expect(await readFile(path + ".bak", "utf8")).toBe("original\r\n");
+  });
+
+  it("keeps the installed file when the recorded backup is missing", async () => {
+    const projectDir = await createTempDir();
+    const path = join(projectDir, ".leanctl", "instructions.md");
+    await mkdir(join(projectDir, ".leanctl"));
+    await writeFile(path, "original");
+    await writeFile(path + ".bak", "older");
+    await installLeanCtlInstructions(path, { projectDir });
+    const installed = await readFile(path);
+    await rm(path + ".bak.1");
+    await expect(uninstallLeanCtlInstructions(path, { projectDir })).rejects.toThrow(/backup/u);
+    expect(await readFile(path)).toEqual(installed);
+    expect(await readFile(path + ".bak", "utf8")).toBe("older");
+  });
+
   it("rejects symlinked restore backups during uninstall", async () => {
     const home = await createTempDir();
     const outside = await createTempDir();

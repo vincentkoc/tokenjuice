@@ -37,6 +37,7 @@
 - Check the local instruction declaration, order and filename conflicts for Agent Layer 1.x before install and removal, including explicit paths and directory aliases for the managed file.
 - Restore project skills replaced by Baz, Blackbox, Blocks, Clawdbot, Ona and Stagewise installs. Preserve later edits and earlier backups.
 - Save changed Devin project hooks to the next available backup and leave earlier copies untouched.
+- Preserve edits to Coder, ECA, Elyra, nanobot and pi-go skills. Keep the installed skill if its recorded backup is missing.
 - Count only emitted Codex rewrites toward net character savings in the log analyzer, and report events without usable sizes separately.
 - Count and sample plain `go list` package paths. Preserve formatted, JSON and module output.
 - Shorten Deno check, lint, format-check and passing test logs. Preserve test output, failures and format diffs.

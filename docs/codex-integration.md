@@ -25,6 +25,13 @@ tokenjuice doctor codex
 tokenjuice uninstall codex
 ```
 
+If `codex-hooks` manages your hooks, keep it on `PATH` for both install and
+uninstall. Tokenjuice registers a fragment in
+`hooks.d/tokenjuice.post-tool-use.json` beside the effective `hooks.json`.
+If the fragment exists and Tokenjuice cannot find the renderer, it leaves both
+files alone. Restore `codex-hooks` on `PATH` and retry the command. Editing only
+`hooks.json` can cause a removed hook to return the next time the renderer runs.
+
 Review the installed hook through Codex's `/hooks` interface before enabling it.
 Doctor checks the installed configuration; an `ok` result does not establish that
 the native host supplies the status needed for compaction. The local debug record

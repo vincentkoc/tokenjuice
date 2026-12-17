@@ -5,7 +5,7 @@ import { dirname, join } from "node:path";
 import { homedir } from "node:os";
 import packageJson from "../../../package.json" with { type: "json" };
 
-import { findAvailableBackupPath } from "../shared/instruction-file.js";
+import { findAvailableBackupPath, pathEntryExists } from "../shared/instruction-file.js";
 import { readJsonHooksConfig } from "../shared/hooks-json-file.js";
 import { isRawTokenjuiceWrap, stripLeadingCdPrefix } from "../../core/command.js";
 import { getTelemetryCommandFamily, shouldRecordStats, storeArtifact, tryStoreArtifactMetadata } from "../../core/artifacts.js";
@@ -740,6 +740,10 @@ async function runCodexHooksRenderer(
 }
 
 async function assertStandaloneHooksTarget(hooksPath: string): Promise<void> {
+  const fragment = join(dirname(hooksPath), "hooks.d", `${CODEX_HOOK_INTEGRATION_ID}.json`);
+  if (await pathEntryExists(fragment)) {
+    throw new Error(`Codex hook registered in ${fragment}. Please restore codex-hooks on PATH and retry`);
+  }
   try {
     if ((await lstat(hooksPath)).isSymbolicLink()) {
       throw new Error(

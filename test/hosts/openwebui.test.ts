@@ -90,7 +90,8 @@ describe("openwebui tool", () => {
   });
 
   it("migrates or removes the exact previous export while retaining local changes", async () => {
-    const toolPath = join(await createTempDir(), "tool.py");
+    const directory = await createTempDir();
+    const toolPath = join(directory, "migrated.py");
     await installOpenWebUITool(toolPath);
     const current = await readFile(toolPath, "utf8");
     const legacy = current.replace('"toolName": "exec"', '"toolName": "openwebui-tool"');
@@ -100,14 +101,18 @@ describe("openwebui tool", () => {
     expect(await readFile(toolPath, "utf8")).toBe(current);
     expect((await uninstallOpenWebUITool(toolPath)).removed).toBe(true);
     await expect(access(toolPath)).rejects.toMatchObject({ code: "ENOENT" });
-    await writeFile(toolPath, legacy);
-    expect((await uninstallOpenWebUITool(toolPath)).removed).toBe(true);
+
+    const legacyPath = join(directory, "legacy.py");
+    await writeFile(legacyPath, legacy);
+    expect((await uninstallOpenWebUITool(legacyPath)).removed).toBe(true);
+
+    const editedPath = join(directory, "edited.py");
     const edited = legacy + "# local customization\n";
-    await writeFile(toolPath, edited);
-    await expect(uninstallOpenWebUITool(toolPath)).rejects.toThrow("refusing to remove");
-    await installOpenWebUITool(toolPath);
-    await uninstallOpenWebUITool(toolPath);
-    expect(await readFile(toolPath, "utf8")).toBe(edited);
+    await writeFile(editedPath, edited);
+    await expect(uninstallOpenWebUITool(editedPath)).rejects.toThrow("refusing to remove");
+    await installOpenWebUITool(editedPath);
+    await uninstallOpenWebUITool(editedPath);
+    expect(await readFile(editedPath, "utf8")).toBe(edited);
   });
 
   it.skipIf(!hasPython3)("writes Python source that parses", async () => {

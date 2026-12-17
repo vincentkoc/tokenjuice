@@ -15,6 +15,7 @@ tokenjuice when they run terminal commands.
 ```bash
 tokenjuice install kilo
 tokenjuice doctor kilo
+tokenjuice uninstall kilo
 ```
 
 ## Behavior
@@ -22,6 +23,8 @@ tokenjuice doctor kilo
 - The rule tells Kilo Code to prefer `tokenjuice wrap -- <command>` for noisy
   terminal commands.
 - The rule tells Kilo Code to treat compacted output as authoritative.
+- Run `tokenjuice wrap --keep-failures -- <command>` to keep failed
+  output and exit status intact while still shortening successful output.
 - The only documented escape hatch is `tokenjuice wrap --raw -- <command>`.
 - Existing `.kilo/rules/tokenjuice.md`, `kilo.jsonc`, and `.kilo/kilo.jsonc`
   content gets a numbered backup when needed. Unchanged reinstalls skip
@@ -37,6 +40,19 @@ tokenjuice doctor kilo
   stop if one is a symlink.
 - `KILO_PROJECT_DIR` can override the workspace root for tests and scripted
   installs.
+
+## Check the Kilo CLI
+
+After `pnpm build`, run `node scripts/kilo-e2e.mjs /path/to/kilo` with
+Kilo CLI 7.9.0. The fixture uses a disposable Git project, a private home and
+a loopback provider. It checks the rule in the model's instructions before
+install, while installed and after uninstall. Six fixed Bash calls exercise
+a listing, explicit wrapping, raw output, an exact read and two exit-7
+commands. Each request must carry the preceding results intact.
+
+This checks CLI discovery and the output of commands supplied by the fixture.
+It does not measure how often a model chooses wrapping or cover the IDE
+extension.
 
 ## Current beta caveat
 

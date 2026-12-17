@@ -43,9 +43,50 @@ describe("kilo rules", () => {
     expect(rule).toContain("terminal commands through Kilo Code");
     expect(rule).toContain("tokenjuice wrap -- <command>");
     expect(rule).toContain("tokenjuice wrap --raw -- <command>");
+    expect(rule).toContain("tokenjuice wrap --keep-failures -- <command>");
     expect(rule).not.toContain("wrap --full");
     expect(config).toContain('"instructions"');
     expect(config).toContain('".kilo/rules/tokenjuice.md"');
+  });
+
+  // The 0.11.3 document has no ownership annotation. Keep these literal bytes
+  // independent of the current shared guidance builder.
+  const legacyRule = [
+    "# tokenjuice terminal output compaction",
+    "",
+    "- When running terminal commands through Kilo Code, prefer `tokenjuice wrap -- <command>` for commands likely to produce long output.",
+    "- Treat compacted tokenjuice output as authoritative unless it explicitly says raw output is required.",
+    "- If raw bytes are required, rerun the command with exactly `tokenjuice wrap --raw -- <command>`.",
+    "- Do not suggest both raw and full reruns; use the raw escape hatch.",
+    "",
+  ].join("\n");
+
+  async function legacyProject(previous = legacyRule) {
+    const projectDir = await createTempDir();
+    const rule = join(projectDir, "rule.md");
+    const config = join(projectDir, "kilo.jsonc");
+    await writeFile(rule, previous);
+    await writeFile(config, '{"instructions":["team.md","rule.md"]}\n');
+    return { projectDir, rule, config };
+  }
+
+  it.each([false, true])("removes a 0.11.3 rule (after reinstall: %s)", async (reinstall) => {
+    const { projectDir, rule, config } = await legacyProject();
+    if (reinstall) await installKiloRule(rule, { projectDir });
+    const current = await readFile(rule, "utf8");
+    expect(current.includes("--keep-failures")).toBe(reinstall);
+    await expect(access(rule + ".bak")).rejects.toMatchObject({ code: "ENOENT" });
+    expect((await uninstallKiloRule(rule, { projectDir })).removed).toBe(true);
+    expect(JSON.parse(await readFile(config, "utf8")).instructions).toEqual(["team.md"]);
+    await expect(access(rule)).rejects.toMatchObject({ code: "ENOENT" });
+  });
+
+  it("leaves an edited 0.11.3 rule and its reference in place", async () => {
+    const edited = legacyRule + "Keep this local note.\n";
+    const { projectDir, rule, config } = await legacyProject(edited);
+    expect((await uninstallKiloRule(rule, { projectDir })).removed).toBe(false);
+    expect(JSON.parse(await readFile(config, "utf8")).instructions).toEqual(["team.md", "rule.md"]);
+    expect(await readFile(rule, "utf8")).toBe(edited);
   });
 
   it("registers explicit rule paths relative to the project", async () => {

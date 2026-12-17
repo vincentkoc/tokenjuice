@@ -78,7 +78,7 @@ function getInstructionRefForRule(rulePath: string, options: KiloRuleOptions = {
   return instructionRef.split(sep).join("/");
 }
 
-const TOKENJUICE_KILO_RULE = [
+const PREVIOUS_KILO_RULE = [
   "# tokenjuice terminal output compaction",
   "",
   ...buildTokenjuiceGuidanceBullets({
@@ -86,6 +86,8 @@ const TOKENJUICE_KILO_RULE = [
   }),
   "",
 ].join("\n");
+const TOKENJUICE_KILO_RULE = PREVIOUS_KILO_RULE +
+  "- Use `tokenjuice wrap --keep-failures -- <command>` when failed commands must retain all output and exit status.\n";
 
 type InstructionsArrayLocation =
   | { kind: "array"; arrayStart: number; arrayEnd: number }
@@ -417,19 +419,21 @@ async function readProjectConfigs(options: KiloRuleOptions, rulePath: string) {
 
 type ConfigName = ProjectConfig["name"];
 
-function ruleTemplate(added: readonly ConfigName[]): string {
-  return TOKENJUICE_KILO_RULE + `<!-- tokenjuice:kilo added ${added.join(",") || "none"} -->\n`;
+function ruleTemplate(added: readonly ConfigName[], rule = TOKENJUICE_KILO_RULE): string {
+  return rule + `<!-- tokenjuice:kilo added ${added.join(",") || "none"} -->\n`;
 }
 
 // Match complete generated documents, including the original unannotated
 // format. A copied heading or a note in local instructions cannot claim a config.
 function managedRule(text: string, active: ConfigName) {
   const variants: ConfigName[][] = [[], ["dot"], ["root"], ["dot", "root"]];
-  for (const added of variants) {
-    const template = ruleTemplate(added);
-    if (matchesDedicatedInstruction(text, template)) return { template, added };
+  if (text === PREVIOUS_KILO_RULE) return { template: text, added: [active] };
+  for (const rule of [TOKENJUICE_KILO_RULE, PREVIOUS_KILO_RULE]) {
+    for (const added of variants) {
+      const template = ruleTemplate(added, rule);
+      if (matchesDedicatedInstruction(text, template)) return { template, added };
+    }
   }
-  if (text === TOKENJUICE_KILO_RULE) return { template: text, added: [active] };
   return undefined;
 }
 

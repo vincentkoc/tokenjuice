@@ -109,7 +109,7 @@ These checks cover CLI behavior. Native host evidence appears in the table.
 | [`kimi`](kimi-integration.md) | [Native fixture](../scripts/kimi-e2e.mjs) | Pinned CLI only; see the fixture and guide. |
 | [`localcode`](localcode-integration.md), `local-code` | [File contract](../test/hosts/localcode.test.ts) | Unqualified; see guide. |
 | [`kiro`](kiro-integration.md) | [File contract](../test/hosts/kiro.test.ts) | Unqualified; see guide. |
-| [`kilo`](kilo-integration.md) | [File contract](../test/hosts/kilo.test.ts) | Unqualified; see guide. |
+| [`kilo`](kilo-integration.md) | [File contract](../test/hosts/kilo.test.ts) | [Native CLI fixture](../scripts/kilo-e2e.mjs) · Kilo CLI 7.9.0, system instructions and explicit wrapping. IDE behavior remains unqualified. |
 | [`mcp-agent`](mcp-agent-integration.md), `mcpagent` | [File contract](../test/hosts/mcp-agent.test.ts) | Unqualified; see guide. |
 | [`mistral-vibe`](mistral-vibe-integration.md), `mistralvibe` | [Native fixture](../scripts/mistral-vibe-e2e.mjs) | Vibe 3.2.4 with project trust, explicit wrapping and a local scripted model. |
 | [`mimo-code`](mimo-code-integration.md) | [Native fixture](../scripts/mimo-e2e.mjs) | Pinned `0.1.18` CLI and loopback provider on macOS arm64 and in Linux x64 CI. |

@@ -236,6 +236,11 @@ With the plugin enabled, the next model request must contain a shorter 80-file
 listing and the same exact read, raw output and exit-7 failure. Disabling the
 plugin must restore all four original results.
 
+A sandbox must allow the local model server to listen on loopback and the
+OpenClaw spawn broker to bind its Unix sockets. If OpenClaw reports
+`tokenjuice failed during load`, the fixture stops before comparing listings.
+Check the plugin error first.
+
 This exercises local plugin loading through `plugins.load.paths` and direct
 shell execution. Gateway installation, hosted providers and native Codex
 shell tools are outside this check.

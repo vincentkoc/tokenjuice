@@ -9,7 +9,11 @@ export async function waitForT3Server(daemon, baseDir, port) {
   const path = join(baseDir, "userdata", "server-runtime.json");
   let spawnError;
   daemon.on("error", error => { spawnError = error; });
-  for (let i = 0; i < 300; i++) {
+  // Starting a provider can take more than 30 seconds on a loaded runner.
+  // Match the fixture command budget, but still fail immediately on process exit.
+  const deadline = performance.now() + 90_000;
+  let staleRecord = false;
+  while (performance.now() < deadline) {
     if (spawnError) throw spawnError;
     assert.equal(daemon.exitCode, null, "private T3 server must remain running");
     assert.equal(daemon.signalCode, null, "private T3 server must not have been killed");
@@ -22,10 +26,11 @@ export async function waitForT3Server(daemon, baseDir, port) {
         assert.equal(state.origin, `http://127.0.0.1:${port}`);
         return;
       }
+      staleRecord = true;
     }
     await delay(100);
   }
-  assert.fail("private T3 server did not publish its runtime state");
+  assert.fail(`private T3 server did not publish its runtime state within 90s (${staleRecord ? "stale PID" : "no record"})`);
 }
 
 // T3 0.1.16 may send a final follow-up after the last tool result. Keep

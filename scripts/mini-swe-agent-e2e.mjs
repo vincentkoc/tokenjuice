@@ -91,6 +91,8 @@ try {
   const config = {
     model: {
       model_name: "openai/gpt-4o-mini",
+      // Scripted loopback responses have no billable cost. LiteLLM pricing can be unavailable.
+      cost_tracking: "ignore_errors",
       model_kwargs: { api_base: "http://127.0.0.1:" + server.address().port + "/v1", api_key: "fixture" },
     },
     agent: { step_limit: commands.length + 1 },

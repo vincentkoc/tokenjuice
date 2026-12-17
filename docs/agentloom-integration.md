@@ -7,6 +7,11 @@ in the current workspace. Agentloom treats `.agents/` as the canonical source
 for agents, commands, rules, skills, and MCP definitions, then syncs those
 definitions into provider-native config files.
 
+When install replaces a project file, it records the specific backup in
+the generated instructions. Uninstall restores that copy if both files
+are unchanged. It leaves local edits and unrelated files in place. A
+missing or modified backup stops restoration.
+
 ## Install
 
 ```bash

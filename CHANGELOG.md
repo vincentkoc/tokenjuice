@@ -53,6 +53,7 @@
 - Trim verbose `golangci-lint run` progress. Retain the active linters, issue count and elapsed time on clean runs.
 - Match command rules in the Open WebUI export. Restore the original tool when removing an unchanged export. Keep local edits and check the recorded backup before restoring it.
 - Keep earlier CodeBuddy, Droid and ZCode settings backups and avoid replacing an unchanged hook file.
+- Restore replaced Agent Layer, Agentloom, agents.ge, AgentsMesh and Kiro instructions on uninstall. Keep unrelated files and local edits.
 - Keep previous Gemini CLI and Qwen Code settings backups when updating hooks. Skip unchanged installs.
 - Match exact command prefixes with `argvPrefixes` in built-in, project and user rules, including nested subcommands such as `uv run ruff check`.
 - Add beta Tuanjie Codely CLI `BeforeTool` wrapping for shell commands, with installer, diagnostics and removal support.

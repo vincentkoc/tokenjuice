@@ -57,6 +57,15 @@ describe("agents.ge rule", () => {
     expect(result.backupPath).toBe(`${rulePath}.bak`);
     await expect(readFile(`${rulePath}.bak`, "utf8")).resolves.toBe("custom local rule\n");
     await expect(readFile(rulePath, "utf8")).resolves.toContain("agents sync");
+
+    const managed = await readFile(rulePath, "utf8");
+    expect((await installAgentsGeRule(rulePath)).backupPath).toBeUndefined();
+    await writeFile(rulePath, managed + "My edits\n", "utf8");
+    expect((await uninstallAgentsGeRule(rulePath)).removed).toBe(false);
+    expect(await readFile(rulePath, "utf8")).toBe(managed + "My edits\n");
+    await writeFile(rulePath, managed, "utf8");
+    expect((await uninstallAgentsGeRule(rulePath)).removed).toBe(true);
+    expect(await readFile(rulePath, "utf8")).toBe("custom local rule\n");
   });
 
   it("does not overwrite an existing source rule backup", async () => {
@@ -148,7 +157,7 @@ describe("agents.ge rule", () => {
     expect(doctor.issues).toContain("configured agents.ge rule file still suggests the full escape hatch");
   });
 
-  it("removes only the managed source rule file", async () => {
+  it("leaves an unrelated source rule file in place", async () => {
     const home = await createTempDir();
     const rulePath = join(home, ".agents", "rules", "tokenjuice-agentsge.md");
     const otherRulePath = join(home, ".agents", "rules", "_capture.md");
@@ -158,8 +167,8 @@ describe("agents.ge rule", () => {
 
     const removed = await uninstallAgentsGeRule(rulePath);
 
-    expect(removed.removed).toBe(true);
-    await expect(access(rulePath)).rejects.toMatchObject({ code: "ENOENT" });
+    expect(removed.removed).toBe(false);
+    await expect(readFile(rulePath, "utf8")).resolves.toBe("custom local rule\n");
     await expect(readFile(otherRulePath, "utf8")).resolves.toBe("keep this\n");
   });
 

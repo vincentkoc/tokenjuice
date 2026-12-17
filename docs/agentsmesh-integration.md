@@ -8,6 +8,11 @@ After `agentsmesh init`, `tokenjuice install agentsmesh` writes
 hooks, permissions, and ignore patterns, then generates native config files for
 enabled tools.
 
+When install replaces a project file, it records the specific backup in
+the generated instructions. Uninstall restores that copy if both files
+are unchanged. It leaves local edits and unrelated files in place. A
+missing or modified backup stops restoration.
+
 ## Install
 
 ```bash

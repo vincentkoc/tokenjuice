@@ -5,6 +5,11 @@ Agent Layer support is beta. After `al init`, Tokenjuice can write guidance to
 you run `al sync` and generates instructions for clients such as Codex.
 Each agent still decides whether to follow the guidance and wrap a command.
 
+When install replaces a project file, it records the specific backup in
+the generated instructions. Uninstall restores that copy if both files
+are unchanged. It leaves local edits and unrelated files in place. A
+missing or modified backup stops restoration.
+
 ## Install
 
 Start in the project root. Run `al init` if this is a new Agent Layer project.

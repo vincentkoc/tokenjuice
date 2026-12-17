@@ -7,6 +7,11 @@ in the current workspace. Initialize the project with `agents init` if it does
 not yet have an `.agents/` directory. Run `agents sync` to refresh the instructions
 that point agents to the rules directory.
 
+When install replaces a project file, it records the specific backup in
+the generated instructions. Uninstall restores that copy if both files
+are unchanged. It leaves local edits and unrelated files in place. A
+missing or modified backup stops restoration.
+
 ## Install
 
 ```bash

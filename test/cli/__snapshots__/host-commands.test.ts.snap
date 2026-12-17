@@ -6261,8 +6261,7 @@ exit 0
 
 $ tokenjuice install kiro --format json
 [stdout] {
-  "steeringPath": "<SANDBOX>/project/.kiro/steering/tokenjuice.md",
-  "backupPath": "<SANDBOX>/project/.kiro/steering/tokenjuice.md.bak"
+  "steeringPath": "<SANDBOX>/project/.kiro/steering/tokenjuice.md"
 }
 exit 0
 

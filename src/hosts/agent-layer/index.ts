@@ -13,9 +13,8 @@ import {
 import {
   pathTargetExists as pathExists,
   readInstructionFile,
-  removeInstructionFile,
-  writeInstructionFile,
 } from "../shared/instruction-file.js";
+import { installDedicatedInstruction, uninstallDedicatedInstruction } from "../shared/dedicated-instruction.js";
 import {
   type InstructionsDoctorReport,
   buildInstructionDoctorReportFields,
@@ -176,12 +175,7 @@ export async function installAgentLayerInstructions(
     const issue = declarationIssue(await instructionOrder(projects));
     if (issue) throw new Error(issue);
   }
-  const existing = await readInstructionFile(resolvedInstructionsPath);
-  if (existing.exists && existing.text === TOKENJUICE_AGENT_LAYER_INSTRUCTIONS) {
-    return { instructionsPath: resolvedInstructionsPath, syncCommand: "al sync" };
-  }
-
-  const result = await writeInstructionFile(resolvedInstructionsPath, TOKENJUICE_AGENT_LAYER_INSTRUCTIONS);
+  const result = await installDedicatedInstruction(resolvedInstructionsPath, TOKENJUICE_AGENT_LAYER_INSTRUCTIONS);
   return {
     instructionsPath: result.filePath,
     syncCommand: "al sync",
@@ -194,6 +188,9 @@ export async function uninstallAgentLayerInstructions(
   options: AgentLayerInstructionsOptions = {},
 ): Promise<UninstallAgentLayerInstructionsResult> {
   const { file: resolvedInstructionsPath, projects } = await instructionTarget(instructionsPath, options);
+  if (resolvedInstructionsPath === "") {
+    return { instructionsPath: resolvedInstructionsPath, removed: false, syncCommand: "al sync" };
+  }
   if (projects.length) {
     if (!await pathExists(resolvedInstructionsPath)) {
       return { instructionsPath: resolvedInstructionsPath, removed: false, syncCommand: "al sync" };
@@ -202,7 +199,7 @@ export async function uninstallAgentLayerInstructions(
     if (declaration === "ready" || declaration === "invalid") throw new Error(ACTIVE_DECLARATION);
     if (declaration !== "missing" && declaration !== "legacy") throw new Error(declarationIssue(declaration));
   }
-  const result = await removeInstructionFile(resolvedInstructionsPath);
+  const result = await uninstallDedicatedInstruction(resolvedInstructionsPath, TOKENJUICE_AGENT_LAYER_INSTRUCTIONS);
   return { instructionsPath: result.filePath, removed: result.removed, syncCommand: "al sync" };
 }
 

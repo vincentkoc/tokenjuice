@@ -62,6 +62,15 @@ describe("AgentsMesh rule", () => {
     expect(result.syncCommand).toBe("agentsmesh generate");
     await expect(readFile(`${rulePath}.bak`, "utf8")).resolves.toBe("custom local rule\n");
     await expect(readFile(rulePath, "utf8")).resolves.toContain("agentsmesh generate");
+
+    const managed = await readFile(rulePath, "utf8");
+    expect((await installAgentsMeshRule(rulePath)).backupPath).toBeUndefined();
+    await writeFile(rulePath, managed + "My edits\n", "utf8");
+    expect((await uninstallAgentsMeshRule(rulePath)).removed).toBe(false);
+    expect(await readFile(rulePath, "utf8")).toBe(managed + "My edits\n");
+    await writeFile(rulePath, managed, "utf8");
+    expect((await uninstallAgentsMeshRule(rulePath)).removed).toBe(true);
+    expect(await readFile(rulePath, "utf8")).toBe("custom local rule\n");
   });
 
   it("does not overwrite an existing source rule backup", async () => {

@@ -55,6 +55,15 @@ describe("kiro steering", () => {
     await expect(readFile(`${steeringPath}.bak`, "utf8")).resolves.toContain("keep this");
     expect(steering).toContain("tokenjuice terminal output compaction");
     expect(steering).not.toContain("keep this");
+
+    const managed = await readFile(steeringPath, "utf8");
+    expect((await installKiroSteering(steeringPath)).backupPath).toBeUndefined();
+    await writeFile(steeringPath, managed + "My edits\n", "utf8");
+    expect((await uninstallKiroSteering(steeringPath)).removed).toBe(false);
+    expect(await readFile(steeringPath, "utf8")).toBe(managed + "My edits\n");
+    await writeFile(steeringPath, managed, "utf8");
+    expect((await uninstallKiroSteering(steeringPath)).removed).toBe(true);
+    expect(await readFile(steeringPath, "utf8")).toBe("# local Kiro steering\n\n- keep this\n");
   });
 
   it("reports installed and uninstalled steering health", async () => {

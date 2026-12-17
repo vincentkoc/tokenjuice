@@ -53,6 +53,7 @@ describe("rules", () => {
       "build/dotnet",
       "build/esbuild",
       "build/go-build",
+      "build/go-list",
       "build/gradle",
       "build/maven",
       "build/msbuild",

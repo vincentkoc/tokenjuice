@@ -34,6 +34,7 @@
 - Check the local instruction declaration, order and filename conflicts for Agent Layer 1.x before install and removal, including explicit paths and directory aliases for the managed file.
 - Save changed Devin project hooks to the next available backup and leave earlier copies untouched.
 - Count only emitted Codex rewrites toward net character savings in the log analyzer, and report events without usable sizes separately.
+- Count and sample plain `go list` package paths. Preserve formatted, JSON and module output.
 - Shorten Deno check, lint, format-check and passing test logs. Preserve test output, failures and format diffs.
 - Use the same command family in the Codex last-event snapshot and history, omitting the full shell command from both.
 - Keep Oxfmt’s check result and configuration notices. Shorten long Knip unused-file inventories while retaining counts and hints.

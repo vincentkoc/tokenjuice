@@ -1,0 +1,25 @@
+{
+  "id": "build/go-list",
+  "family": "build-go",
+  "description": "Sample successful Go package inventories. Keep module, template and JSON requests intact.",
+  "match": {
+    "toolNames": ["exec"],
+    "argvPrefixes": [["go", "list"]]
+  },
+  "passthrough": {
+    "unlessSuccessful": true,
+    "flags": ["-f", "--f", "-json", "--json", "-m", "--m", "-e", "--e", "-test", "--test"],
+    "unlessEveryLineMatches": ["[A-Za-z0-9_~.+-]+(?:/[A-Za-z0-9_~.+-]+)*"],
+    "unlessOutputMatches": "\\S"
+  },
+  "summarize": {
+    "head": 4,
+    "tail": 3
+  },
+  "counters": [
+    {
+      "name": "package",
+      "pattern": "\\S"
+    }
+  ]
+}

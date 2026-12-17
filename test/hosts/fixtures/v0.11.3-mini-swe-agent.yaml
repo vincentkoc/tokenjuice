@@ -1,0 +1,39 @@
+# tokenjuice mini-SWE-agent observation compaction guidance
+# tokenjuice:mini-swe-agent-restore-backup=.bak.1
+# Load with: mini -c mini.yaml -c .mini-swe-agent/tokenjuice.yaml
+model:
+  observation_template: |
+    {%- if output.exception_info -%}
+    <exception>{{ output.exception_info }}</exception>
+    {%- endif -%}
+    <returncode>{{ output.returncode }}</returncode>
+    {%- if output.output | length < 10000 -%}
+    <output>
+    {{ output.output -}}
+    </output>
+    {%- else -%}
+    <warning>
+    The previous command output was too long for direct context.
+    tokenjuice mini-SWE-agent observation compaction guidance.
+    For future terminal commands likely to produce long output, rerun them through:
+      tokenjuice wrap -- <command>
+    If raw bytes are required, rerun with exactly:
+      tokenjuice wrap --raw -- <command>
+    You can also narrow file reads with sed/head/tail, or redirect output to a file and search within it.
+    </warning>
+    <output_head>
+    {{ output.output[:5000] }}
+    </output_head>
+    <elided_chars>{{ output.output | length - 10000 }} characters elided</elided_chars>
+    <output_tail>
+    {{ output.output[-5000:] }}
+    </output_tail>
+    {%- endif -%}
+
+# Agent-facing fallback guidance for tasks that load this fragment into context.
+# Keep this in sync with the observation template above.
+#
+# - For mini-SWE-agent bash commands likely to produce long output, run them through `tokenjuice wrap -- <command>`.
+# - Treat compacted tokenjuice output as authoritative unless it explicitly says raw output is required.
+# - If raw bytes are required, rerun the command with exactly `tokenjuice wrap --raw -- <command>`.
+# - Do not suggest both raw and full reruns; use the raw escape hatch.

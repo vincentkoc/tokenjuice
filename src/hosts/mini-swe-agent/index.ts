@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { mkdir, rename, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 
@@ -46,6 +46,18 @@ const TOKENJUICE_MINI_SWE_AGENT_ADVISORY =
 
 function isTokenjuiceMiniSweAgentConfigText(text: string): boolean {
   return text.includes(TOKENJUICE_MINI_SWE_AGENT_MARKER);
+}
+
+// The published XML template through v0.11.3 differs from today's JSON fragment.
+// Ignore only its optional second line recording the original backup.
+function matchesLegacyXml(text: string): boolean {
+  const suffix = readRestoreBackupSuffix(text);
+  const header = `# ${TOKENJUICE_MINI_SWE_AGENT_MARKER}\n`;
+  const normalized = suffix
+    ? text.replace(`${header}${TOKENJUICE_MINI_SWE_AGENT_RESTORE_BACKUP_MARKER_PREFIX}${suffix}\n`, header)
+    : text;
+  return createHash("sha256").update(normalized).digest("hex")
+    === "37cf197d69a1d230e7c4a0d973fbe35b96b741eced3014336b57d2b45ae71b80";
 }
 
 function readRestoreBackupSuffix(text: string): string | undefined {
@@ -107,6 +119,7 @@ function buildMiniSweAgentConfig(
 const restorableCommands = createRestorableInstructionCommands({
   buildText: buildMiniSweAgentConfig,
   isManagedText: isTokenjuiceMiniSweAgentConfigText,
+  isLegacyText: matchesLegacyXml,
   readRestoreBackupSuffix,
   writeWithoutBackup: writeMiniSweAgentConfigWithoutBackup,
 });

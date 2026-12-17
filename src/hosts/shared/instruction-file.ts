@@ -120,14 +120,37 @@ export async function writeInstructionFile(filePath: string, text: string): Prom
 export function createRestorableInstructionCommands(config: {
   buildText: (options?: { restoreBackupSuffix?: string | undefined }) => string;
   isManagedText: (text: string) => boolean;
+  isLegacyText?: (text: string) => boolean;
   readRestoreBackupSuffix: (text: string) => string | undefined;
   writeWithoutBackup: (filePath: string, text: string) => Promise<void>;
 }) {
+  function matchesTemplate(text: string): boolean {
+    return config.isManagedText(text) && (
+      text === config.buildText({ restoreBackupSuffix: config.readRestoreBackupSuffix(text) })
+      || config.isLegacyText?.(text) === true
+    );
+  }
+
+  async function checkBackup(backupPath: string): Promise<void> {
+    const entry = await lstat(backupPath).catch(error => {
+      if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+      return undefined;
+    });
+    if (!entry?.isFile()) {
+      throw new Error(`instruction backup is missing or not a regular file: ${backupPath}`);
+    }
+    const backup = await readInstructionFile(backupPath);
+    if (!backup.exists || matchesTemplate(backup.text)) {
+      throw new Error(`cannot restore instructions from missing or generated backup: ${backupPath}`);
+    }
+  }
+
   return {
     async install(filePath: string): Promise<WriteInstructionFileResult> {
       const existing = await readInstructionFile(filePath);
-      if (existing.exists && config.isManagedText(existing.text)) {
+      if (existing.exists && matchesTemplate(existing.text)) {
         const restoreBackupSuffix = config.readRestoreBackupSuffix(existing.text);
+        if (restoreBackupSuffix) await checkBackup(filePath + restoreBackupSuffix);
         if (existing.text === config.buildText({ restoreBackupSuffix })) {
           return { filePath };
         }
@@ -149,19 +172,16 @@ export function createRestorableInstructionCommands(config: {
     },
     async uninstall(filePath: string): Promise<RemoveInstructionFileResult> {
       const existing = await readInstructionFile(filePath);
-      if (!existing.exists || !config.isManagedText(existing.text)) {
+      if (!existing.exists || !matchesTemplate(existing.text)) {
         return { filePath, removed: false };
       }
 
       const restoreBackupSuffix = config.readRestoreBackupSuffix(existing.text);
       if (restoreBackupSuffix) {
         const backupPath = `${filePath}${restoreBackupSuffix}`;
-        const backup = await readInstructionFile(backupPath);
-        if (backup.exists && !config.isManagedText(backup.text)) {
-          await rm(filePath, { force: true });
-          await rename(backupPath, filePath);
-          return { filePath, removed: true };
-        }
+        await checkBackup(backupPath);
+        await rename(backupPath, filePath);
+        return { filePath, removed: true };
       }
 
       return removeInstructionFile(filePath);

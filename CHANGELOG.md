@@ -35,6 +35,7 @@
 - Save changed Devin project hooks to the next available backup and leave earlier copies untouched.
 - Count only emitted Codex rewrites toward net character savings in the log analyzer, and report events without usable sizes separately.
 - Count and sample plain `go list` package paths. Preserve formatted, JSON and module output.
+- Keep local edits to Docker Agent, SWE-agent and mini-SWE-agent files. Restore the original through mini-SWE-agent’s XML to JSON upgrade.
 - Shorten Deno check, lint, format-check and passing test logs. Preserve test output, failures and format diffs.
 - Use the same command family in the Codex last-event snapshot and history, omitting the full shell command from both.
 - Keep Oxfmt’s check result and configuration notices. Shorten long Knip unused-file inventories while retaining counts and hints.

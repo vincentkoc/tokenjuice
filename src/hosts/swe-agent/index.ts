@@ -5,9 +5,7 @@ import { dirname, join } from "node:path";
 import { createProjectDirResolver } from "../shared/project-root.js";
 import {
   createRestorableInstructionCommands,
-  findAvailableBackupPath,
   readInstructionFile,
-  writeInstructionFile,
 } from "../shared/instruction-file.js";
 
 import {
@@ -121,35 +119,8 @@ export async function installSweAgentConfig(
   options: SweAgentConfigOptions = {},
 ): Promise<InstallSweAgentConfigResult> {
   const resolvedConfigPath = configPath ?? (await getDefaultConfigPath(options));
-  const existing = await readInstructionFile(resolvedConfigPath);
-  if (existing.exists && isTokenjuiceSweAgentConfigText(existing.text)) {
-    const restoreBackupSuffix = readRestoreBackupSuffix(existing.text);
-    if (existing.text === buildSweAgentConfig({ restoreBackupSuffix })) {
-      return { configPath: resolvedConfigPath };
-    }
-
-    const result = await writeInstructionFile(resolvedConfigPath, buildSweAgentConfig({ restoreBackupSuffix }));
-    return {
-      configPath: result.filePath,
-      ...(result.backupPath ? { backupPath: result.backupPath } : {}),
-    };
-  }
-
-  if (existing.exists) {
-    const backupPath = await findAvailableBackupPath(resolvedConfigPath);
-    await writeFile(backupPath, existing.text, { encoding: "utf8", flag: "wx" });
-    await writeSweAgentConfigWithoutBackup(
-      resolvedConfigPath,
-      buildSweAgentConfig({ restoreBackupSuffix: backupPath.slice(resolvedConfigPath.length) }),
-    );
-    return { configPath: resolvedConfigPath, backupPath };
-  }
-
-  const result = await writeInstructionFile(resolvedConfigPath, buildSweAgentConfig());
-  return {
-    configPath: result.filePath,
-    ...(result.backupPath ? { backupPath: result.backupPath } : {}),
-  };
+  const result = await restorableCommands.install(resolvedConfigPath);
+  return { configPath: result.filePath, ...(result.backupPath ? { backupPath: result.backupPath } : {}) };
 }
 
 export async function uninstallSweAgentConfig(

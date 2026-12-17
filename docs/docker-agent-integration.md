@@ -22,6 +22,10 @@ tokenjuice doctor docker-agent
 tokenjuice uninstall docker-agent
 ```
 
+Uninstall leaves local edits intact. If install replaced a custom file, uninstall
+restores it only while the generated file is unchanged. Restore a missing backup
+at the path in the error before retrying.
+
 ## behavior
 
 - The prompt file keeps Docker Agent command execution unchanged.

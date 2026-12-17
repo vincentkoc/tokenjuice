@@ -259,26 +259,20 @@ describe("JetBrains AI Assistant rules", () => {
     const home = await createTempDir();
     const rulePath = join(home, ".aiassistant", "rules", "tokenjuice.md");
     await mkdir(join(home, ".aiassistant", "rules"), { recursive: true });
-    await writeFile(
-      rulePath,
-      [
-        "<!-- tokenjuice:jetbrains-ai-rule -->",
-        "<!-- tokenjuice:jetbrains-ai-restore-backup -->",
-        "",
-        "# tokenjuice terminal output compaction",
-        "",
-        "- old generated guidance",
-      ].join("\n"),
-      "utf8",
+    await writeFile(rulePath, "# legacy custom rule\n");
+    await installJetBrainsAiRule(rulePath);
+    const legacy = (await readFile(rulePath, "utf8")).replace(
+      "<!-- tokenjuice:jetbrains-ai-restore-backup=.bak -->",
+      "<!-- tokenjuice:jetbrains-ai-restore-backup -->",
     );
-    await writeFile(`${rulePath}.bak`, "# legacy custom rule\n", "utf8");
+    await writeFile(rulePath, legacy);
 
     const result = await installJetBrainsAiRule(rulePath);
     const rule = await readFile(rulePath, "utf8");
 
     expect(result.backupPath).toBe(`${rulePath}.tokenjuice.bak`);
     await expect(readFile(`${rulePath}.bak`, "utf8")).resolves.toContain("legacy custom rule");
-    await expect(readFile(`${rulePath}.tokenjuice.bak`, "utf8")).resolves.toContain("old generated guidance");
+    await expect(readFile(`${rulePath}.tokenjuice.bak`, "utf8")).resolves.toBe(legacy);
     expect(rule).toContain("<!-- tokenjuice:jetbrains-ai-restore-backup=.bak -->");
     expect(rule).not.toContain("<!-- tokenjuice:jetbrains-ai-restore-backup -->");
   });

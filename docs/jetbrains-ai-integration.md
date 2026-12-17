@@ -18,9 +18,10 @@ there. Set `JETBRAINS_AI_PROJECT_DIR=/path/to/repo` to target a specific
 repository in scripts or tests.
 
 If the target rule file already exists, tokenjuice backs it up before replacing
-it. `tokenjuice uninstall jetbrains-ai` only removes tokenjuice-managed rule
-files; when a pre-tokenjuice backup exists, uninstall restores the backup
-recorded in the tokenjuice rule. Existing user `.bak` files are left untouched.
+it. Uninstall leaves edited rules alone and restores the recorded backup only
+when the installed rule is unchanged. New installs record a checksum for the
+backup name and contents. If the backup is missing or changed, restore it
+before retrying. Older `.bak` files are left untouched.
 
 The installed rule tells JetBrains AI Assistant to use:
 

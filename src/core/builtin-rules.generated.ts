@@ -116,6 +116,7 @@ import rule_package_composer from "../rules/package/composer.json" with { type: 
 import rule_package_dnf_install from "../rules/package/dnf-install.json" with { type: "json" };
 import rule_package_fnm from "../rules/package/fnm.json" with { type: "json" };
 import rule_package_npm_ls from "../rules/package/npm-ls.json" with { type: "json" };
+import rule_package_uv_tree from "../rules/package/uv-tree.json" with { type: "json" };
 import rule_package_yum_install from "../rules/package/yum-install.json" with { type: "json" };
 import rule_search_git_grep from "../rules/search/git-grep.json" with { type: "json" };
 import rule_search_grep from "../rules/search/grep.json" with { type: "json" };
@@ -275,6 +276,7 @@ export const BUNDLED_BUILTIN_RULES: JsonRule[] = [
   rule_package_dnf_install as JsonRule, // rules/package/dnf-install.json
   rule_package_fnm as JsonRule, // rules/package/fnm.json
   rule_package_npm_ls as JsonRule, // rules/package/npm-ls.json
+  rule_package_uv_tree as JsonRule, // rules/package/uv-tree.json
   rule_package_yum_install as JsonRule, // rules/package/yum-install.json
   rule_search_git_grep as JsonRule, // rules/search/git-grep.json
   rule_search_grep as JsonRule, // rules/search/grep.json

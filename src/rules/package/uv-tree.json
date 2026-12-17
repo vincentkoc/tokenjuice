@@ -1,0 +1,43 @@
+{
+  "id": "package/uv-tree",
+  "family": "python-task-runner",
+  "description": "Count rows in plain uv dependency trees. Keep structured output, reverse dependency queries and diagnostics intact.",
+  "match": {
+    "toolNames": ["exec"],
+    "argvPrefixes": [["uv", "tree"], ["uv", "--offline", "tree"], ["uv", "--quiet", "tree"], ["uv", "-q", "tree"]]
+  },
+  "passthrough": {
+    "unlessSuccessful": true,
+    "flags": [
+      "--format",
+      "--invert",
+      "--no-dedupe",
+      "--outdated",
+      "--show-sizes",
+      "--universal",
+      "--package",
+      "--prune",
+      "--depth",
+      "-d",
+      "--verbose",
+      "-v"
+    ],
+    "unlessOutputMatches": "^[\\w.-]+ v\\d[^\\r\\n]*\\r?\\n[├└]── ",
+    "unlessEveryLineMatches": [
+      "Using CPython \\d+\\.\\d+\\.\\d+ interpreter at: \\S+",
+      "Resolved \\d+ packages? in [\\d.]+m?s",
+      "(?:[│ ]*[├└]── )?[\\w.-]+ v\\d[\\w.+!-]*"
+    ],
+    "outputPatterns": ["[├└]── [^\\r\\n]+\\r?\\n[\\w.-]+ v\\d"]
+  },
+  "summarize": {
+    "head": 5,
+    "tail": 2
+  },
+  "counters": [
+    {
+      "name": "dependency row",
+      "pattern": "[├└]── "
+    }
+  ]
+}

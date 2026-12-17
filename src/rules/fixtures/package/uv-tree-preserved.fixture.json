@@ -1,0 +1,16 @@
+{
+  "id": "package-uv-tree-preserved",
+  "ruleId": "package/uv-tree",
+  "input": {
+    "toolName": "exec",
+    "argv": ["uv", "tree", "--frozen"],
+    "command": "uv tree --frozen",
+    "combinedText": "Using CPython 3.15.1 interpreter at: /opt/python/bin/python3\nResolved 19 packages in 36ms\nsample-project v0.0.1\n├── piece-00 v1.2.0\n├── piece-01 v1.2.1\n├── piece-02 v1.2.2\n├── piece-03 v1.2.3\n├── piece-04 v1.2.4\n├── piece-05 v1.2.5\n├── piece-06 v1.2.6\n├── piece-07 v1.2.7\nwarning: package metadata unavailable\n├── piece-08 v1.2.8\n├── piece-09 v1.2.9\n├── piece-10 v1.2.10\n├── piece-11 v1.2.11\n├── piece-12 v1.2.12\n├── piece-13 v1.2.13\n├── piece-14 v1.2.14\n├── piece-15 v1.2.15\n├── piece-16 v1.2.16\n└── piece-17 v1.2.17\n",
+    "exitCode": 0
+  },
+  "expect": {
+    "matchedReducer": "package/uv-tree",
+    "family": "python-task-runner",
+    "contains": ["piece-00", "warning: package metadata unavailable", "piece-08", "piece-17"]
+  }
+}

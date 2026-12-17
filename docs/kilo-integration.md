@@ -24,7 +24,17 @@ tokenjuice doctor kilo
 - The rule tells Kilo Code to treat compacted output as authoritative.
 - The only documented escape hatch is `tokenjuice wrap --raw -- <command>`.
 - Existing `.kilo/rules/tokenjuice.md`, `kilo.jsonc`, and `.kilo/kilo.jsonc`
-  content is backed up before install when tokenjuice needs to rewrite it.
+  content gets a numbered backup when needed. Unchanged reinstalls skip
+  both writes. New installs record which project configs they updated.
+  Uninstall restores a replaced rule and removes references only from those
+  configs. For an older, unannotated rule, it checks the active config.
+- If you edit the installed rule, uninstall leaves it and its config entry
+  alone. A changed or missing backup stops
+  removal before the config changes. If the rule is missing, review stale
+  config references manually. Tokenjuice can only identify the references
+  it added while the managed rule is present.
+- Use regular files for the rule and project configs. Install and removal
+  stop if one is a symlink.
 - `KILO_PROJECT_DIR` can override the workspace root for tests and scripted
   installs.
 

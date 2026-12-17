@@ -26,7 +26,7 @@ function installed(text: string | undefined, template: string, style: CommentSty
   return match ? { backup: { suffix: match[1]!, hash: match[2]! } } : undefined;
 }
 
-export function matchesDedicatedInstruction(text: string, template: string, style: CommentStyle): boolean {
+export function matchesDedicatedInstruction(text: string, template: string, style: CommentStyle = "markdown"): boolean {
   return installed(text, template, style) !== undefined;
 }
 
@@ -52,7 +52,16 @@ export async function installDedicatedInstruction(
     if (managed.backup) await original(filePath, managed.backup.suffix, managed.backup.hash);
     return { filePath };
   }
-  if (!file.data || (previousTemplate !== undefined && file.data.equals(Buffer.from(previousTemplate)))) {
+  if (previousTemplate && file.data) {
+    const text = file.data.toString("utf8");
+    const previous = installed(text, previousTemplate, style);
+    if (previous) {
+      if (previous.backup) await original(filePath, previous.backup.suffix, previous.backup.hash);
+      await writeSettingsFile(file, template + text.slice(previousTemplate.length));
+      return { filePath };
+    }
+  }
+  if (!file.data) {
     await writeSettingsFile(file, template);
     return { filePath };
   }
@@ -65,13 +74,20 @@ export async function installDedicatedInstruction(
   return { filePath, backupPath };
 }
 
-export async function uninstallDedicatedInstruction(filePath: string, template: string, style: CommentStyle = "markdown"): Promise<RemoveInstructionFileResult> {
+export async function uninstallDedicatedInstruction(
+  filePath: string,
+  template: string,
+  { style = "markdown", beforeRemove }: { style?: CommentStyle; beforeRemove?: () => Promise<void> } = {},
+): Promise<RemoveInstructionFileResult> {
   await rejectLink(filePath);
   const file = await readSettingsFile(filePath);
   const managed = installed(file.data?.toString("utf8"), template, style);
   if (!managed) return { filePath, removed: false };
-  if (managed.backup) {
-    await writeSettingsFile(file, await original(filePath, managed.backup.suffix, managed.backup.hash));
+  const previous = managed.backup ? await original(filePath, managed.backup.suffix, managed.backup.hash) : undefined;
+  // Leave the managed file available for a retry if removing its references fails.
+  await beforeRemove?.();
+  if (previous) {
+    await writeSettingsFile(file, previous);
   } else {
     await removeSettingsFile(file);
   }

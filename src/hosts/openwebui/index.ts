@@ -198,7 +198,7 @@ export async function uninstallOpenWebUITool(
       `refusing to remove ${resolvedToolPath}; it does not match the current tokenjuice Open WebUI tool source. Review and remove it manually, or reinstall tokenjuice openwebui first.`,
     );
   }
-  const result = await uninstallDedicatedInstruction(resolvedToolPath, template, "python");
+  const result = await uninstallDedicatedInstruction(resolvedToolPath, template, { style: "python" });
   return { toolPath: result.filePath, removed: result.removed };
 }
 

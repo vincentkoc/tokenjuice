@@ -38,7 +38,7 @@ The runtime emits `{}` (no rewrite) for any of:
   `--full` (explicit bypass)
 - malformed JSON stdin
 
-Copilot CLI 1.0.123 marks completed Bash invocations as `resultType: "success"`
+Copilot CLI 1.0.128 marks completed Bash invocations as `resultType: "success"`
 even when their shell command exits 7. Tokenjuice therefore also requires the
 host's final completion footer to prove exit 0. It removes that footer before
 counting and reducing command output, then appends it unchanged. The earlier
@@ -54,8 +54,8 @@ pnpm build
 node scripts/copilot-cli-e2e.mjs /path/to/copilot
 ```
 
-The fixture runs native **1.0.123** in baseline and installed-hook sessions, with
-a disposable home/project and a loopback Chat Completions endpoint. Custom
+The fixture runs native **1.0.128** before install, with the hook and after uninstall,
+using a disposable home/project and a loopback Chat Completions endpoint. Custom
 provider configuration plus `COPILOT_OFFLINE=true` avoids real credentials and
 GitHub model routing. Built-in MCP servers and custom instructions are disabled;
 the fixture grants tool execution and access to the Node and test CLI directories.
@@ -64,11 +64,12 @@ It captures the next model request for all 80 listing entries, an exact read,
 explicit wrapping, raw bypass and a large failed command. Installed hooks must
 run and shorten the listing to **80 matches**, excluding the native status
 footer from the count. Read, wrapped, raw and failed results must match baseline.
+After uninstall, the listing must return to its original size and content.
 All 80 failure lines, stderr, the exit-7 footer and numeric CLI exit metadata
 must survive. A disposable hook receipt records the actual input and forwarded
 hook output; direct calls with invented payloads do not establish acceptance.
 
-Copilot CLI 1.0.123 keeps leading spaces and trims trailing whitespace before
+Copilot CLI 1.0.128 keeps leading spaces and trims trailing whitespace before
 appending the completion footer. The fixture checks that behavior on the
 unhooked read, then requires the installed hook to preserve the entire native
 result. CI exercises the Linux binary. Other versions, remote providers,

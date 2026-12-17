@@ -76,6 +76,7 @@ const server = createServer(async (request, response) => {
       assert.ok(modelRequests <= cases.length + 2, "host must make progress through the fixture tools");
       // Follow the host's returned tool-call IDs rather than assuming fixture IDs survive.
       const calls = new Map();
+      const delivered = [];
       for (const message of payload.messages ?? []) {
         for (const call of message.tool_calls ?? []) {
           if (!["bash"].includes(call.function?.name)) continue;
@@ -86,9 +87,14 @@ const server = createServer(async (request, response) => {
       }
       for (const message of payload.messages ?? []) {
         if (message.role === "tool" && calls.has(message.tool_call_id)) {
-          observed.set(calls.get(message.tool_call_id), textContent(message.content));
+          const id = calls.get(message.tool_call_id);
+          delivered.push(id);
+          const value = textContent(message.content);
+          if (observed.has(id)) assert.equal(value, observed.get(id), "changed earlier result for " + id);
+          else observed.set(id, value);
         }
       }
+      assert.deepEqual(delivered, cases.slice(0, modelRequests - 1).map((item) => item.id), "host must deliver each tool result once in order");
     }
     const next = hasExecute ? cases.find((item) => !observed.has(item.id)) : undefined;
     const delta = next
@@ -155,6 +161,13 @@ function assertSameFailureOutput(actual, expected) {
   );
 }
 
+function assertBaseline(actual, baseline, phase) {
+  for (const { id } of cases) {
+    if (id === "failure") assertSameFailureOutput(actual.get(id), baseline.get(id));
+    else assert.equal(actual.get(id), baseline.get(id), phase + ": " + id);
+  }
+}
+
 try {
   await mkdir(configDir, { recursive: true });
   await mkdir(env.TMPDIR, { recursive: true });
@@ -169,13 +182,14 @@ try {
     models: [{ id: "fixture", provider: "fixture", maxPromptTokens: 128000, maxOutputTokens: 4096 }],
   }));
   const version = (await run(host, ["--version"])).stdout.split("\n")[0].trim();
-  assert.equal(version, "GitHub Copilot CLI 1.0.123.");
+  assert.equal(version, "GitHub Copilot CLI 1.0.128.");
   if (adapter === "copilot-agent") await run("git", ["init", "--quiet"]);
   const baseline = await session();
   await run(process.execPath, [cli, "install", adapter, "--local"]);
   const hooksPath = adapter === "copilot-agent" ? join(project, ".github", "hooks", "tokenjuice-agent.json")
     : join(configDir, "hooks", "tokenjuice-cli.json");
-  const hooks = JSON.parse(await readFile(hooksPath, "utf8"));
+  const originalHooks = await readFile(hooksPath, "utf8");
+  const hooks = JSON.parse(originalHooks);
   if (adapter === "copilot-cli") assert.equal(hooks.hooks.postToolUse[0].matcher, "bash");
   else assert.equal(hooks.hooks.postToolUse[0].bash, hooks.hooks.postToolUse[0].command);
   const originalCommand = hooks.hooks.postToolUse[0].command;
@@ -193,10 +207,7 @@ process.stdout.write(output);
   await writeFile(hooksPath, JSON.stringify(hooks));
   if (adapter === "copilot-agent") {
     const untrusted = await session({ trustFolder: false });
-    for (const { id } of cases) {
-      if (id === "failure") assertSameFailureOutput(untrusted.get(id), baseline.get(id));
-      else assert.equal(untrusted.get(id), baseline.get(id), "untrusted repository hooks must not execute");
-    }
+    assertBaseline(untrusted, baseline, "untrusted repository");
     await assert.rejects(readFile(receipt), { code: "ENOENT" });
   }
   const installed = await session();
@@ -223,7 +234,13 @@ process.stdout.write(output);
   const failed = baseline.get("failure");
   assert.ok(failed.includes(Array.from({ length: 80 }, (_, i) => `failure-${i}`).join("\n")));
   assert.ok(failed.includes("failure-stderr"));
-  process.stdout.write(`${JSON.stringify({ ok: true, host: "copilot-cli", adapter, version, modelRequestsPerSession: modelRequests })}\n`);
+  // Remove the disposable receipt probe before asking the CLI to remove its own hook.
+  await writeFile(hooksPath, originalHooks);
+  const removed = JSON.parse((await run(process.execPath, [cli, "uninstall", adapter, "--format", "json"])).stdout);
+  assert.equal(removed.removed, 1);
+  assertBaseline(await session(), baseline, "after uninstall");
+  const sessions = adapter === "copilot-agent" ? 4 : 3;
+  process.stdout.write(`${JSON.stringify({ ok: true, host: "copilot-cli", adapter, version, sessions, modelRequestsPerSession: modelRequests })}\n`);
 
 } finally {
   server.closeAllConnections();

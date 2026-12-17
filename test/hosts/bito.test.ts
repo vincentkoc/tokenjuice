@@ -202,6 +202,23 @@ describe("Bito guidelines", () => {
     expect(doctor.issues).toContain("tokenjuice Bito custom guidelines are not installed");
   });
 
+  it("leaves numbered backups alone when the guideline has no restore record", async () => {
+    const projectDir = await createTempDir();
+    const configPath = join(projectDir, ".bito.yaml");
+    await writeFile(configPath, "suggestion_mode: essential\n");
+    const { guidelinesPath } = await installBitoGuidelines({ projectDir });
+    // Earlier installations left a generated guideline and backups with no restore record.
+    await writeFile(guidelinesPath + ".bak", "older notes\n");
+    await writeFile(guidelinesPath + ".bak.2", "review checklist\r\n");
+
+    expect((await installBitoGuidelines({ projectDir })).guidelinesBackupPath).toBeUndefined();
+    expect((await uninstallBitoGuidelines({ projectDir })).removed).toBe(true);
+    await expect(access(guidelinesPath)).rejects.toMatchObject({ code: "ENOENT" });
+    expect(await readFile(guidelinesPath + ".bak", "utf8")).toBe("older notes\n");
+    expect(await readFile(guidelinesPath + ".bak.2", "utf8")).toBe("review checklist\r\n");
+    expect(await readFile(configPath, "utf8")).toBe("suggestion_mode: essential\n");
+  });
+
   it("preserves user-owned guideline files on uninstall", async () => {
     const home = await createTempDir();
     await mkdir(join(home, ".bito"), { recursive: true });

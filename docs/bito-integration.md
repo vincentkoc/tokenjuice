@@ -34,6 +34,14 @@ during tests or scripted installs.
   `tokenjuice wrap -- <command>` for noisy terminal commands.
 - The only documented escape hatch is `tokenjuice wrap --raw -- <command>`.
 
+## Recover a guideline from an older installation
+
+Older versions such as 0.11.3 could leave `.bito/tokenjuice.md.bak` and
+numbered copies without recording which one belonged to the installation.
+Uninstall leaves those backups in place. Compare the contents with your
+project history before copying the right file back to `.bito/tokenjuice.md`.
+The highest number alone cannot identify your original guideline.
+
 ## Current beta caveat
 
 Bito custom guidelines are review guidance, not command hooks. This integration

@@ -151,7 +151,7 @@ describe("Ona skill", () => {
     expect(skill).not.toContain("wrap --full");
   });
 
-  it("backs up an existing skill before replacing it", async () => {
+  it("restores the replaced skill and leaves edited guidance alone", async () => {
     const home = await createTempDir();
     const skillPath = join(home, ".ona", "skills", "tokenjuice", "SKILL.md");
     await installOnaSkill(skillPath, { projectDir: home });
@@ -162,6 +162,16 @@ describe("Ona skill", () => {
     expect(result.backupPath).toBe(`${skillPath}.bak`);
     await expect(readFile(`${skillPath}.bak`, "utf8")).resolves.toContain("keep me");
     await expect(readFile(skillPath, "utf8")).resolves.toContain("# tokenjuice terminal output compaction");
+
+    const managed = await readFile(skillPath, "utf8");
+    expect((await installOnaSkill(skillPath, { projectDir: home })).backupPath).toBeUndefined();
+    await writeFile(skillPath, managed + "Local addition\n", "utf8");
+    expect((await uninstallOnaSkill(skillPath, { projectDir: home })).removed).toBe(false);
+    expect(await readFile(skillPath, "utf8")).toBe(managed + "Local addition\n");
+
+    await writeFile(skillPath, managed, "utf8");
+    expect((await uninstallOnaSkill(skillPath, { projectDir: home })).removed).toBe(true);
+    expect(await readFile(skillPath, "utf8")).toBe("# custom skill\n\nkeep me\n");
   });
 
   it("reports installed and uninstalled skill health", async () => {

@@ -32,3 +32,11 @@ suggest the full-output escape hatch.
 
 This integration is guidance-only. Ona can read the skill, but the skill does
 not replace terminal command output.
+
+## Restoring a project skill
+
+If install replaces an existing `SKILL.md`, it saves a numbered backup
+when needed and records which copy belongs to the install. Reinstalling
+an unchanged skill leaves the backup alone. Uninstall restores the original
+file only when the generated skill and its backup are unchanged. It keeps
+local edits and stops if a recorded backup is missing or has changed.

@@ -36,3 +36,11 @@ Baz skills are AI Coding Guidelines input, not command hooks. This integration
 does not change Baz reviewer configuration, intercept PR comments, or rewrite
 shell output; it gives Baz a discoverable workspace skill for deciding when to
 invoke tokenjuice around noisy terminal commands.
+
+## Restoring a project skill
+
+If install replaces an existing `SKILL.md`, it saves a numbered backup
+when needed and records which copy belongs to the install. Reinstalling
+an unchanged skill leaves the backup alone. Uninstall restores the original
+file only when the generated skill and its backup are unchanged. It keeps
+local edits and stops if a recorded backup is missing or has changed.

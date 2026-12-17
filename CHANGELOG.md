@@ -70,6 +70,7 @@
 - Match exact command prefixes with `argvPrefixes` in built-in, project and user rules, including nested subcommands such as `uv run ruff check`.
 - Add beta Tuanjie Codely CLI `BeforeTool` wrapping for shell commands, with installer, diagnostics and removal support.
 - Summarize clean mypy, Pyright and basedpyright output while keeping notes, warnings and type errors intact.
+- Count dependency rows in plain `uv tree` reports. Preserve JSON, inverted trees, diagnostics and failed runs.
 - Keep mixed GitHub CLI JSON results intact when an error or unrecognized record would otherwise disappear. Preserve branch commit metadata.
 - Preserve JSON output, exception details and exit codes in mini-SWE-agent observations. Show retry guidance only when text is omitted.
 

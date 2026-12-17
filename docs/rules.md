@@ -60,6 +60,7 @@ such as `--max-capture-bytes 16777216` before `--`. This limit also applies to
 | `eza -1`, `eza --oneline` | Count simple filenames and show a sample. Decorations, extra columns and diagnostics keep the listing intact. |
 | `ruff check`, `ruff format --check`, `ty check` | Clean checks keep the verdict. Findings, diffs and JSON output stay intact. The rules also recognize `uv run` and `uvx`. |
 | `tokei --files .` | Keep the header, language counts and project total together in long tables. JSON and unfamiliar formats pass through. |
+| `uv tree` | Count dependency rows and sample long trees. Keep JSON, reverse lookups, size reports and diagnostics intact. |
 | `mypy`, `pyright`, `basedpyright` | The clean summary replaces verbose progress. Notes, warnings and errors keep the original report. |
 | `cargo tree` | Count dependency rows and show a sample of plain trees. Keep custom formats, inverted trees, feature reports, duplicate searches and diagnostics intact. |
 | `cargo build`, `cargo check`, `cargo clippy` | Clean runs end with the finished profile. Warnings and JSON messages stay intact. |

@@ -159,6 +159,7 @@ describe("rules", () => {
       "package/dnf-install",
       "package/fnm",
       "package/npm-ls",
+      "package/uv-tree",
       "package/yum-install",
       "search/git-grep",
       "search/grep",

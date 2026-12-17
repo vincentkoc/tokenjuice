@@ -21,6 +21,9 @@ tokenjuice doctor windsurf
 - The rule tells Cascade to treat compacted output as authoritative.
 - The only documented escape hatch is `tokenjuice wrap --raw -- <command>`.
 - Existing `.windsurf/rules/tokenjuice.md` content is backed up before install.
+  Uninstall restores that exact backup if the generated file is unchanged.
+  Leave the recorded backup in place. If it changes or goes missing, restore
+  it before retrying. Uninstall leaves edited or unrelated files alone.
 - `WINDSURF_PROJECT_DIR` can override the workspace root for tests and scripted
   installs.
 

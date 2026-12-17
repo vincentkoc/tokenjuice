@@ -98,7 +98,7 @@ describe("continue rules", () => {
     expect(doctor.issues).toContain("configured Continue rule file still suggests the full escape hatch");
   });
 
-  it("removes an existing rule file without requiring tokenjuice content", async () => {
+  it("leaves an unrelated rule in place on uninstall", async () => {
     const home = await createTempDir();
     const rulePath = join(home, ".continue", "rules", "tokenjuice.md");
     await mkdir(join(home, ".continue", "rules"), { recursive: true });
@@ -106,8 +106,8 @@ describe("continue rules", () => {
 
     const removed = await uninstallContinueRule(rulePath);
 
-    expect(removed.removed).toBe(true);
-    await expect(access(rulePath)).rejects.toMatchObject({ code: "ENOENT" });
+    expect(removed.removed).toBe(false);
+    await expect(readFile(rulePath, "utf8")).resolves.toBe("custom local rule\n");
   });
 
   it("uses CONTINUE_PROJECT_DIR for the default workspace rule", async () => {

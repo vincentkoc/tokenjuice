@@ -1,0 +1,64 @@
+import { createHash } from "node:crypto";
+
+import { findSafeInstructionBackupPath, type RemoveInstructionFileResult, type WriteInstructionFileResult } from "./instruction-file.js";
+import { createSymlinkGuard } from "./path-ancestors.js";
+import { readSettingsFile, removeSettingsFile, writeSettingsBackup, writeSettingsFile } from "./settings-file.js";
+
+const rejectLink = createSymlinkGuard((path) => `cannot use a symlink as a dedicated instruction file: ${path}`);
+
+function digest(data: Buffer): string {
+  return createHash("sha256").update(data).digest("hex");
+}
+
+type ManagedInstruction = { backup?: { suffix: string; hash: string } };
+
+// Only an exact generated document can own a backup. A marker in an edited
+// file is not enough to justify replacing the user's current instructions.
+function installed(text: string | undefined, template: string): ManagedInstruction | undefined {
+  if (text === template) return {};
+  if (!text?.startsWith(template)) return undefined;
+  const match = /^<!-- tokenjuice:restore (\.bak(?:\.[1-9]\d*)?) ([a-f0-9]{64}) -->\n$/u.exec(text.slice(template.length));
+  return match ? { backup: { suffix: match[1]!, hash: match[2]! } } : undefined;
+}
+
+async function original(filePath: string, suffix: string, hash: string): Promise<Buffer> {
+  const path = filePath + suffix;
+  await rejectLink(path);
+  const { data } = await readSettingsFile(path);
+  if (!data || digest(data) !== hash) {
+    throw new Error(`instruction backup is missing or changed: ${path}`);
+  }
+  return data;
+}
+
+export async function installDedicatedInstruction(filePath: string, template: string): Promise<WriteInstructionFileResult> {
+  await rejectLink(filePath);
+  const file = await readSettingsFile(filePath);
+  const managed = installed(file.data?.toString("utf8"), template);
+  if (managed) {
+    if (managed.backup) await original(filePath, managed.backup.suffix, managed.backup.hash);
+    return { filePath };
+  }
+  if (!file.data) {
+    await writeSettingsFile(file, template);
+    return { filePath };
+  }
+  const backupPath = await findSafeInstructionBackupPath(filePath);
+  await writeSettingsBackup(file, backupPath);
+  const suffix = backupPath.slice(filePath.length);
+  await writeSettingsFile(file, `${template}<!-- tokenjuice:restore ${suffix} ${digest(file.data)} -->\n`);
+  return { filePath, backupPath };
+}
+
+export async function uninstallDedicatedInstruction(filePath: string, template: string): Promise<RemoveInstructionFileResult> {
+  await rejectLink(filePath);
+  const file = await readSettingsFile(filePath);
+  const managed = installed(file.data?.toString("utf8"), template);
+  if (!managed) return { filePath, removed: false };
+  if (managed.backup) {
+    await writeSettingsFile(file, await original(filePath, managed.backup.suffix, managed.backup.hash));
+  } else {
+    await removeSettingsFile(file);
+  }
+  return { filePath, removed: true };
+}

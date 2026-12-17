@@ -1,7 +1,8 @@
 import { join } from "node:path";
 
 import { collectTokenjuiceGuidanceIssues, buildTokenjuiceGuidanceBullets } from "../shared/instruction-guidance.js";
-import { readInstructionFile, removeInstructionFile, writeInstructionFile } from "../shared/instruction-file.js";
+import { installDedicatedInstruction, uninstallDedicatedInstruction } from "../shared/dedicated-instruction.js";
+import { readInstructionFile } from "../shared/instruction-file.js";
 import {
   type PathDoctorReport,
   buildInstructionDoctorReportFields,
@@ -50,7 +51,7 @@ export async function installAiderConvention(
   options: AiderConventionOptions = {},
 ): Promise<InstallAiderConventionResult> {
   const resolvedConventionPath = conventionPath ?? getDefaultConventionPath(options);
-  const result = await writeInstructionFile(resolvedConventionPath, TOKENJUICE_AIDER_CONVENTION);
+  const result = await installDedicatedInstruction(resolvedConventionPath, TOKENJUICE_AIDER_CONVENTION);
   return {
     conventionPath: result.filePath,
     ...(result.backupPath ? { backupPath: result.backupPath } : {}),
@@ -58,7 +59,7 @@ export async function installAiderConvention(
 }
 
 export async function uninstallAiderConvention(conventionPath = getDefaultConventionPath()): Promise<UninstallAiderConventionResult> {
-  const result = await removeInstructionFile(conventionPath);
+  const result = await uninstallDedicatedInstruction(conventionPath, TOKENJUICE_AIDER_CONVENTION);
   return { conventionPath: result.filePath, removed: result.removed };
 }
 
@@ -68,7 +69,7 @@ export async function doctorAiderConvention(
 ): Promise<AiderDoctorReport> {
   const resolvedConventionPath = conventionPath ?? getDefaultConventionPath(options);
   const existing = await readInstructionFile(resolvedConventionPath);
-  if (!existing.exists) {
+  if (!existing.exists || !existing.text.includes(TOKENJUICE_AIDER_MARKER)) {
     return {
       conventionPath: resolvedConventionPath,
       ...buildInstructionDoctorReportFields({

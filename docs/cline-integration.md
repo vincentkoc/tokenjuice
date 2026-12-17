@@ -1,12 +1,16 @@
 # Cline integration
 
 `tokenjuice install cline` installs an executable `~/.cline/hooks/PreToolUse`
-script. Cline CLI 3.0.76 discovers that filename and accepts `overrideInput`
+script. Cline CLI 3.0.77 discovers that filename and accepts `overrideInput`
 from its `tool_call` hook to replace the complete `run_commands` input.
 The hook wraps each command through the shared `tokenjuice wrap` pipeline before
 execution, so compacted output reaches the next model request.
 
 ## Install
+
+Cline CLI 3.0.77 requires a trusted workspace for noninteractive runs.
+Review the project and trust it in Cline before using the hook there.
+Installing tokenjuice does not grant workspace trust.
 
 ```bash
 tokenjuice install cline
@@ -43,14 +47,16 @@ tokenjuice wrap --keep-failures -- <command>
 
 ## Native acceptance
 
-`scripts/cline-e2e.mjs <pinned-cline-binary>` runs real Cline CLI 3.0.76 against
+`scripts/cline-e2e.mjs <pinned-cline-binary>` runs real Cline CLI 3.0.77 against
 a disposable loopback OpenAI-compatible provider. No account credentials are
-needed. Baseline, ignored legacy-hook and installed-hook sessions capture the
-actual hook requests and follow-up model requests. They check an 80-file listing,
+needed. The test first checks that an untrusted folder is rejected. It sets
+`CLINE_TRUST_WORKSPACE=1` only for Cline runs in its disposable project.
+Baseline, legacy, installed and post-uninstall sessions capture the hook
+requests and follow-up model requests. They check an 80-file listing,
 exact CRLF content, explicit wrapping, raw bypass, complete exit-7 output with
 stderr, and a batch containing both compacted and raw commands. The fixture also
 checks that the hook leaves the final `submit_and_exit` call untouched, then
-verifies migration and uninstall. Linux CI runs the pinned native package.
+verifies migration and the return to baseline after uninstall. Linux CI runs the pinned native package.
 
 This qualifies the pinned CLI version. Desktop sessions, other versions, remote
 providers and interactive permission modes need separate acceptance. A healthy

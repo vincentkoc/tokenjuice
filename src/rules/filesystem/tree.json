@@ -1,0 +1,44 @@
+{
+  "id": "filesystem/tree",
+  "family": "filesystem-listing",
+  "description": "Keep the top-level entries and totals from plain directory trees. Preserve structured listings and diagnostics.",
+  "match": {
+    "toolNames": ["exec"],
+    "argv0": ["tree"]
+  },
+  "passthrough": {
+    "unlessSuccessful": true,
+    "flags": [
+      "-J",
+      "-X",
+      "-H",
+      "-f",
+      "--noreport",
+      "--version",
+      "--fromfile",
+      "--fromtabfile",
+      "--du",
+      "-s",
+      "-p",
+      "-u",
+      "-g",
+      "-D",
+      "-F",
+      "--dirsfirst",
+      "--gitignore",
+      "-P",
+      "-I",
+      "-L",
+      "-a"
+    ],
+    "unlessOutputMatches": "^\\.\\r?\\n[├└]── [\\s\\S]*\\n\\r?\\n\\d+ director(?:y|ies), \\d+ files?\\s*$",
+    "unlessEveryLineMatches": ["\\.", "[│ \\u00a0]*[├└]── [\\p{L}\\p{N}_.+~-]+", "\\d+ director(?:y|ies), \\d+ files?"]
+  },
+  "filters": {
+    "keepOnOverflow": ["^\\.$", "^[├└]── ", "^\\d+ director(?:y|ies), \\d+ files?$"]
+  },
+  "summarize": {
+    "head": 4,
+    "tail": 3
+  }
+}

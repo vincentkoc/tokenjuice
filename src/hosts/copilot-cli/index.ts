@@ -2,7 +2,7 @@ import { rm } from "node:fs/promises";
 import { dirname, isAbsolute, join, resolve } from "node:path";
 import { homedir } from "node:os";
 
-import { inspectTokenjuiceHookCommand, type HookCommandDoctorReport } from "../shared/hook-command-doctor.js";
+import { hasHomebrewTokenjuicePin, inspectTokenjuiceHookCommand, type HookCommandDoctorReport } from "../shared/hook-command-doctor.js";
 import { readPositiveIntegerEnv } from "../../core/env.js";
 import { compactCopilotResult } from "../../core/integrations/compact-copilot-result.js";
 import { shellQuote } from "../shared/hook-command.js";
@@ -299,7 +299,7 @@ export async function doctorCopilotCliHook(
   const issues: string[] = [];
   issues.push(...collectTokenjuiceHookWarnings(config, fixCommand));
   if (detectedCommand !== expectedCommand) {
-    if (detectedCommand.includes("/Cellar/")) {
+    if (hasHomebrewTokenjuicePin(detectedCommand)) {
       issues.push("configured copilot-cli hook is pinned to a versioned Homebrew Cellar path");
     } else {
       issues.push("configured copilot-cli hook command does not match the current recommended command");

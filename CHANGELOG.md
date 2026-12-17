@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Report a Homebrew pin only when a Tokenjuice launcher uses a versioned Cellar path. A Homebrew Node runtime alone no longer hides a hook command mismatch.
 - Document and verify Microsoft Copilot SDK 2.x session hooks alongside GitHub Copilot SDK 1.x.
 - Explain how to retain failed command output in the project guidance installed by `tokenjuice install agents-md`.
 - Exclude AppleDouble files and extended attributes from CLI tarballs built on macOS.

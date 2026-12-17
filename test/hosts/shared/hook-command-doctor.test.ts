@@ -1,6 +1,6 @@
 import { mkdir, mkdtemp, realpath, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, relative } from "node:path";
 
 import { afterEach, describe, expect, it } from "vitest";
 
@@ -79,6 +79,33 @@ describe("inspectTokenjuiceHookCommand", () => {
     }
   });
 
+  it("only uses bounded Tokenjuice manifests beside the packaged CLI", async () => {
+    const home = await createTempDir();
+    const bin = join(home, "dist", "cli");
+    const manifest = join(home, "package.json");
+    await mkdir(bin, { recursive: true });
+    await writeFile(join(bin, "main.js"), "");
+    await writeFile(join(bin, "other.js"), "");
+    const inspect = async (entry = "main.js") => (await inspectTokenjuiceHookCommand({
+      command: `"${process.execPath}" "${join(bin, entry)}" codex-post-tool-use`,
+      expectedPackageVersion: "0.12.0",
+    })).packageVersionMismatch;
+    expect(await inspect()).toBeUndefined();
+    for (const text of [
+      "{",
+      JSON.stringify({ name: "other", version: "0.8.5" }),
+      JSON.stringify({ name: "tokenjuice", version: 1 }),
+      JSON.stringify({ name: "tokenjuice", version: "1.2.3\nother output" }),
+      JSON.stringify({ name: "tokenjuice", version: "0.8.5", data: "x".repeat(65536) }),
+    ]) {
+      await writeFile(manifest, text);
+      expect(await inspect()).toBeUndefined();
+    }
+    await writeFile(manifest, JSON.stringify({ name: "tokenjuice", version: "0.8.5-rc.1" }));
+    expect(await inspect("other.js")).toBeUndefined();
+    expect(await inspect()).toMatchObject({ resolvedVersion: "0.8.5-rc.1" });
+  });
+
   it("reports runtime and Homebrew package-version drift without executing the hook", async () => {
     const home = await createTempDir();
     const configuredNodePath = join(home, "old", "bin", "node");
@@ -115,6 +142,13 @@ describe("inspectTokenjuiceHookCommand", () => {
       resolvedVersion: "0.7.0",
       expectedVersion: "0.8.1",
     });
+
+    const relativePath = relative(process.cwd(), launcherPath);
+    const relativeReport = await inspectTokenjuiceHookCommand({
+      command: `"${relativePath}" codex-post-tool-use`,
+      expectedPackageVersion: "0.8.1",
+    });
+    expect(relativeReport.packageVersionMismatch?.resolvedVersion).toBe("0.7.0");
   });
 
   it("distinguishes missing paths from present non-executable launchers", async () => {

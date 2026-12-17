@@ -13,7 +13,8 @@ const { Agent } = await load("@mastra/core/agent");
 const { createTool } = await load("@mastra/core/tools");
 const { createOpenAICompatible } = await load("@ai-sdk/openai-compatible");
 const { z } = await load("zod");
-const { CopilotClient, approveAll } = await load("@github/copilot-sdk");
+const github = await load("@github/copilot-sdk");
+const microsoft = await load("@microsoft/copilot-sdk");
 const { createMastraProcessor } = await import(pathToFileURL(join(dist, "hosts/mastra/index.js")).href);
 const { createCopilotSdkHooks } = await import(pathToFileURL(join(dist, "hosts/copilot-sdk/index.js")).href);
 const root = await mkdtemp(join(tmpdir(), "tokenjuice-framework-native-"));
@@ -59,6 +60,28 @@ function observed() {
   return typeof tool.content === "string" ? tool.content : tool.content.map(part => part.text ?? "").join("");
 }
 
+async function verifyCopilot(client, options) {
+  try {
+    await client.start();
+    // The SDK owns shell execution. Only this disposable fixture grants tools permission.
+    for (selected = 0; selected < commands.length; selected++) {
+      requests.length = 0;
+      const session = await client.createSession({ workingDirectory: root, ...options });
+      try {
+        await session.sendAndWait({ prompt: "run the fixture" }, 60_000);
+        const text = observed();
+        if (selected === 0) assert.ok(text.includes("80 matches") && text.length < raw.length);
+        else if (selected === 3) {
+          for (let i = 0; i < 80; i++) assert.ok(text.includes(`failure-${i}\n`));
+          assert.ok(text.includes("failure-stderr"));
+        } else if (selected === 1) assert.ok(text.includes(raw));
+        else for (let i = 0; i < 80; i++) assert.ok(text.includes(`fixtures/example-${i}.json`));
+        assert.match(text, new RegExp(`\\n<(?:shellId: \\d+ completed with exit code|exited with exit code) ${selected === 3 ? 7 : 0}>$`, "u"));
+      } finally { await session[Symbol.asyncDispose](); }
+    }
+  } finally { await client.stop(); }
+}
+
 try {
   await mkdir(join(root, "fixtures"));
   await Promise.all(Array.from({ length: 80 }, (_, i) => writeFile(join(root, "fixtures", `example-${i}.json`), "{}")));
@@ -87,29 +110,28 @@ try {
   }
   console.log("native Mastra model request contracts passed");
 
-  const client = new CopilotClient({ baseDirectory: join(root, "copilot"), workingDirectory: root,
-    env: { HOME: root, COPILOT_OFFLINE: "true", TOKENJUICE_STATS: "off", DO_NOT_TRACK: "1" } });
-  try {
-    await client.start();
-    // The SDK owns shell execution. Only this disposable fixture grants tools permission.
-    for (selected = 0; selected < commands.length; selected++) {
-      requests.length = 0;
-      const session = await client.createSession({ model: "fixture", provider: { type: "openai", baseUrl, apiKey: "fixture" },
-        workingDirectory: root, availableTools: ["bash"], onPermissionRequest: approveAll, hooks: createCopilotSdkHooks() });
-      try {
-        await session.sendAndWait({ prompt: "run the fixture" }, 60_000);
-        const text = observed();
-        if (selected === 0) assert.ok(text.includes("80 matches") && text.length < raw.length);
-        else if (selected === 3) {
-          for (let i = 0; i < 80; i++) assert.ok(text.includes(`failure-${i}\n`));
-          assert.ok(text.includes("failure-stderr"));
-        } else if (selected === 1) assert.ok(text.includes(raw));
-        else for (let i = 0; i < 80; i++) assert.ok(text.includes(`fixtures/example-${i}.json`));
-        assert.match(text, new RegExp(`\\n<(?:shellId: \\d+ completed with exit code|exited with exit code) ${selected === 3 ? 7 : 0}>$`, "u"));
-      } finally { await session[Symbol.asyncDispose](); }
-    }
-  } finally { await client.stop(); }
-  console.log("native Copilot SDK model request contracts passed");
+  const env = { HOME: root, COPILOT_OFFLINE: "true", TOKENJUICE_STATS: "off", DO_NOT_TRACK: "1" };
+  const client = new github.CopilotClient({ baseDirectory: join(root, "copilot"), workingDirectory: root, env });
+  await verifyCopilot(client, {
+    model: "fixture", provider: { type: "openai", baseUrl, apiKey: "fixture" },
+    availableTools: ["bash"], onPermissionRequest: github.approveAll, hooks: createCopilotSdkHooks(),
+  });
+  console.log("native GitHub Copilot SDK 1.x model request contracts passed");
+
+  const runtime = microsoft.RuntimeConnection.forSpawnedStdio({
+    baseDirectory: join(root, "copilot-v2"), workingDirectory: root, env,
+  });
+  const current = new microsoft.CopilotClient({ mode: "coding-agent", runtime });
+  await verifyCopilot(current, {
+    model: "loopback/fixture",
+    inference: {
+      providers: [{ name: "loopback", type: "openai", baseUrl, apiKey: "fixture", wireApi: "completions" }],
+      models: [{ id: "fixture", provider: "loopback", maxPromptTokens: 128000, maxOutputTokens: 4096 }],
+    },
+    tools: { availableTools: ["bash"] }, permissions: { onRequest: microsoft.approveAll },
+    hooks: { handlers: createCopilotSdkHooks() },
+  });
+  console.log("native Microsoft Copilot SDK 2.x model request contracts passed");
 } finally {
   server.closeAllConnections();
   await new Promise(done => server.close(done));

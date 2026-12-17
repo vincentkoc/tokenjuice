@@ -558,7 +558,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
       - name: Install pinned OMP and Bun runtime
-        run: npm install --prefix "$RUNNER_TEMP/tokenjuice-omp" --ignore-scripts --no-audit --no-fund @oven/bun-linux-x64@1.4.5 @oh-my-pi/pi-coding-agent@19.4.9
+        run: npm install --prefix "$RUNNER_TEMP/tokenjuice-omp" --ignore-scripts --no-audit --no-fund @oven/bun-linux-x64@1.4.5 @oh-my-pi/pi-coding-agent@19.7.0
       - name: Verify native OMP package lifecycle and model-visible output
         run: node scripts/omp-e2e.mjs "$RUNNER_TEMP/tokenjuice-omp/node_modules/@oven/bun-linux-x64/bin/bun" "$RUNNER_TEMP/tokenjuice-omp/node_modules/@oh-my-pi/pi-coding-agent/dist/cli.js"
 

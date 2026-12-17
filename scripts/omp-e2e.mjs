@@ -63,9 +63,16 @@ const server = createServer(async (request, response) => {
     const payload = JSON.parse(body);
     requests++;
     assert.ok(requests <= cases.length + 2, "OMP must make progress through the fixture tools");
+    const delivered = [];
     for (const message of payload.messages ?? []) {
-      if (message.role === "tool") observed.set(message.tool_call_id, message.content);
+      if (message.role !== "tool") continue;
+      delivered.push(message.tool_call_id);
+      const value = message.content;
+      if (observed.has(message.tool_call_id)) assert.deepEqual(value, observed.get(message.tool_call_id), "changed earlier result for " + message.tool_call_id);
+      else observed.set(message.tool_call_id, value);
     }
+    assert.deepEqual(delivered, cases.slice(0, requests - 1).map((item) => item.id),
+      "each Bash result must reach the next model request in order");
     const next = cases.find((item) => !observed.has(item.id));
     if (next) assert.ok(payload.tools?.some((tool) => tool.function?.name === "bash"), "OMP must expose its native bash tool");
     const delta = next ? { role: "assistant", tool_calls: [{
@@ -194,6 +201,7 @@ try {
   } } }));
   await writeFile(join(agentDir, "config.yml"), JSON.stringify({ shellMinimizer: { enabled: false } }));
   const version = (await runHost(["--version"])).stdout.trim();
+  assert.equal(version, "omp/19.7.0");
   const baseline = await session("baseline", false);
   await runHost(["plugin", "link", packageRoot]);
   assert.ok((await runHost(["plugin", "list"])).stdout.includes("tokenjuice"));

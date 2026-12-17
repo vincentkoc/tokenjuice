@@ -1,0 +1,25 @@
+{
+  "id": "filesystem/git-lfs-ls-files",
+  "family": "filesystem-inventory",
+  "description": "Count Git LFS files with local content. Keep pointer-only entries, diagnostics and machine output intact.",
+  "match": {
+    "toolNames": ["exec"],
+    "argvPrefixes": [["git", "lfs", "ls-files"], ["git-lfs", "ls-files"]]
+  },
+  "passthrough": {
+    "unlessSuccessful": true,
+    "flags": ["--json", "--debug", "-d", "--name-only", "-n", "--size", "-s"],
+    "unlessEveryLineMatches": ["[0-9a-f]{10}(?:[0-9a-f]{54})? \\* [^\\x00\\r\\n]+"],
+    "unlessOutputMatches": "^[0-9a-f]{10}"
+  },
+  "summarize": {
+    "head": 4,
+    "tail": 3
+  },
+  "counters": [
+    {
+      "name": "file",
+      "pattern": "^[0-9a-f]+ \\* "
+    }
+  ]
+}

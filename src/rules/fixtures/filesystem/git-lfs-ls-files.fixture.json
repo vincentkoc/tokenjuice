@@ -1,0 +1,16 @@
+{
+  "id": "filesystem-git-lfs-ls-files-basic",
+  "ruleId": "filesystem/git-lfs-ls-files",
+  "input": {
+    "toolName": "exec",
+    "command": "git lfs ls-files",
+    "combinedText": "aaaaaaaaa0 * clips/segment-00.wav\naaaaaaaaa1 * clips/segment-01.wav\naaaaaaaaa2 * clips/segment-02.wav\naaaaaaaaa3 * clips/segment-03.wav\naaaaaaaaa4 * clips/segment-04.wav\naaaaaaaaa5 * clips/segment-05.wav\naaaaaaaaa6 * clips/segment-06.wav\naaaaaaaaa7 * clips/segment-07.wav\naaaaaaaaa8 * clips/segment-08.wav\naaaaaaaaa9 * clips/segment-09.wav\naaaaaaaaaa * clips/segment-10.wav\naaaaaaaaab * clips/segment-11.wav\naaaaaaaaac * clips/segment-12.wav\naaaaaaaaad * clips/segment-13.wav\n",
+    "exitCode": 0
+  },
+  "expect": {
+    "matchedReducer": "filesystem/git-lfs-ls-files",
+    "family": "filesystem-inventory",
+    "contains": ["14 files", "clips/segment-00.wav", "clips/segment-13.wav"],
+    "excludes": ["clips/segment-07.wav"]
+  }
+}

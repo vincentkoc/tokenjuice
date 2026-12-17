@@ -89,6 +89,7 @@ describe("rules", () => {
       "devops/terragrunt",
       "filesystem/fd",
       "filesystem/find",
+      "filesystem/git-lfs-ls-files",
       "filesystem/git-ls-files",
       "filesystem/ls",
       "filesystem/rg-files",

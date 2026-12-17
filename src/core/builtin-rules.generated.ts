@@ -46,6 +46,7 @@ import rule_devops_terraform from "../rules/devops/terraform.json" with { type: 
 import rule_devops_terragrunt from "../rules/devops/terragrunt.json" with { type: "json" };
 import rule_filesystem_fd from "../rules/filesystem/fd.json" with { type: "json" };
 import rule_filesystem_find from "../rules/filesystem/find.json" with { type: "json" };
+import rule_filesystem_git_lfs_ls_files from "../rules/filesystem/git-lfs-ls-files.json" with { type: "json" };
 import rule_filesystem_git_ls_files from "../rules/filesystem/git-ls-files.json" with { type: "json" };
 import rule_filesystem_ls from "../rules/filesystem/ls.json" with { type: "json" };
 import rule_filesystem_rg_files from "../rules/filesystem/rg-files.json" with { type: "json" };
@@ -202,6 +203,7 @@ export const BUNDLED_BUILTIN_RULES: JsonRule[] = [
   rule_devops_terragrunt as JsonRule, // rules/devops/terragrunt.json
   rule_filesystem_fd as JsonRule, // rules/filesystem/fd.json
   rule_filesystem_find as JsonRule, // rules/filesystem/find.json
+  rule_filesystem_git_lfs_ls_files as JsonRule, // rules/filesystem/git-lfs-ls-files.json
   rule_filesystem_git_ls_files as JsonRule, // rules/filesystem/git-ls-files.json
   rule_filesystem_ls as JsonRule, // rules/filesystem/ls.json
   rule_filesystem_rg_files as JsonRule, // rules/filesystem/rg-files.json

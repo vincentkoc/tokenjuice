@@ -1,0 +1,20 @@
+{
+  "id": "filesystem-git-lfs-ls-files-preserved",
+  "ruleId": "filesystem/git-lfs-ls-files",
+  "input": {
+    "toolName": "exec",
+    "argv": ["git-lfs", "ls-files"],
+    "command": "git-lfs ls-files",
+    "combinedText": "aaaaaaaaa0 * clips/segment-00.wav\naaaaaaaaa1 * clips/segment-01.wav\naaaaaaaaa2 * clips/segment-02.wav\naaaaaaaaa3 * clips/segment-03.wav\naaaaaaaaa4 * clips/segment-04.wav\naaaaaaaaa5 * clips/segment-05.wav\naaaaaaaaa6 * clips/segment-06.wav\n0000000002 - docs/diagram.svg\naaaaaaaaa8 * clips/segment-08.wav\naaaaaaaaa9 * clips/segment-09.wav\naaaaaaaaaa * clips/segment-10.wav\naaaaaaaaab * clips/segment-11.wav\naaaaaaaaac * clips/segment-12.wav\naaaaaaaaad * clips/segment-13.wav\n",
+    "exitCode": 0
+  },
+  "expect": {
+    "matchedReducer": "filesystem/git-lfs-ls-files",
+    "family": "filesystem-inventory",
+    "contains": [
+      "aaaaaaaaa0 * clips/segment-00.wav",
+      "0000000002 - docs/diagram.svg",
+      "aaaaaaaaad * clips/segment-13.wav"
+    ]
+  }
+}

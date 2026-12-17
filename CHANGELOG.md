@@ -23,6 +23,7 @@
 - Read current Codex hook segments in the log analyzer, flag partial data and add `--hooks-only` for audits without session access.
 - Preserve earlier backups when updating standalone Codex hooks. Leave unchanged reinstalls and repeated removals alone.
 - Stop Codex hook updates if the shared renderer is missing. This prevents duplicate hooks and hooks returning after uninstall.
+- Count dependency rows in plain `cargo tree` output. Keep formatted and inverted trees intact.
 - Use Cargo’s finished profile line for clean builds, checks and Clippy runs. Preserve warnings, errors and machine-readable messages.
 - Restore OpenCode V2.5 compaction for successful foreground shell results while preserving exit status, timing, incomplete output and failures.
 - Restore the original Aider, Continue and Windsurf files on uninstall. Keep unrelated files and local edits, and skip unchanged reinstalls.

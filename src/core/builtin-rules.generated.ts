@@ -4,6 +4,7 @@ import type { JsonRule } from "../types.js";
 import rule_archive_tar from "../rules/archive/tar.json" with { type: "json" };
 import rule_archive_unzip from "../rules/archive/unzip.json" with { type: "json" };
 import rule_archive_zip from "../rules/archive/zip.json" with { type: "json" };
+import rule_build_cargo_tree from "../rules/build/cargo-tree.json" with { type: "json" };
 import rule_build_cargo from "../rules/build/cargo.json" with { type: "json" };
 import rule_build_cmake from "../rules/build/cmake.json" with { type: "json" };
 import rule_build_deno_check from "../rules/build/deno-check.json" with { type: "json" };
@@ -161,6 +162,7 @@ export const BUNDLED_BUILTIN_RULES: JsonRule[] = [
   rule_archive_tar as JsonRule, // rules/archive/tar.json
   rule_archive_unzip as JsonRule, // rules/archive/unzip.json
   rule_archive_zip as JsonRule, // rules/archive/zip.json
+  rule_build_cargo_tree as JsonRule, // rules/build/cargo-tree.json
   rule_build_cargo as JsonRule, // rules/build/cargo.json
   rule_build_cmake as JsonRule, // rules/build/cmake.json
   rule_build_deno_check as JsonRule, // rules/build/deno-check.json

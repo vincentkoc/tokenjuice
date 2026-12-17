@@ -1,0 +1,16 @@
+{
+  "id": "build-cargo-tree-basic",
+  "ruleId": "build/cargo-tree",
+  "input": {
+    "toolName": "exec",
+    "command": "cargo tree",
+    "combinedText": "demo v1.0.0\n├── module-00 v1.2.0 (proc-macro) (/workspace/module-00)\n│   [build-dependencies]\n│   └── module-01 v1.2.1\n├── module-02 v1.2.2\n├── module-03 v1.2.3\n├── module-04 v1.2.4\n├── module-05 v1.2.5\n├── module-06 v1.2.6\n[build-dependencies]\n├── module-07 v1.2.7\n├── module-08 v1.2.8\n├── module-09 v1.2.9\n├── module-10 v1.2.10\n[dev-dependencies]\n├── module-11 v1.2.11\n├── module-12 v1.2.12\n├── module-13 v1.2.13\n├── module-14 v1.2.14\n├── module-15 v1.2.15\n├── module-16 v1.2.16\n└── module-17 v1.2.17\n",
+    "exitCode": 0
+  },
+  "expect": {
+    "matchedReducer": "build/cargo-tree",
+    "family": "build-rust",
+    "contains": ["18 dependency rows", "demo v1.0.0", "module-00 v1.2.0 (proc-macro) (/workspace/module-00)", "module-17 v1.2.17", "[build-dependencies]"],
+    "excludes": ["module-09 v1.2.9"]
+  }
+}

@@ -65,8 +65,13 @@ const server = createServer(async (request, response) => {
       if (observed.has(id)) assert.equal(value, observed.get(id), "changed earlier result for " + id);
       else observed.set(id, value);
     }
-    assert.deepEqual(delivered, cases.slice(0, modelRequests - 1).map(item => item.id),
-      "each Bash result must reach the next model request in order");
+    // OmO can issue an auxiliary request without tool history after the last result.
+    const afterDelivery = modelRequests > cases.length + 1 && observed.size === cases.length
+      && !payload.messages?.some(message => message.role === "tool" || message.tool_calls?.length);
+    if (!afterDelivery) {
+      assert.deepEqual(delivered, cases.slice(0, modelRequests - 1).map(item => item.id),
+        `each Bash result must reach the next model request in order (request ${modelRequests})`);
+    }
     const next = cases.find(item => !observed.has(item.id));
     if (next) assert.ok(payload.tools?.some(tool => tool.function?.name === "bash"), "standalone OmO must expose native Bash");
     const delta = next ? { role: "assistant", tool_calls: [{ index: 0, id: next.id, type: "function",

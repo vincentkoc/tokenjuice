@@ -146,6 +146,13 @@ export function isNodeExecutablePath(value: string): boolean {
   return /(?:^|[\\/])node(?:\.exe)?$/iu.test(value);
 }
 
+export function extractWrapLauncher(argv: readonly string[]): string | undefined {
+  const separator = argv.indexOf("--");
+  const flags = separator < 0 ? argv : argv.slice(0, separator);
+  const index = flags.lastIndexOf("--wrap-launcher");
+  return index < 0 ? undefined : flags[index + 1];
+}
+
 export function extractHookCommandPaths(command: string, platform = process.platform): string[] {
   const argv = parseShellWords(command, platform);
   if (argv.length === 0) {
@@ -168,5 +175,9 @@ export function extractHookCommandPaths(command: string, platform = process.plat
     paths.add(second);
   }
 
+  const wrapLauncher = extractWrapLauncher(argv);
+  if (wrapLauncher && (wrapLauncher.includes("/") || wrapLauncher.includes("\\"))) {
+    paths.add(wrapLauncher);
+  }
   return [...paths];
 }

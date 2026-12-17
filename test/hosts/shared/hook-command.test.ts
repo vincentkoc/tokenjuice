@@ -69,6 +69,23 @@ describe("parseShellWords", () => {
 });
 
 describe("extractHookCommandPaths", () => {
+  it("checks the effective wrap launcher once and ignores passthrough arguments", () => {
+    const hook = "/current/bin/tokenjuice claude-code-pre-tool-use";
+    const wrap = "/alternate prefix/bin/tokenjuice";
+    expect(extractHookCommandPaths(`${hook} --wrap-launcher /old/bin/tokenjuice --wrap-launcher "${wrap}"`))
+      .toEqual(["/current/bin/tokenjuice", wrap]);
+    for (const args of ["--wrap-launcher /current/bin/tokenjuice", "--wrap-launcher tokenjuice", "-- --wrap-launcher /ignored"]) {
+      expect(extractHookCommandPaths(`${hook} ${args}`)).toEqual(["/current/bin/tokenjuice"]);
+    }
+  });
+
+  it("keeps a quoted Windows wrap launcher separate from the hook", () => {
+    const launcher = String.raw`C:\Tools\tokenjuice.cmd`;
+    const wrapper = String.raw`D:\Other Tools\tokenjuice.cmd`;
+    expect(extractHookCommandPaths(`"${launcher}" cursor-pre-tool-use --wrap-launcher "${wrapper}"`, "win32"))
+      .toEqual([launcher, wrapper]);
+  });
+
   it("extracts both Node and a stable tokenjuice launcher from pinned commands", () => {
     expect(
       extractHookCommandPaths(

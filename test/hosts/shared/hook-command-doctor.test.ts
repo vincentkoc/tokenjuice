@@ -31,6 +31,22 @@ describe("hasHomebrewTokenjuicePin", () => {
 });
 
 describe("inspectTokenjuiceHookCommand", () => {
+  it("requires an executable wrap launcher unless Node runs the JavaScript file", async () => {
+    const home = await createTempDir();
+    const script = join(home, "main.js");
+    const launcher = join(home, "tokenjuice");
+    await writeFile(script, "process.exit(1);\n", { mode: 0o644 });
+    await symlink(script, launcher);
+    const inspect = (wrap: string) => inspectTokenjuiceHookCommand({
+      command: `"${process.execPath}" "${launcher}" claude-code-pre-tool-use --wrap-launcher "${wrap}"`,
+    });
+    expect((await inspect(launcher)).nonExecutablePaths).toEqual([launcher]);
+    expect((await inspect(script)).nonExecutablePaths).toEqual([]);
+    const directory = join(home, "directory.js");
+    await mkdir(directory);
+    expect((await inspect(directory)).nonExecutablePaths).toEqual([directory]);
+  });
+
   it("rejects JavaScript directories and applies the permission exemption only to Node-invoked files", async () => {
     const home = await createTempDir();
     const directory = join(home, "main.js");

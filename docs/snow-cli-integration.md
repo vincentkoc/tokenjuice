@@ -45,7 +45,7 @@ pnpm verify
 pnpm verify:package
 ```
 
-The `snow-native` CI job pins `snow-ai@0.9.20` and uses isolated home/config
+The `snow-native` CI job pins `snow-ai@0.9.21` and uses isolated home/config
 paths plus a loopback chat-completions server with a dummy credential. It runs
 Snow's native `--ask` mode, discovers `terminal-execute` through `tool_search`,
 and checks actual next-model requests before installation, after installation,

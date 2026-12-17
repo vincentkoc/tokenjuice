@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { createProcessRunner } from "./e2e-process.mjs";
 
 const host = resolve(process.argv[2] ?? "");
-assert.ok(process.argv[2], "pass the snow-ai@0.9.20 bundle/cli.mjs path");
+assert.ok(process.argv[2], "pass the snow-ai@0.9.21 bundle/cli.mjs path");
 const cli = resolve(dirname(fileURLToPath(import.meta.url)), "../dist/cli/main.js");
 const root = await mkdtemp(join(tmpdir(), "tokenjuice-snow-native-"));
 const project = join(root, "project");
@@ -32,6 +32,8 @@ const cases = [
   { id: "failure", command: "find fixtures -type f; find fixtures -type f >&2; printf '\\nfailure-stderr\\n' >&2; exit 7" },
 ];
 let results = new Map();
+const expectedCalls = ["fixture-search", ...cases.map(({ id }) => "fixture-" + id)];
+let toolTurns = 0;
 let requestCount = 0;
 let serverError;
 
@@ -64,6 +66,9 @@ const server = createServer(async (request, response) => {
     // Snow also asks the basic model for metadata; only tool-enabled requests own the agent turn.
     if (!Array.isArray(payload.tools)) return reply(response, payload, { content: "fixture" }, "stop");
     const messages = payload.messages.filter((message) => message.role === "tool");
+    assert.deepEqual(messages.map((message) => message.tool_call_id), expectedCalls.slice(0, toolTurns),
+      "tool search and each shell result must arrive once in order");
+    toolTurns++;
     for (const item of cases) {
       const message = messages.find((entry) => entry.tool_call_id === `fixture-${item.id}`);
       if (!message) continue;
@@ -74,7 +79,8 @@ const server = createServer(async (request, response) => {
       assert.equal(typeof content.stdout, "string");
       assert.equal(typeof content.stderr, "string");
       assert.equal(typeof content.executedAt, "string");
-      results.set(item.id, content);
+      if (results.has(item.id)) assert.deepEqual(content, results.get(item.id), `changed earlier result for ${item.id}`);
+      else results.set(item.id, content);
     }
     let name;
     let args;
@@ -99,10 +105,11 @@ const server = createServer(async (request, response) => {
 });
 
 async function phase() {
-  results = new Map(); requestCount = 0; serverError = undefined;
+  results = new Map(); toolTurns = 0; requestCount = 0; serverError = undefined;
   const output = await run(process.execPath, [host, "--ask", "Run the disposable acceptance fixture commands."]);
   assert.ifError(serverError);
   assert.ok(output.stdout.includes("fixture complete"), "native agent must finish its tool loop");
+  assert.equal(toolTurns, expectedCalls.length + 1);
   assert.equal(results.size, cases.length, "every native next-model request must carry its tool result");
   return new Map(results);
 }
@@ -118,7 +125,7 @@ try {
   await Promise.all(Array.from({ length: 80 }, (_, index) => writeFile(join(project, "fixtures", `example-${index}.json`), "{}\n")));
   await writeFile(join(project, "exact.txt"), exact);
   await writeFile(join(bin, "tokenjuice"), `#!/bin/sh\nexec ${quote(process.execPath)} ${quote(cli)} "$@"\n`, { mode: 0o755 });
-  assert.equal((await run(process.execPath, [host, "--version"])).stdout.trim(), "0.9.20");
+  assert.equal((await run(process.execPath, [host, "--version"])).stdout.trim(), "0.9.21");
   await new Promise((ready) => server.listen(0, "127.0.0.1", ready));
   await writeFile(join(config, "config.json"), JSON.stringify({ snowcfg: {
     baseUrl: `http://127.0.0.1:${server.address().port}/v1`, apiKey: "fixture", requestMethod: "chat",
@@ -165,7 +172,7 @@ process.exit(result.status ?? 2);
   const uninstalled = await phase();
   for (const item of cases) assert.deepEqual(stable(uninstalled.get(item.id)), stable(baseline.get(item.id)), `${item.id}: uninstall must restore native delivery`);
   assert.equal((await readFile(receipts, "utf8")).trim().split("\n").length, receipt.length, "uninstalled hook must no longer execute");
-  console.log("Snow CLI 0.9.20 native discovery, exit-1 replacement, next-model results and uninstall passed");
+  console.log("Snow CLI 0.9.21 native discovery, exit-1 replacement, next-model results and uninstall passed");
 } finally {
   server.closeAllConnections();
   await new Promise((done) => server.close(done));

@@ -363,9 +363,10 @@ model reasoning quality.
 
 ### CodeBuddy session acceptance
 
-`node scripts/codebuddy-e2e.mjs /path/to/codebuddy` runs two real CLI sessions in
-an isolated home/workspace, before and after installing tokenjuice. CI pins
-`@tencent-ai/codebuddy-code@2.190.0`. A custom model in `models.json` points to a
+`node scripts/codebuddy-e2e.mjs /path/to/codebuddy` runs three real CLI sessions in
+an isolated workspace with its own home directory. The last session checks that
+uninstalling the hook restores every baseline result except the wall time. CI pins
+`@tencent-ai/codebuddy-code@2.191.3`. A custom model in `models.json` points to a
 loopback OpenAI-compatible endpoint; no account credentials are passed through.
 Telemetry, error reporting, automatic updates, and the built-in marketplace are
 disabled for the fixture.

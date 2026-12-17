@@ -72,9 +72,16 @@ const server = createServer(async (request, response) => {
     if (hasBash) {
       modelRequests++;
       assert.ok(modelRequests <= cases.length + 2, "host must make progress through the fixture tools");
+      const delivered = [];
       for (const message of payload.messages ?? []) {
-        if (message.role === "tool") observed.set(message.tool_call_id, message.content);
+        if (message.role !== "tool") continue;
+        delivered.push(message.tool_call_id);
+        const value = message.content;
+        if (observed.has(message.tool_call_id)) assert.deepEqual(value, observed.get(message.tool_call_id), "changed earlier result for " + message.tool_call_id);
+        else observed.set(message.tool_call_id, value);
       }
+      assert.deepEqual(delivered, cases.slice(0, modelRequests - 1).map((item) => item.id),
+        "each Bash result must reach the next model request in order");
     }
     const next = hasBash ? cases.find((item) => !observed.has(item.id)) : undefined;
     const delta = next
@@ -138,6 +145,7 @@ try {
     supportsToolCall: true, maxInputTokens: 128000, maxOutputTokens: 4096,
   }] }));
   const version = (await run(host, ["--version"])).stdout.trim();
+  assert.equal(version, "2.191.3");
   const baseline = await session();
   const expectedEntries = new Set(Array.from({ length: 80 }, (_, index) => `fixtures/example-${index}.json`));
   for (const id of ["listing", "raw"]) {
@@ -170,7 +178,13 @@ try {
   assert.ok(installed.get("failure").includes("failure-stderr"), "model must receive failure stderr");
   assert.match(baseline.get("failure"), /\nExit Code: 7\n/u, "native failure fixture must fail");
   assert.match(installed.get("failure"), /\nExit Code: 7\n/u, "host must preserve the shell failure status");
-  process.stdout.write(`${JSON.stringify({ ok: true, host: "codebuddy", version, modelRequestsPerSession: modelRequests, results: [...installed.keys()] }, null, 2)}\n`);
+  await run(process.execPath, [cli, "uninstall", "codebuddy"]);
+  const removed = await session();
+  for (const { id } of cases) {
+    assert.equal(withoutWallTime(removed.get(id)), withoutWallTime(baseline.get(id)),
+      `${id}: removing the hook must restore native output`);
+  }
+  process.stdout.write(`${JSON.stringify({ ok: true, host: "codebuddy", version, removal: true, modelRequestsPerSession: modelRequests, results: [...installed.keys()] }, null, 2)}\n`);
 } finally {
   server.closeAllConnections();
   await new Promise((done) => server.close(done));

@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, readdir, rm, truncate, writeFile } from "node:fs/promises";
 import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -889,7 +889,9 @@ describe("installPiExtension", () => {
     const home = await createTempDir();
     const markerPath = join(home, "reduce-json-called.txt");
     const largeOutputPath = join(home, "large-output.txt");
-    await writeFile(largeOutputPath, "x".repeat(9 * 1024 * 1024), "utf8");
+    await writeFile(largeOutputPath, "x");
+    // The reader checks the file size before reading its contents.
+    await truncate(largeOutputPath, 8 * 1024 * 1024 + 1);
     const { handlers, fakeCtx } = await installLocalTestExtension(
       home,
       `

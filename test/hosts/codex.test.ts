@@ -900,6 +900,41 @@ describe("doctorCodexHook", () => {
     expect(report.issues).toEqual(["configured Codex hook command does not match the current recommended command"]);
   });
 
+  it("warns when the expected launcher points to another installed Tokenjuice version", async () => {
+    const home = await createTempDir();
+    const hooksPath = join(home, "hooks.json");
+    const launcherPath = join(home, "bin", "tokenjuice");
+    const root = join(home, "lib", "node_modules", "tokenjuice");
+    const cli = join(root, "dist", "cli", "main.js");
+    const manifest = join(root, "package.json");
+    await mkdir(dirname(launcherPath), { recursive: true });
+    await mkdir(dirname(cli), { recursive: true });
+    await writeFile(cli, "throw new Error('do not execute');\n", { mode: 0o755 });
+    await symlink(cli, launcherPath);
+    await writeFile(manifest, JSON.stringify({ name: "tokenjuice", version: "0.0.1" }));
+    process.env.CODEX_HOME = home;
+    process.env.PATH = dirname(launcherPath);
+    await installCodexHook(hooksPath);
+
+    const report = await doctorCodexHook(hooksPath);
+    expect(report.detectedCommand).toBe(report.expectedCommand);
+    expect(report.status).toBe("warn");
+    expect(report.packageVersionMismatches).toEqual([{
+      location: "PostToolUse[0].hooks[0]",
+      launcherPath,
+      resolvedPath: await realpath(cli),
+      resolvedVersion: "0.0.1",
+      expectedVersion: PACKAGE_VERSION,
+    }]);
+    expect(report.issues).toEqual([
+      `configured Codex hook launcher resolves to tokenjuice 0.0.1, but this tokenjuice is ${PACKAGE_VERSION}`,
+    ]);
+    expect(report.fixCommand).not.toContain("brew");
+
+    await writeFile(manifest, JSON.stringify({ name: "tokenjuice", version: PACKAGE_VERSION }));
+    expect((await doctorCodexHook(hooksPath)).status).toBe("ok");
+  });
+
   it("warns when the stable launcher resolves to an older Homebrew tokenjuice version", async () => {
     const home = await createTempDir();
     const hooksPath = join(home, "hooks.json");

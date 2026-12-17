@@ -18,6 +18,7 @@ import { countTextChars, sliceTextChars, stripAnsi } from "../../core/text.js";
 import { parseShellWords } from "../shared/hook-command.js";
 import { buildTokenjuiceHookCommand, resolveCommandFromPath } from "../shared/host-command.js";
 import {
+  extractHomebrewCellarVersion,
   hasHomebrewTokenjuicePin,
   inspectTokenjuiceHookCommand,
   type HookCommandPackageVersionMismatch,
@@ -1169,9 +1170,11 @@ export async function doctorCodexHook(
     );
   }
   for (const mismatch of packageVersionMismatches) {
+    const homebrew = extractHomebrewCellarVersion(mismatch.resolvedPath);
     issues.push(
-      `configured Codex hook launcher resolves to Homebrew tokenjuice ${mismatch.resolvedVersion}, but this tokenjuice is ${mismatch.expectedVersion}`,
+      `configured Codex hook launcher resolves to ${homebrew ? "Homebrew " : ""}tokenjuice ${mismatch.resolvedVersion}, but this tokenjuice is ${mismatch.expectedVersion}`,
     );
+    if (!homebrew) continue;
     fixCommand = commandMismatch
       ? `brew upgrade tokenjuice && ${installFixCommand}`
       : "brew upgrade tokenjuice";

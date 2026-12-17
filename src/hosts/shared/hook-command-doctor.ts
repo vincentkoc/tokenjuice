@@ -1,6 +1,7 @@
 import { realpath, stat } from "node:fs/promises";
-import { isAbsolute } from "node:path";
+import { dirname, isAbsolute, join, sep } from "node:path";
 
+import { readBoundedTextFile } from "../../core/bounded-text-file.js";
 import type { InstructionDoctorReportFields, PathDoctorReport } from "./instruction-doctor.js";
 import { extractWrapLauncher } from "./hook-command.js";
 
@@ -9,7 +10,6 @@ import {
   isExecutableFile,
   type ParsedTokenjuiceHookCommand,
   parseTokenjuiceHookCommand,
-  pathExists,
 } from "./host-command.js";
 
 export type HookCommandRuntimeMismatch = {
@@ -40,9 +40,40 @@ export type HookCommandDoctorFields = InstructionDoctorReportFields & {
 
 export type HookCommandDoctorReport<PathKey extends string> = PathDoctorReport<PathKey> & Pick<HookCommandDoctorFields, "expectedCommand" | "detectedCommand">;
 
-function extractHomebrewCellarVersion(path: string): string | undefined {
+export function extractHomebrewCellarVersion(path: string): string | undefined {
   const normalized = path.replace(/\\/gu, "/");
   return normalized.match(/\/Cellar\/tokenjuice\/([^/]+)\//u)?.[1];
+}
+
+async function readTokenjuicePackageVersion(resolvedPath: string): Promise<string | undefined> {
+  if (!resolvedPath.endsWith(`${sep}dist${sep}cli${sep}main.js`) || !(await stat(resolvedPath)).isFile()) {
+    return undefined;
+  }
+  const path = join(dirname(resolvedPath), "..", "..", "package.json");
+  const text = await readBoundedTextFile(path, 64 * 1024, { regularFileOnly: true });
+  if (!text) return undefined;
+  const manifest = JSON.parse(text) as { name?: unknown; version?: unknown } | null;
+  if (manifest?.name !== "tokenjuice" || typeof manifest.version !== "string") return undefined;
+  const version = manifest.version;
+  return version.length <= 128 && /^\d+\.\d+\.\d+(?:-[a-zA-Z0-9.-]+)?(?:\+[a-zA-Z0-9.-]+)?$/u.test(version) ? version : undefined;
+}
+
+async function inspectLauncherVersion(
+  launcherPath: string | undefined,
+  expectedVersion: string | undefined,
+): Promise<HookCommandPackageVersionMismatch | undefined> {
+  if (!launcherPath || !expectedVersion) return undefined;
+  try {
+    const resolvedPath = await realpath(launcherPath);
+    const resolvedVersion = extractHomebrewCellarVersion(resolvedPath)
+      ?? (isAbsolute(launcherPath) ? await readTokenjuicePackageVersion(resolvedPath) : undefined);
+    if (resolvedVersion && resolvedVersion !== expectedVersion) {
+      return { launcherPath, resolvedPath, resolvedVersion, expectedVersion };
+    }
+  } catch {
+    // A custom launcher or an unreadable manifest cannot establish a version mismatch.
+  }
+  return undefined;
 }
 
 export function hasHomebrewTokenjuicePin(command: string): boolean {
@@ -117,23 +148,7 @@ export async function inspectTokenjuiceHookCommand(options: {
     };
   }
 
-  let packageVersionMismatch: HookCommandPackageVersionMismatch | undefined;
-  if (parsed.launcherPath && options.expectedPackageVersion && await pathExists(parsed.launcherPath)) {
-    try {
-      const resolvedPath = await realpath(parsed.launcherPath);
-      const resolvedVersion = extractHomebrewCellarVersion(resolvedPath);
-      if (resolvedVersion && resolvedVersion !== options.expectedPackageVersion) {
-        packageVersionMismatch = {
-          launcherPath: parsed.launcherPath,
-          resolvedPath,
-          resolvedVersion,
-          expectedVersion: options.expectedPackageVersion,
-        };
-      }
-    } catch {
-      // Missing and unreadable paths are reported separately.
-    }
-  }
+  const packageVersionMismatch = await inspectLauncherVersion(parsed.launcherPath, options.expectedPackageVersion);
 
   return {
     checkedPaths: parsed.checkedPaths,

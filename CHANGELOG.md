@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Warn when the configured Codex hook points to a different Tokenjuice package version, even when the launcher path still matches.
 - Check the separate `--wrap-launcher` path during hook diagnosis so a missing wrapper is visible even when the pre-tool hook can start.
 - Report a Homebrew pin only when a Tokenjuice launcher uses a versioned Cellar path. A Homebrew Node runtime alone no longer hides a hook command mismatch.
 - Document and verify Microsoft Copilot SDK 2.x session hooks alongside GitHub Copilot SDK 1.x.

@@ -32,6 +32,12 @@ If the fragment exists and Tokenjuice cannot find the renderer, it leaves both
 files alone. Restore `codex-hooks` on `PATH` and retry the command. Editing only
 `hooks.json` can cause a removed hook to return the next time the renderer runs.
 
+If the shell and hook use separate installations, check both launchers.
+`tokenjuice doctor codex` compares the running version with a resolved Homebrew
+Cellar version or the Tokenjuice package beside `dist/cli/main.js`. It does
+this without running the configured program. Update the installation the hook
+actually uses. A shell shim or custom wrapper can hide the package version.
+
 Review the installed hook through Codex's `/hooks` interface before enabling it.
 Doctor checks the installed configuration; an `ok` result does not establish that
 the native host supplies the status needed for compaction. The local debug record

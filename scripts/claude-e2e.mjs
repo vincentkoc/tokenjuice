@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 import assert from "node:assert/strict";
-import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
@@ -22,6 +22,7 @@ const env = {
   XDG_STATE_HOME: join(home, ".local", "state"),
   XDG_CACHE_HOME: join(home, ".cache"),
   TMPDIR: join(root, "tmp"),
+  CLAUDE_CODE_TMPDIR: join(root, "tmp"),
   CLAUDE_CONFIG_DIR: configDir,
   CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1",
   DISABLE_AUTOUPDATER: "1",
@@ -127,6 +128,10 @@ try {
   await new Promise((ready) => server.listen(0, "127.0.0.1", ready));
   env.ANTHROPIC_BASE_URL = `http://127.0.0.1:${server.address().port}`;
   const version = (await run(host, ["--version"])).stdout.trim();
+  assert.equal(version, "2.1.350 (Claude Code)");
+  const settingsPath = join(configDir, "settings.json");
+  const settings = { permissions: { allow: ["Bash"] }, hooks: {} };
+  await writeFile(settingsPath, JSON.stringify(settings));
   const baseline = await session();
   const expectedEntries = new Set(Array.from({ length: 80 }, (_, index) => `fixtures/example-${index}.json`));
   for (const id of ["listing", "raw"]) {
@@ -155,7 +160,14 @@ try {
   assert.deepEqual(installed.get("failure"), baseline.get("failure"), "automatic wrapping must preserve the native failed result");
   assert.ok(text(installed.get("failure").content).includes("failure-stderr"), "model must receive failure stderr");
   assert.ok(text(installed.get("failure").content).includes("Exit code 7"), "model must receive shell failure status");
-  process.stdout.write(`${JSON.stringify({ ok: true, host: "claude-code", version, modelRequestsPerSession: modelRequests, results: [...installed.keys()] }, null, 2)}\n`);
+  await run(process.execPath, [cli, "uninstall", "claude-code"]);
+  const removed = JSON.parse((await run(process.execPath, [cli, "doctor", "claude-code", "--format", "json"])).stdout);
+  assert.equal(removed.status, "disabled");
+  assert.deepEqual(JSON.parse(await readFile(settingsPath, "utf8")), settings, "uninstall must preserve custom settings");
+  const uninstalled = await session();
+  assert.deepEqual(uninstalled, baseline, "a fresh session must deliver the native results after uninstall");
+  process.stdout.write(`${JSON.stringify({ ok: true, host: "claude-code", version,
+    sessions: ["baseline", "installed", "uninstalled"], modelRequestsPerSession: modelRequests, results: [...installed.keys()] }, null, 2)}\n`);
 } finally {
   server.closeAllConnections();
   await new Promise((done) => server.close(done));

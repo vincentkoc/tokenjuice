@@ -17,7 +17,7 @@ const hostPackage = await readPackage(dirname(host));
 const pluginPackage = await readPackage(pluginDir);
 assert.equal(hostPackage.name, "openclaw");
 assert.equal(pluginPackage.name, "@openclaw/tokenjuice");
-assert.equal(hostPackage.version, "2026.12.12");
+assert.equal(hostPackage.version, "2026.12.13");
 assert.equal(pluginPackage.version, hostPackage.version);
 const root = await realpath(await mkdtemp(join(tmpdir(), "tokenjuice-openclaw-e2e-")));
 const project = join(root, "project");
@@ -65,8 +65,9 @@ const server = createServer(async (request, response) => {
     // A later request may contain a rewritten version of the same tool result.
     const previous = cases[requests - 2];
     if (previous) {
-      const reply = payload.messages.find(m => m.role === "tool" && m.tool_call_id === previous.id);
-      assert.ok(reply, `missing ${previous.id} in the next model request`);
+      const replies = payload.messages.filter(m => m.role === "tool" && m.tool_call_id === previous.id);
+      assert.equal(replies.length, 1, `expected one ${previous.id} result in the next model request`);
+      const [reply] = replies;
       assert.equal(typeof reply.content, "string");
       observed.set(previous.id, reply.content);
     }
@@ -88,7 +89,7 @@ const server = createServer(async (request, response) => {
     }
     response.end("data: [DONE]\n\n");
   } catch (error) {
-    serverError = error;
+    serverError ??= error;
     response.writeHead(400).end("invalid fixture request");
   }
 });
@@ -145,7 +146,9 @@ try {
   }
   const baseline = await session(false);
   const active = await session(true);
-  assert.equal(baseline.listing.match(/fixtures\/item-\d+\.txt/gu)?.length, 80);
+  const files = baseline.listing.match(/fixtures\/item-\d+\.txt/gu) ?? [];
+  assert.equal(files.length, 80);
+  assert.deepEqual(new Set(files), new Set(Array.from({ length: 80 }, (_, i) => `fixtures/item-${i}.txt`)));
   assert.doesNotMatch(baseline.listing, /tokenjuice compacted/u);
   assert.match(active.listing, /80 matches/u);
   assert.match(active.listing, /\[tokenjuice compacted bash output\]/u);
@@ -155,8 +158,9 @@ try {
   assert.equal(baseline.raw, baseline.listing);
   assert.match(baseline.failure, /failure-stderr[\s\S]*exited with code 7/u);
   for (const id of ["exact", "raw", "failure"]) assert.equal(active[id], baseline[id], id);
+  assert.deepEqual(await session(false), baseline, "disabling the plugin must restore all native results");
   console.log(JSON.stringify({
-    ok: true, host: hostPackage.version, plugin: pluginPackage.version, callsPerSession: requests,
+    ok: true, host: hostPackage.version, plugin: pluginPackage.version, sessions: 3, callsPerSession: requests,
     listing: [baseline.listing.length, active.listing.length], unchanged: ["exact", "raw", "failure"],
   }));
 } finally {

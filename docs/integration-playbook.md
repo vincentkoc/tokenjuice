@@ -223,17 +223,18 @@ Keep native optional dependencies installed for your platform.
   fixture=$(mktemp -d)
   trap 'rm -rf "$fixture"' EXIT
   npm install --prefix "$fixture" --ignore-scripts --include=optional --no-audit --no-fund \
-    openclaw@2026.12.12 @openclaw/tokenjuice@2026.12.12
+    openclaw@2026.12.13 @openclaw/tokenjuice@2026.12.13
   node scripts/openclaw-e2e.mjs "$fixture/node_modules/openclaw/openclaw.mjs" \
     "$fixture/node_modules/@openclaw/tokenjuice"
 )
 ```
 
 The fixture stages the published middleware with the checkout's built library
-in a disposable home. Two `openclaw agent exec` sessions use the same loopback
-model, commands and workspace. The plugin is disabled in the first session and
-enabled in the second. The next model request must contain a shorter 80-file
-listing and the same exact read, raw output and exit-7 failure as the baseline.
+in a disposable home. Three `openclaw agent exec` sessions use the same loopback
+model, commands and workspace. The first session establishes the baseline.
+With the plugin enabled, the next model request must contain a shorter 80-file
+listing and the same exact read, raw output and exit-7 failure. Disabling the
+plugin must restore all four original results.
 
 This exercises local plugin loading through `plugins.load.paths` and direct
 shell execution. Gateway installation, hosted providers and native Codex

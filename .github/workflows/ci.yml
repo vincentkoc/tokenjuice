@@ -416,7 +416,7 @@ jobs:
       - name: Build native fixture CLI
         run: pnpm build
       - name: Install pinned Snow CLI host
-        run: npm install --prefix "$RUNNER_TEMP/tokenjuice-snow" --ignore-scripts --no-audit --no-fund --omit=optional snow-ai@0.9.20
+        run: npm install --prefix "$RUNNER_TEMP/tokenjuice-snow" --ignore-scripts --no-audit --no-fund --omit=optional snow-ai@0.9.21
       - name: Verify Snow hook and model-visible results
         run: node scripts/snow-cli-e2e.mjs "$RUNNER_TEMP/tokenjuice-snow/node_modules/snow-ai/bundle/cli.mjs"
 

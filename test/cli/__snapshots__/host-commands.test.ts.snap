@@ -2028,8 +2028,7 @@ exit 0
 $ tokenjuice install bito --format json
 [stdout] {
   "configPath": "<SANDBOX>/project/.bito.yaml",
-  "guidelinesPath": "<SANDBOX>/project/.bito/tokenjuice.md",
-  "guidelinesBackupPath": "<SANDBOX>/project/.bito/tokenjuice.md.bak"
+  "guidelinesPath": "<SANDBOX>/project/.bito/tokenjuice.md"
 }
 exit 0
 

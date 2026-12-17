@@ -57,6 +57,7 @@ such as `--max-capture-bytes 16777216` before `--`. This limit also applies to
 
 | Command | What to expect |
 | --- | --- |
+| `eza -1`, `eza --oneline` | Count simple filenames and show a sample. Decorations, extra columns and diagnostics keep the listing intact. |
 | `ruff check`, `ruff format --check`, `ty check` | Clean checks keep the verdict. Findings, diffs and JSON output stay intact. The rules also recognize `uv run` and `uvx`. |
 | `tokei --files .` | Keep the header, language counts and project total together in long tables. JSON and unfamiliar formats pass through. |
 | `mypy`, `pyright`, `basedpyright` | The clean summary replaces verbose progress. Notes, warnings and errors keep the original report. |

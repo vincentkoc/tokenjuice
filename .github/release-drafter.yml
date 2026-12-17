@@ -61,58 +61,6 @@ version-resolver:
       - "other"
   default: patch
 
-autolabeler:
-  - label: "skip-changelog"
-    title:
-      - '/^chore\(release\):/i'
-  - label: "feat"
-    title:
-      - '/^feat(\(.+\))?:/i'
-  - label: "feature"
-    title:
-      - '/^feature(\(.+\))?:/i'
-  - label: "enhancement"
-    title:
-      - '/^enhancement(\(.+\))?:/i'
-  - label: "fix"
-    title:
-      - '/^fix(\(.+\))?:/i'
-  - label: "bug"
-    title:
-      - '/^bug(\(.+\))?:/i'
-  - label: "perf"
-    title:
-      - '/^perf(\(.+\))?:/i'
-  - label: "refactor"
-    title:
-      - '/^refactor(\(.+\))?:/i'
-  - label: "docs"
-    title:
-      - '/^docs(\(.+\))?:/i'
-  - label: "build"
-    title:
-      - '/^build(\(.+\))?:/i'
-  - label: "ci"
-    title:
-      - '/^ci(\(.+\))?:/i'
-  - label: "test"
-    title:
-      - '/^test(\(.+\))?:/i'
-  - label: "tests"
-    title:
-      - '/^tests(\(.+\))?:/i'
-  - label: "chore"
-    title:
-      - '/^chore(\(.+\))?:/i'
-  - label: "dep"
-    title:
-      - '/^dep(\(.+\))?:/i'
-  - label: "deps"
-    title:
-      - '/^deps(\(.+\))?:/i'
-  - label: "dependencies"
-    title:
-      - '/^dependencies(\(.+\))?:/i'
 template: |
   ## tokenjuice v$RESOLVED_VERSION
 

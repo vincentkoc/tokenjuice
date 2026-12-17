@@ -43,6 +43,13 @@ function extractHomebrewCellarVersion(path: string): string | undefined {
   return normalized.match(/\/Cellar\/tokenjuice\/([^/]+)\//u)?.[1];
 }
 
+export function hasHomebrewTokenjuicePin(command: string): boolean {
+  const { argv, launcherPath } = parseTokenjuiceHookCommand(command);
+  const wrapIndex = argv.indexOf("--wrap-launcher");
+  const wrapLauncher = wrapIndex === -1 ? undefined : argv[wrapIndex + 1];
+  return [launcherPath, wrapLauncher].some((path) => path && extractHomebrewCellarVersion(path));
+}
+
 async function pathsResolveToSameFile(left: string, right: string): Promise<boolean> {
   if (left === right) {
     return true;

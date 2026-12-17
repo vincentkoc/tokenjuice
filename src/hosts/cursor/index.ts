@@ -2,7 +2,7 @@ import { access, mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { homedir } from "node:os";
 
-import { inspectTokenjuiceHookCommand } from "../shared/hook-command-doctor.js";
+import { hasHomebrewTokenjuicePin, inspectTokenjuiceHookCommand } from "../shared/hook-command-doctor.js";
 import { loadHooksForInstall } from "../shared/hooks-json-file.js";
 
 import { extractHookCommandPaths } from "../shared/hook-command.js";
@@ -293,7 +293,7 @@ export async function doctorCursorHook(
 
   const issues: string[] = [];
   if (detectedCommand !== expectedCommand) {
-    if (detectedCommand.includes("/Cellar/")) {
+    if (hasHomebrewTokenjuicePin(detectedCommand)) {
       issues.push("configured Cursor hook is pinned to a versioned Homebrew Cellar path");
     } else {
       issues.push("configured Cursor hook command does not match the current recommended command");

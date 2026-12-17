@@ -17,7 +17,12 @@ import { classifyOnly } from "../../core/reduce.js";
 import { countTextChars, sliceTextChars, stripAnsi } from "../../core/text.js";
 import { parseShellWords } from "../shared/hook-command.js";
 import { buildTokenjuiceHookCommand, resolveCommandFromPath } from "../shared/host-command.js";
-import { inspectTokenjuiceHookCommand, type HookCommandPackageVersionMismatch, type HookCommandRuntimeMismatch } from "../shared/hook-command-doctor.js";
+import {
+  hasHomebrewTokenjuicePin,
+  inspectTokenjuiceHookCommand,
+  type HookCommandPackageVersionMismatch,
+  type HookCommandRuntimeMismatch,
+} from "../shared/hook-command-doctor.js";
 
 import type { ToolExecutionInput } from "../../types.js";
 
@@ -1146,7 +1151,7 @@ export async function doctorCodexHook(
     );
   }
   if (commandMismatch) {
-    if (detectedCommands.some((entry) => entry.command.includes("/Cellar/"))) {
+    if (detectedCommands.some((entry) => entry.command !== expectedCommand && hasHomebrewTokenjuicePin(entry.command))) {
       issues.push("configured Codex hook is pinned to a versioned Homebrew Cellar path");
     } else {
       issues.push("configured Codex hook command does not match the current recommended command");

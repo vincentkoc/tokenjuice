@@ -2,7 +2,7 @@ import { join } from "node:path";
 import { homedir } from "node:os";
 
 import { pruneHookGroups, readJsonHooksConfig } from "../shared/hooks-json-file.js";
-import { inspectTokenjuiceHookCommand } from "../shared/hook-command-doctor.js";
+import { hasHomebrewTokenjuicePin, inspectTokenjuiceHookCommand } from "../shared/hook-command-doctor.js";
 import { readSettingsFile, writeSettingsFile } from "../shared/settings-file.js";
 import {
   buildWrapLauncherHookCommand,
@@ -324,7 +324,7 @@ export async function doctorClaudeCodeHook(
     );
   }
   if (detectedCommand !== expectedCommand) {
-    if (detectedCommand.includes("/Cellar/")) {
+    if (hasHomebrewTokenjuicePin(detectedCommand)) {
       issues.push("configured Claude Code hook is pinned to a versioned Homebrew Cellar path");
     } else {
       issues.push("configured Claude Code hook command does not match the current recommended command");

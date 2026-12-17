@@ -2,7 +2,7 @@ import { join } from "node:path";
 import { homedir } from "node:os";
 
 import { pruneHookGroups, readJsonHooksConfig } from "../shared/hooks-json-file.js";
-import { inspectTokenjuiceHookCommand } from "../shared/hook-command-doctor.js";
+import { hasHomebrewTokenjuicePin, inspectTokenjuiceHookCommand } from "../shared/hook-command-doctor.js";
 
 import { extractHookCommandPaths } from "../shared/hook-command.js";
 import { readSettingsFile, writeChangedSettingsFile, writeSettingsFile } from "../shared/settings-file.js";
@@ -318,7 +318,7 @@ export async function doctorCodeBuddyHook(
 
   const issues: string[] = [];
   if (detectedCommand !== expectedCommand) {
-    if (detectedCommand.includes("/Cellar/")) {
+    if (hasHomebrewTokenjuicePin(detectedCommand)) {
       issues.push("configured CodeBuddy hook is pinned to a versioned Homebrew Cellar path");
     } else {
       issues.push("configured CodeBuddy hook command does not match the current recommended command");

@@ -2,7 +2,7 @@ import { mkdir, readFile, rename, rm } from "node:fs/promises";
 import { dirname, isAbsolute, join, resolve } from "node:path";
 import { homedir } from "node:os";
 
-import { inspectTokenjuiceHookCommand, type HookCommandDoctorReport } from "../shared/hook-command-doctor.js";
+import { hasHomebrewTokenjuicePin, inspectTokenjuiceHookCommand, type HookCommandDoctorReport } from "../shared/hook-command-doctor.js";
 import { pathExists } from "../shared/host-command.js";
 import { shellQuote } from "../shared/hook-command.js";
 import {
@@ -341,7 +341,7 @@ export async function doctorVscodeCopilotHook(
 
   const issues: string[] = [];
   if (detectedCommand !== expectedCommand) {
-    if (detectedCommand.includes("/Cellar/")) {
+    if (hasHomebrewTokenjuicePin(detectedCommand)) {
       issues.push("configured vscode-copilot hook is pinned to a versioned Homebrew Cellar path");
     } else {
       issues.push("configured vscode-copilot hook command does not match the current recommended command");

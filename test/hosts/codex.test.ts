@@ -875,6 +875,31 @@ describe("doctorCodexHook", () => {
     expect(missingLauncherReport.missingPaths).toContain(launcherPath);
   });
 
+  it("reports a launcher mismatch when only the Node runtime lives in the Homebrew Cellar", async () => {
+    const home = await createTempDir();
+    const hooksPath = join(home, "hooks.json");
+    const nodePath = join(home, "Cellar", "node", "26.0.0", "bin", "node");
+    const installed = join(home, "installed", "tokenjuice");
+    const current = join(home, "current", "tokenjuice");
+    const script = join(home, "main.js");
+    await mkdir(dirname(nodePath), { recursive: true });
+    await writeFile(nodePath, "#!/bin/sh\nexit 0\n", { mode: 0o755 });
+    await writeFile(script, "", { mode: 0o755 });
+    for (const launcher of [installed, current]) {
+      await mkdir(dirname(launcher));
+      await symlink(script, launcher);
+    }
+    process.env.CODEX_HOME = home;
+    process.env.PATH = dirname(installed);
+    await installCodexHook(hooksPath, { nodePath });
+    process.env.PATH = dirname(current);
+    const report = await doctorCodexHook(hooksPath, { nodePath });
+
+    expect(report.status).toBe("warn");
+    expect(report.runtimeMismatches).toEqual([]);
+    expect(report.issues).toEqual(["configured Codex hook command does not match the current recommended command"]);
+  });
+
   it("warns when the stable launcher resolves to an older Homebrew tokenjuice version", async () => {
     const home = await createTempDir();
     const hooksPath = join(home, "hooks.json");

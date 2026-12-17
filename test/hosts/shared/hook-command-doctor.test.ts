@@ -4,7 +4,7 @@ import { join } from "node:path";
 
 import { afterEach, describe, expect, it } from "vitest";
 
-import { inspectTokenjuiceHookCommand } from "../../../src/hosts/shared/hook-command-doctor.js";
+import { hasHomebrewTokenjuicePin, inspectTokenjuiceHookCommand } from "../../../src/hosts/shared/hook-command-doctor.js";
 
 const tempDirs: string[] = [];
 
@@ -17,6 +17,18 @@ async function createTempDir(): Promise<string> {
   tempDirs.push(dir);
   return dir;
 }
+
+describe("hasHomebrewTokenjuicePin", () => {
+  it("checks the configured launcher and the explicit wrap launcher", () => {
+    const main = "'/example tools/Cellar/tokenjuice/0.8.5/libexec/dist/cli/main.js'";
+    const node = "/opt/homebrew/Cellar/node/26.0.0/bin/node";
+    const stable = "/opt/homebrew/bin/tokenjuice";
+    expect(hasHomebrewTokenjuicePin(`${node} ${main} codex-post-tool-use`)).toBe(true);
+    expect(hasHomebrewTokenjuicePin(`${stable} claude-code-pre-tool-use --wrap-launcher ${main}`)).toBe(true);
+    expect(hasHomebrewTokenjuicePin(`${node} ${stable} codex-post-tool-use`)).toBe(false);
+    expect(hasHomebrewTokenjuicePin(`${stable} other --label ${main}`)).toBe(false);
+  });
+});
 
 describe("inspectTokenjuiceHookCommand", () => {
   it("rejects JavaScript directories and applies the permission exemption only to Node-invoked files", async () => {

@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { lstat, mkdir, readFile, realpath, rename, rm, writeFile } from "node:fs/promises";
+import { lstat, mkdir, readFile, realpath, rename, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 
 import {
@@ -374,15 +374,10 @@ function addPromptSourceToAgents(config: AetherSettings): {
 
 function removePromptSourceFromAgents(
   config: AetherSettings,
-  refsAdded: AetherSettingsRefsAdded | undefined,
-  { removeAll }: { removeAll?: boolean } = {},
+  refsAdded: AetherSettingsRefsAdded,
 ): number {
-  if (!refsAdded && !removeAll) {
-    return 0;
-  }
-
   let removed = 0;
-  if (Array.isArray(config.prompts) && (removeAll || refsAdded?.topLevel)) {
+  if (Array.isArray(config.prompts) && refsAdded.topLevel) {
     config.prompts = config.prompts.filter((prompt) => {
       const shouldRemove = prompt === TOKENJUICE_AETHER_PROMPT_SOURCE;
       if (shouldRemove) {
@@ -396,7 +391,7 @@ function removePromptSourceFromAgents(
   }
 
   const removableAgentSignatures = new Map<string, number>();
-  for (const signature of refsAdded?.agents ?? []) {
+  for (const signature of refsAdded.agents) {
     removableAgentSignatures.set(signature, (removableAgentSignatures.get(signature) ?? 0) + 1);
   }
 
@@ -404,14 +399,12 @@ function removePromptSourceFromAgents(
     if (!isRecord(agent) || !Array.isArray(agent.prompts)) {
       return agent;
     }
-    if (!removeAll) {
-      const signature = agentOwnershipSignature(agent);
-      const remainingMatches = removableAgentSignatures.get(signature) ?? 0;
-      if (remainingMatches <= 0) {
-        return agent;
-      }
-      removableAgentSignatures.set(signature, remainingMatches - 1);
+    const signature = agentOwnershipSignature(agent);
+    const remainingMatches = removableAgentSignatures.get(signature) ?? 0;
+    if (remainingMatches <= 0) {
+      return agent;
     }
+    removableAgentSignatures.set(signature, remainingMatches - 1);
     const prompts = agent.prompts.filter((prompt) => {
       const shouldRemove = prompt === TOKENJUICE_AETHER_PROMPT_SOURCE;
       if (shouldRemove) {
@@ -453,9 +446,11 @@ async function backupAetherFile(filePath: string, text: string): Promise<string>
 function buildAetherPrompt(
   {
     restoreBackupSuffix,
+    backupDigest,
     settingsRefsAdded = emptySettingsRefsAdded(),
   }: {
     restoreBackupSuffix?: string | undefined;
+    backupDigest?: string | undefined;
     settingsRefsAdded?: AetherSettingsRefsAdded | undefined;
   } = {},
 ): string {
@@ -463,6 +458,7 @@ function buildAetherPrompt(
     ...(restoreBackupSuffix
       ? [`${TOKENJUICE_AETHER_RESTORE_BACKUP_MARKER_PREFIX}${restoreBackupSuffix} -->`, ""]
       : []),
+    ...(backupDigest ? [`<!-- tokenjuice:aether-backup-sha256=${backupDigest} -->`, ""] : []),
     `${TOKENJUICE_AETHER_SETTINGS_REFS_MARKER_PREFIX}${serializeSettingsRefsAdded(settingsRefsAdded)} -->`,
     "",
     `# ${TOKENJUICE_AETHER_MARKER}`,
@@ -477,6 +473,39 @@ function buildAetherPrompt(
   ].join("\n");
 }
 
+function readGeneratedPrompt(text: string) {
+  const settingsRefsAdded = readSettingsRefsAdded(text);
+  if (!settingsRefsAdded) return undefined;
+  const restoreBackupSuffix = readRestoreBackupSuffix(text);
+  const backupDigest = text.match(/^<!-- tokenjuice:aether-backup-sha256=([a-f0-9]{64}) -->$/mu)?.[1];
+  if (backupDigest && !restoreBackupSuffix) return undefined;
+  const prompt = { restoreBackupSuffix, settingsRefsAdded, backupDigest };
+  return text === buildAetherPrompt(prompt) ? prompt : undefined;
+}
+
+function promptBackupDigest(suffix: string, text: string): string {
+  return createHash("sha256").update(suffix).update("\0").update(text).digest("hex");
+}
+
+async function checkPromptBackup(promptPath: string, suffix: string, digest?: string): Promise<void> {
+  const backupPath = promptPath + suffix;
+  await rejectAetherPathSymlink(backupPath);
+  const entry = await lstat(backupPath).catch(error => {
+    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+    return undefined;
+  });
+  if (!entry?.isFile()) {
+    throw new Error(`Aether prompt backup is missing or not a regular file: ${backupPath}`);
+  }
+  const backup = await readInstructionFile(backupPath);
+  if (!backup.exists || readGeneratedPrompt(backup.text)) {
+    throw new Error(`cannot restore Aether prompt from missing or generated backup: ${backupPath}`);
+  }
+  if (digest && digest !== promptBackupDigest(suffix, backup.text)) {
+    throw new Error(`Aether prompt backup does not match the installation: ${backupPath}`);
+  }
+}
+
 export async function installAetherPrompt(
   promptPath?: string,
   options: AetherPromptOptions = {},
@@ -485,6 +514,12 @@ export async function installAetherPrompt(
   await rejectInstallSidecarSymlinks(resolvedPromptPath);
   await rejectInstallSidecarSymlinks(settingsPath);
   const settings = await readRequiredAetherSettings(settingsPath);
+  const existingPrompt = await readInstructionFile(resolvedPromptPath);
+  const managed = existingPrompt.exists ? readGeneratedPrompt(existingPrompt.text) : undefined;
+  if (managed?.restoreBackupSuffix) {
+    await checkPromptBackup(resolvedPromptPath, managed.restoreBackupSuffix, managed.backupDigest);
+  }
+
   const beforeConfig = JSON.stringify(settings.config);
   const { agentsUpdated, refsAdded } = addPromptSourceToAgents(settings.config);
   const settingsChanged = beforeConfig !== JSON.stringify(settings.config);
@@ -493,22 +528,22 @@ export async function installAetherPrompt(
     settingsBackupPath = await backupAetherFile(settingsPath, settings.text);
   }
 
-  const existingPrompt = await readInstructionFile(resolvedPromptPath);
   let promptBackupPath: string | undefined;
-  if (existingPrompt.exists && isTokenjuiceAetherPromptText(existingPrompt.text)) {
-    const restoreBackupSuffix = readRestoreBackupSuffix(existingPrompt.text);
-    const settingsRefsAdded = mergeSettingsRefsAdded(readSettingsRefsAdded(existingPrompt.text) ?? emptySettingsRefsAdded(), refsAdded);
-    const nextPrompt = buildAetherPrompt({ restoreBackupSuffix, settingsRefsAdded });
+  if (managed) {
+    const settingsRefsAdded = mergeSettingsRefsAdded(managed.settingsRefsAdded, refsAdded);
+    const nextPrompt = buildAetherPrompt({ ...managed, settingsRefsAdded });
     if (existingPrompt.text !== nextPrompt) {
       const promptResult = await writeInstructionFile(resolvedPromptPath, nextPrompt);
       promptBackupPath = promptResult.backupPath;
     }
   } else if (existingPrompt.exists) {
     promptBackupPath = await backupAetherFile(resolvedPromptPath, existingPrompt.text);
+    const restoreBackupSuffix = promptBackupPath.slice(resolvedPromptPath.length);
     await writeTextFileWithoutBackup(
       resolvedPromptPath,
       buildAetherPrompt({
-        restoreBackupSuffix: promptBackupPath.slice(resolvedPromptPath.length),
+        restoreBackupSuffix,
+        backupDigest: promptBackupDigest(restoreBackupSuffix, existingPrompt.text),
         settingsRefsAdded: refsAdded,
       }),
     );
@@ -536,37 +571,24 @@ export async function uninstallAetherPrompt(
   await rejectInstallSidecarSymlinks(settingsPath);
   const settings = await readAetherSettings(settingsPath);
   const existingPrompt = await readInstructionFile(resolvedPromptPath);
-  const isTokenjuicePrompt = existingPrompt.exists && isTokenjuiceAetherPromptText(existingPrompt.text);
-  const restoreBackupSuffix = existingPrompt.exists && isTokenjuiceAetherPromptText(existingPrompt.text)
-    ? readRestoreBackupSuffix(existingPrompt.text)
-    : undefined;
-  if (restoreBackupSuffix) {
-    await rejectAetherPathSymlink(`${resolvedPromptPath}${restoreBackupSuffix}`);
+  const managed = existingPrompt.exists ? readGeneratedPrompt(existingPrompt.text) : undefined;
+  if (!managed) {
+    return { promptPath: resolvedPromptPath, settingsPath, removed: false, promptsRemoved: 0 };
   }
-
-  const settingsRefsAdded = isTokenjuicePrompt ? readSettingsRefsAdded(existingPrompt.text) : undefined;
-  const removeLegacySettingsRefs = isTokenjuicePrompt && !settingsRefsAdded && !restoreBackupSuffix;
-  const promptsRemoved = settings.exists
-    ? removePromptSourceFromAgents(settings.config, settingsRefsAdded, { removeAll: removeLegacySettingsRefs })
-    : 0;
+  const { restoreBackupSuffix, settingsRefsAdded, backupDigest } = managed;
+  if (restoreBackupSuffix) {
+    await checkPromptBackup(resolvedPromptPath, restoreBackupSuffix, backupDigest);
+  }
+  const promptsRemoved = settings.exists ? removePromptSourceFromAgents(settings.config, settingsRefsAdded) : 0;
   if (promptsRemoved > 0) {
     await writeAetherSettings(settingsPath, settings.config);
   }
-  if (!isTokenjuicePrompt) {
-    return { promptPath: resolvedPromptPath, settingsPath, removed: false, promptsRemoved };
+  if (restoreBackupSuffix) {
+    await rename(resolvedPromptPath + restoreBackupSuffix, resolvedPromptPath);
+    return { promptPath: resolvedPromptPath, settingsPath, removed: true, promptsRemoved };
   }
 
   const settingsStillLoadPrompt = settings.exists && settingsLoadsPromptSource(settings.config);
-  if (restoreBackupSuffix) {
-    const backupPath = `${resolvedPromptPath}${restoreBackupSuffix}`;
-    const backup = await readInstructionFile(backupPath);
-    if (backup.exists && !isTokenjuiceAetherPromptText(backup.text)) {
-      await rm(resolvedPromptPath, { force: true });
-      await rename(backupPath, resolvedPromptPath);
-      return { promptPath: resolvedPromptPath, settingsPath, removed: true, promptsRemoved };
-    }
-  }
-
   if (settingsStillLoadPrompt) {
     return { promptPath: resolvedPromptPath, settingsPath, removed: false, promptsRemoved };
   }

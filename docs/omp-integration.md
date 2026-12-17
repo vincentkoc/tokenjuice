@@ -79,7 +79,7 @@ pnpm build
 node scripts/omp-e2e.mjs /path/to/bun /path/to/omp/dist/cli.js
 ```
 
-The fixture uses OMP 19.4.9 and Bun 1.4.5, isolated HOME/agent configuration
+The fixture uses OMP 19.7.0 and Bun 1.4.5, isolated HOME/agent configuration
 and a loopback OpenAI-compatible model endpoint. It exercises the real plugin
 manager's link, list, doctor, disable, enable and uninstall operations. Five fresh
 sessions compare baseline, installed, disabled, re-enabled and uninstalled states.

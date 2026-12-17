@@ -18,8 +18,9 @@ override: nanobot itself does not read this variable. The library accepts
 and does not infer the active workspace of a running process.
 
 Installation is idempotent. A custom skill at this path is backed up and restored
-on uninstall. Symlinked skills or workspace directories are rejected. Other
-skills and nanobot configuration are preserved.
+on uninstall if the installed skill is unchanged. Uninstall keeps local edits
+and stops if the recorded backup is missing. Symlinked skills or workspace
+directories are rejected. Other skills and nanobot configuration are preserved.
 
 The skill asks nanobot to invoke `tokenjuice wrap -- <command>` for noisy shell
 commands. It also explains `--keep-failures` and `--raw`. The model chooses

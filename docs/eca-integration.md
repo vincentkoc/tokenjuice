@@ -29,7 +29,8 @@ directory during tests or scripted installs.
 - The skill tells ECA to treat compacted output as authoritative.
 - The only documented escape hatch is `tokenjuice wrap --raw -- <command>`.
 - Existing ECA skill content is backed up without clobbering older backups;
-  uninstall restores that exact pre-existing file when possible.
+  uninstall restores it only if the installed skill is unchanged. It keeps
+  local edits and stops if the recorded backup is missing.
 
 ## Current beta caveat
 

@@ -1,10 +1,9 @@
-import { rename, rm, writeFile } from "node:fs/promises";
+import { rename, writeFile } from "node:fs/promises";
 
 import {
   findAvailableBackupPath,
   readInstructionFile,
   removeInstructionFile,
-  writeInstructionFile,
   writeTextFileWithoutBackup,
   type RemoveInstructionFileResult,
   type WriteInstructionFileResult,
@@ -19,20 +18,17 @@ type RestorableSkillConfig = {
 };
 
 export function createRestorableSkillCommands(config: RestorableSkillConfig) {
+  function isGenerated(text: string): boolean {
+    return config.isManagedText(text)
+      && text === config.buildSkill({ restoreBackupSuffix: config.readRestoreBackupSuffix(text) });
+  }
+
   return {
     async install(skillPath: string): Promise<WriteInstructionFileResult<"skillPath">> {
       await config.rejectInstallSidecarSymlinks(skillPath);
       const existing = await readInstructionFile(skillPath);
-      if (existing.exists && config.isManagedText(existing.text)) {
-        const nextSkill = config.buildSkill({ restoreBackupSuffix: config.readRestoreBackupSuffix(existing.text) });
-        if (existing.text === nextSkill) {
-          return { skillPath };
-        }
-        const result = await writeInstructionFile(skillPath, nextSkill);
-        return {
-          skillPath: result.filePath,
-          ...(result.backupPath ? { backupPath: result.backupPath } : {}),
-        };
+      if (existing.exists && isGenerated(existing.text)) {
+        return { skillPath };
       }
 
       if (existing.exists) {
@@ -54,15 +50,18 @@ export function createRestorableSkillCommands(config: RestorableSkillConfig) {
         return { skillPath, removed: false };
       }
       const restoreBackupSuffix = config.readRestoreBackupSuffix(existing.text);
-      if (restoreBackupSuffix) {
-        const backupPath = `${skillPath}${restoreBackupSuffix}`;
-        await config.rejectSkillSymlink(backupPath);
+      const backupPath = restoreBackupSuffix && skillPath + restoreBackupSuffix;
+      if (backupPath) await config.rejectSkillSymlink(backupPath);
+      if (!isGenerated(existing.text)) {
+        return { skillPath, removed: false };
+      }
+      if (backupPath) {
         const backup = await readInstructionFile(backupPath);
-        if (backup.exists && !config.isManagedText(backup.text)) {
-          await rm(skillPath, { force: true });
-          await rename(backupPath, skillPath);
-          return { skillPath, removed: true };
+        if (!backup.exists || isGenerated(backup.text)) {
+          throw new Error(`cannot restore skill from missing or generated backup: ${backupPath}`);
         }
+        await rename(backupPath, skillPath);
+        return { skillPath, removed: true };
       }
       const result = await removeInstructionFile(skillPath);
       return { skillPath: result.filePath, removed: result.removed };

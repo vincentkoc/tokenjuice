@@ -502,7 +502,7 @@ jobs:
       - run: pnpm build
       - name: Install pinned framework runtimes
         run: |
-          npm install --prefix "$RUNNER_TEMP/tokenjuice-frameworks" --ignore-scripts --no-audit --no-fund @github/copilot-sdk@1.0.34 @mastra/core@1.87.0 @ai-sdk/openai-compatible@3.0.102
+          npm install --prefix "$RUNNER_TEMP/tokenjuice-frameworks" --ignore-scripts --no-audit --no-fund @github/copilot-sdk@1.0.34 @mastra/core@1.89.0 @ai-sdk/openai-compatible@3.0.107
           python -m venv "$RUNNER_TEMP/tokenjuice-python"
           "$RUNNER_TEMP/tokenjuice-python/bin/pip" install build==1.6.1 twine==7.0.0
           "$RUNNER_TEMP/tokenjuice-python/bin/python" -m build dist/python --outdir "$RUNNER_TEMP/tokenjuice-python-dist"

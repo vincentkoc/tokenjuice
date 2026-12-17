@@ -2,7 +2,8 @@ import { join, resolve } from "node:path";
 
 import { findGitRoot } from "../shared/project-root.js";
 
-import { collectGuidanceIssues, readInstructionFile, removeInstructionFile, writeInstructionFile } from "../shared/instruction-file.js";
+import { installDedicatedInstruction, matchesDedicatedInstruction, uninstallDedicatedInstruction } from "../shared/dedicated-instruction.js";
+import { collectGuidanceIssues, readInstructionFile } from "../shared/instruction-file.js";
 import {
   type InstructionDoctorReportFields,
   buildInstructionDoctorReportFields,
@@ -114,7 +115,7 @@ const TOKENJUICE_OPENWEBUI_TOOL = [
   "        tokenjuice_bin = shutil.which(self.valves.tokenjuice_bin) or self.valves.tokenjuice_bin",
   "        request = {",
   "            \"input\": {",
-  "                \"toolName\": \"openwebui-tool\",",
+  "                \"toolName\": \"exec\",",
   "                \"command\": command.strip(),",
   "                \"combinedText\": output,",
   "                \"exitCode\": int(exit_code),",
@@ -163,12 +164,19 @@ const TOKENJUICE_OPENWEBUI_TOOL = [
   "",
 ].join("\n");
 
+// Versions through 0.11.3 exported the same tool with a name that skipped
+// terminal rules. Only the exact former export qualifies for migration.
+const PREVIOUS_OPENWEBUI_TOOL = TOKENJUICE_OPENWEBUI_TOOL.replace('"toolName": "exec"', '"toolName": "openwebui-tool"');
+
 export async function installOpenWebUITool(
   toolPath?: string,
   options: OpenWebUIToolOptions = {},
 ): Promise<InstallOpenWebUIToolResult> {
   const resolvedToolPath = toolPath ?? await getDefaultToolPath(options);
-  const result = await writeInstructionFile(resolvedToolPath, TOKENJUICE_OPENWEBUI_TOOL);
+  const result = await installDedicatedInstruction(resolvedToolPath, TOKENJUICE_OPENWEBUI_TOOL, {
+    style: "python",
+    previousTemplate: PREVIOUS_OPENWEBUI_TOOL,
+  });
   return {
     toolPath: result.filePath,
     ...(result.backupPath ? { backupPath: result.backupPath } : {}),
@@ -184,12 +192,13 @@ export async function uninstallOpenWebUITool(
   if (!existing.exists) {
     return { toolPath: resolvedToolPath, removed: false };
   }
-  if (existing.text !== TOKENJUICE_OPENWEBUI_TOOL) {
+  const template = existing.text === PREVIOUS_OPENWEBUI_TOOL ? PREVIOUS_OPENWEBUI_TOOL : TOKENJUICE_OPENWEBUI_TOOL;
+  if (!matchesDedicatedInstruction(existing.text, template, "python")) {
     throw new Error(
       `refusing to remove ${resolvedToolPath}; it does not match the current tokenjuice Open WebUI tool source. Review and remove it manually, or reinstall tokenjuice openwebui first.`,
     );
   }
-  const result = await removeInstructionFile(resolvedToolPath);
+  const result = await uninstallDedicatedInstruction(resolvedToolPath, template, { style: "python" });
   return { toolPath: result.filePath, removed: result.removed };
 }
 
@@ -211,7 +220,7 @@ export async function doctorOpenWebUITool(
     };
   }
 
-  if (existing.text !== TOKENJUICE_OPENWEBUI_TOOL) {
+  if (!matchesDedicatedInstruction(existing.text, TOKENJUICE_OPENWEBUI_TOOL, "python")) {
     return {
       toolPath: resolvedToolPath,
       ...buildInstructionDoctorReportFields({

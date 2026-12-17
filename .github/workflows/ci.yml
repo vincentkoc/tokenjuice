@@ -627,7 +627,7 @@ jobs:
         run: node scripts/gemini-e2e.mjs "$RUNNER_TEMP/tokenjuice-gemini/node_modules/@google/gemini-cli/bundle/gemini.js"
 
       - name: Install pinned Qwen Code host
-        run: npm install --prefix "$RUNNER_TEMP/tokenjuice-qwen" --ignore-scripts --no-audit --no-fund @qwen-code/qwen-code@0.29.7
+        run: npm install --prefix "$RUNNER_TEMP/tokenjuice-qwen" --ignore-scripts --no-audit --no-fund @qwen-code/qwen-code@0.30.3
 
       - name: Verify Qwen Code model-visible tool results
         run: node scripts/qwen-e2e.mjs "$RUNNER_TEMP/tokenjuice-qwen/node_modules/@qwen-code/qwen-code/cli-entry.js"
@@ -639,7 +639,7 @@ jobs:
         run: node scripts/opencode-e2e.mjs "$RUNNER_TEMP/tokenjuice-opencode/node_modules/opencode-linux-x64/bin/opencode" --prepare-plugin
 
       - name: Install pinned OpenCode V2 host
-        run: npm install --prefix "$RUNNER_TEMP/tokenjuice-opencode-v2" --ignore-scripts --no-audit --no-fund @opencode/cli-linux-x64@2.5.0
+        run: npm install --prefix "$RUNNER_TEMP/tokenjuice-opencode-v2" --ignore-scripts --no-audit --no-fund @opencode/cli-linux-x64@2.5.1
 
       - name: Verify OpenCode V2 model-visible tool results
         run: node scripts/opencode-v2-e2e.mjs "$RUNNER_TEMP/tokenjuice-opencode-v2/node_modules/@opencode/cli-linux-x64/bin/opencode"
@@ -659,13 +659,13 @@ jobs:
         run: node scripts/mux-e2e.mjs "$RUNNER_TEMP/tokenjuice-xum/node_modules/@coder/xum/dist/cli/index.js"
 
       - name: Install pinned Cline CLI host
-        run: npm install --prefix "$RUNNER_TEMP/tokenjuice-cline" --ignore-scripts --no-audit --no-fund @cline/cli-linux-x64@3.0.76
+        run: npm install --prefix "$RUNNER_TEMP/tokenjuice-cline" --ignore-scripts --no-audit --no-fund @cline/cli-linux-x64@3.0.77
 
       - name: Verify Cline CLI model-visible tool results
         run: node scripts/cline-e2e.mjs "$RUNNER_TEMP/tokenjuice-cline/node_modules/@cline/cli-linux-x64/bin/cline"
 
       - name: Install pinned Pi host
-        run: npm install --prefix "$RUNNER_TEMP/tokenjuice-pi" --ignore-scripts --no-audit --no-fund @earendil-works/pi-coding-agent@1.8.0
+        run: npm install --prefix "$RUNNER_TEMP/tokenjuice-pi" --ignore-scripts --no-audit --no-fund @earendil-works/pi-coding-agent@1.10.0
 
       - name: Verify Pi model-visible tool results
         run: node scripts/pi-e2e.mjs "$RUNNER_TEMP/tokenjuice-pi/node_modules/@earendil-works/pi-coding-agent/dist/bundle/cli.js"

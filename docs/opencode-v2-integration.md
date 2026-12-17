@@ -53,10 +53,13 @@ pnpm build
 node scripts/opencode-v2-e2e.mjs /path/to/opencode
 ```
 
-The fixture accepts **v2.0.18** and **v2.5.0**, with baseline and installed-plugin sessions
-in an isolated home and disposable Git repository. Each `opencode run
+CI runs **v2.5.1**. The fixture also accepts v2.0.18 and v2.5.0. It runs
+three sessions in an isolated home and disposable Git repository, before
+installation, with the plugin installed and after removal. Each `opencode run
 --standalone` invocation owns a private server. A loopback Chat Completions
 endpoint supplies fixed `shell` calls and captures the next model request.
+Each request must include the matching tool results in order, with earlier
+results unchanged. After uninstall, all six results must match the baseline.
 No real credentials or user settings are used.
 
 The installed plugin must shorten Git status containing 80 modified files.

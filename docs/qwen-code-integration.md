@@ -1,6 +1,6 @@
 # Qwen Code integration
 
-Qwen Code support is beta. The native session test pins Qwen Code 0.29.7.
+Qwen Code support is beta. The native session test pins Qwen Code 0.30.3.
 
 `tokenjuice install qwen-code` writes a project-local `PreToolUse` command hook
 into `.qwen/settings.json`. It wraps shell commands through `tokenjuice wrap`
@@ -64,6 +64,10 @@ process group ID from comparison. No model credentials are passed through.
 This verifies host loading and model-visible delivery, not remote provider
 availability or model reasoning quality. The test allows only the shell tool in
 its disposable environment using Qwen Code's native `--allowed-tools` option.
+
+The local provider serves the fixture model list and returns a 404 for
+`GET /props`. The check counts chat requests separately. A final session
+after uninstall compares every tool result with its original baseline.
 
 The test explicitly enables Qwen Code's PTY shell mode. The pinned host's default
 headless buffered pipe mode intermittently lost output before tokenjuice was

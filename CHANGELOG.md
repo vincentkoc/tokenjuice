@@ -29,12 +29,14 @@
 - Keep existing OpenCode plugin backups and skip rewriting an unchanged plugin on reinstall.
 - Let rules keep complete results for machine-readable flags, failed or partial runs, missing completion messages and unexpected lines in otherwise successful logs.
 - Keep the job count in short Lake summaries. Rules can use `filters.keepOnOverflow` to keep complete lines on overflow. Search results retain their context when they fit.
+- Restore replaced Kilo workspace rules, keep prior config references and use numbered backups for config edits.
 - Protect TLC verdicts, state counts and replay seeds, SANY source paths and PlusCal filenames from clipping.
 - Clarify which project files Agentloom updates and where agents.ge leaves its rules after sync.
 - Explain how project trust and shell version selection affect Mistral Vibe when checking the installation.
 - Check the local instruction declaration, order and filename conflicts for Agent Layer 1.x before install and removal, including explicit paths and directory aliases for the managed file.
 - Save changed Devin project hooks to the next available backup and leave earlier copies untouched.
 - Count only emitted Codex rewrites toward net character savings in the log analyzer, and report events without usable sizes separately.
+- Count and sample plain `go list` package paths. Preserve formatted, JSON and module output.
 - Shorten Deno check, lint, format-check and passing test logs. Preserve test output, failures and format diffs.
 - Use the same command family in the Codex last-event snapshot and history, omitting the full shell command from both.
 - Keep Oxfmt’s check result and configuration notices. Shorten long Knip unused-file inventories while retaining counts and hints.
@@ -48,6 +50,7 @@
 - Preserve earlier Cursor hook backups on reinstall. Skip rewriting an unchanged hooks file.
 - Preserve `wrap --raw` and `wrap --full` in post-tool hooks when a local build runs from `dist/cli/main.js` in a differently named checkout.
 - Trim verbose `golangci-lint run` progress. Retain the active linters, issue count and elapsed time on clean runs.
+- Match command rules in the Open WebUI export. Restore the original tool when removing an unchanged export. Keep local edits and check the recorded backup before restoring it.
 - Keep earlier CodeBuddy, Droid and ZCode settings backups and avoid replacing an unchanged hook file.
 - Keep previous Gemini CLI and Qwen Code settings backups when updating hooks. Skip unchanged installs.
 - Match exact command prefixes with `argvPrefixes` in built-in, project and user rules, including nested subcommands such as `uv run ruff check`.

@@ -11,6 +11,19 @@ function compactableExample(fixtures: Awaited<ReturnType<typeof loadBuiltinFixtu
 }
 
 describe("built-in rules that require successful runs", () => {
+  it.each(["-f {{.ImportPath}}", "-f={{.ImportPath}}", "--f={{.ImportPath}}"])(
+    "preserves formatted Go output that looks like an inventory (%s)",
+    async (format) => {
+      const rules = await loadBuiltinRules();
+      const combinedText = Array.from({ length: 60 }, (_, index) => "example.org/tool/pkg" + index).join("\r\n") + "\r\n";
+      const input = { toolName: "exec", command: "go list " + format + " ./...", combinedText, exitCode: 0 };
+      const result = await reduceExecutionWithRules(input, rules, { maxInlineChars: 80, recordStats: false });
+      expect(result.classification.matchedReducer).toBe("build/go-list");
+      expect(result.inlineText).toBe(combinedText);
+      expect(result.stats.ratio).toBe(1);
+    },
+  );
+
   it("returns whole lines or the original result for built-in overflow filters", async () => {
     const rules = await loadBuiltinRules();
     const fixtures = await loadBuiltinFixtures();

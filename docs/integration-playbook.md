@@ -260,9 +260,9 @@ reasoning remain outside this test.
 ### Qwen Code session acceptance
 
 `node scripts/qwen-e2e.mjs /path/to/qwen` runs Qwen Code with a disposable trusted
-home/workspace and a loopback OpenAI-compatible endpoint. CI pins 0.29.7. The real
-host executes shell commands in baseline and installed sessions, then sends their
-results to the model endpoint. Assertions cover listing compaction, exact reads,
+home/workspace and a loopback OpenAI-compatible endpoint. CI pins 0.30.3. The real
+host runs the same commands before installation, with the hook installed and
+after removal, then sends their results to the local model endpoint. Assertions cover listing compaction, exact reads,
 raw bypass, failure output, and native failure flags and exit status. Qwen Code
 normalizes line endings and trims trailing whitespace. Exact reads must match
 the baseline host output. Raw results must match apart from the process group ID.
@@ -323,20 +323,21 @@ interactive permission modes need separate acceptance.
 
 ### Pi session acceptance
 
-`node scripts/pi-e2e.mjs /path/to/pi` runs Pi with an installed extension and a
-disposable home/workspace. A JavaScript CLI entry path is also accepted. CI pins
-`@earendil-works/pi-coding-agent@1.8.0` and passes its `dist/bundle/cli.js` entry.
-A loopback OpenAI-compatible fixture requests real bash commands and checks the
-results in Pi's next model request: listing compaction, exact file bytes, raw
-bypass, and failure output and exit status. A listing exceeding Pi's output
-limit also verifies that the extension reads the host's full-output file before
-compacting, preserving entries omitted from the visible tool result.
+`node scripts/pi-e2e.mjs /path/to/pi` runs Pi in a disposable workspace.
+CI pins `@earendil-works/pi-coding-agent@1.10.0` and passes its
+`dist/bundle/cli.js` entry. A local OpenAI-compatible provider requests
+five Bash commands before installation, with the extension installed and
+after removal. Each model request must include the preceding tool results
+in order, with earlier results unchanged.
 
-The test uses automatic extension discovery and the real bash tool. Pi runs
-offline with a local model endpoint and isolated settings; no model credentials
-are passed through. This validates host loading and model-visible delivery,
-including Pi's failure flag, rather than remote provider availability or model
-reasoning quality.
+The extension shortens an 80-file listing and uses Pi's full-output file
+to count 2,100 entries even when Pi truncates its own result. The fixture
+checks exact file bytes, raw output, failure text, exit status 7 and Pi's
+error flag. Removing the extension must restore the baseline, including
+Pi's own truncation notice.
+
+Pi runs offline with isolated settings and automatic extension discovery.
+Remote providers and model choices remain outside the fixture.
 
 ### Claude Code session acceptance
 

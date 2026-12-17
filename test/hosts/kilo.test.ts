@@ -1,9 +1,10 @@
-import { access, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { access, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
+import * as settingsFiles from "../../src/hosts/shared/settings-file.js";
 import { doctorKiloRule, installKiloRule, uninstallKiloRule } from "../../src/index.js";
 
 const tempDirs: string[] = [];
@@ -137,6 +138,153 @@ describe("kilo rules", () => {
     expect(config).toContain("keep local comments");
     expect(config).toContain('".kilo/rules/existing.md"');
     expect(config).toContain('".kilo/rules/tokenjuice.md"');
+  });
+
+  it("restores original bytes and preserves previous backups and a neighboring temp file", async () => {
+    const projectDir = await createTempDir();
+    const rule = join(projectDir, "rule.md");
+    const config = join(projectDir, "kilo.jsonc");
+    const original = Buffer.from([0xff, 0x41, 0x0d, 0x0a]);
+    await writeFile(rule, original);
+    await writeFile(config, '{"instructions":["team.md"]}\n');
+    for (const path of [rule + ".bak", config + ".bak", config + ".tmp"]) await writeFile(path, "keep");
+    const installed = await installKiloRule(rule, { projectDir });
+    expect(installed.backupPath).toBe(rule + ".bak.1");
+    expect(installed.configBackupPath).toBe(config + ".bak.1");
+    expect(await installKiloRule(rule, { projectDir })).toEqual({ rulePath: rule, configPath: config });
+    const removed = await uninstallKiloRule(rule, { projectDir });
+    expect(removed.configBackupPath).toBe(config + ".bak.2");
+    expect(await readFile(rule)).toEqual(original);
+    expect(await readFile(config, "utf8")).not.toContain("rule.md");
+    expect(await readFile(installed.configBackupPath!, "utf8")).toBe('{"instructions":["team.md"]}\n');
+    for (const path of [rule + ".bak", config + ".bak", config + ".tmp"]) {
+      expect(await readFile(path, "utf8")).toBe("keep");
+    }
+    expect((await uninstallKiloRule(rule, { projectDir })).removed).toBe(false);
+  });
+
+  it("retains earlier config references when restoring a registered workspace rule", async () => {
+    const projectDir = await createTempDir();
+    const rule = join(projectDir, "team.md");
+    const root = join(projectDir, "kilo.jsonc");
+    const dot = join(projectDir, ".kilo", "kilo.jsonc");
+    const original = '{"instructions":["team.md"]}\n';
+    await mkdir(join(projectDir, ".kilo"));
+    await writeFile(rule, "Team instructions\n");
+    await writeFile(root, original);
+    await writeFile(dot, "{}\n");
+    await installKiloRule(rule, { projectDir });
+    expect((await installKiloRule(rule, { projectDir })).backupPath).toBeUndefined();
+    expect((await uninstallKiloRule(rule, { projectDir })).removed).toBe(true);
+    expect(await readFile(rule, "utf8")).toBe("Team instructions\n");
+    expect(await readFile(root, "utf8")).toBe(original);
+    expect(await readFile(dot, "utf8")).not.toContain("team.md");
+  });
+
+  it("keeps a preconfigured reference through repeat removal even if the file started out missing", async () => {
+    const projectDir = await createTempDir();
+    const rule = join(projectDir, "rule.md");
+    const config = join(projectDir, "kilo.jsonc");
+    const original = '{"instructions":["rule.md"]}\n';
+    await writeFile(config, original);
+    await installKiloRule(rule, { projectDir });
+    expect((await installKiloRule(rule, { projectDir })).backupPath).toBeUndefined();
+    expect((await uninstallKiloRule(rule, { projectDir })).removed).toBe(true);
+    expect((await uninstallKiloRule(rule, { projectDir })).configUpdated).toBe(false);
+    expect(await readFile(config, "utf8")).toBe(original);
+    await expect(access(rule)).rejects.toMatchObject({ code: "ENOENT" });
+  });
+
+  it("only cleans up configs it edited, including when config priority changes", async () => {
+    const projectDir = await createTempDir();
+    const rule = join(projectDir, "rule.md");
+    const root = join(projectDir, "kilo.jsonc");
+    const dot = join(projectDir, ".kilo", "kilo.jsonc");
+    await writeFile(rule, "Original\n");
+    await installKiloRule(rule, { projectDir });
+    await mkdir(join(projectDir, ".kilo"));
+    const personal = '{"instructions":["rule.md"]}\n';
+    await writeFile(dot, personal);
+    await installKiloRule(rule, { projectDir });
+    await uninstallKiloRule(rule, { projectDir });
+    expect(await readFile(dot, "utf8")).toBe(personal);
+    expect(await readFile(root, "utf8")).not.toContain("rule.md");
+    expect(await readFile(rule, "utf8")).toBe("Original\n");
+
+    await rm(dot);
+    await installKiloRule(rule, { projectDir });
+    await writeFile(dot, "{}\n");
+    expect((await installKiloRule(rule, { projectDir })).backupPath).toBeUndefined();
+    const result = await uninstallKiloRule(rule, { projectDir });
+    expect(result.configBackupPaths).toHaveLength(2);
+    expect(await readFile(dot, "utf8")).not.toContain("rule.md");
+    expect(await readFile(root, "utf8")).not.toContain("rule.md");
+    expect(await readFile(rule, "utf8")).toBe("Original\n");
+  });
+
+  it("treats an edited generated document as local content on reinstall", async () => {
+    const projectDir = await createTempDir();
+    const { rulePath, configPath } = await installKiloRule(undefined, { projectDir });
+    const edited = (await readFile(rulePath, "utf8")) + "\nCustom instructions\n";
+    await writeFile(rulePath, edited);
+    const config = await readFile(configPath, "utf8");
+    await installKiloRule(undefined, { projectDir });
+    expect((await uninstallKiloRule(undefined, { projectDir })).removed).toBe(true);
+    expect(await readFile(rulePath, "utf8")).toBe(edited);
+    expect(await readFile(configPath, "utf8")).toBe(config);
+  });
+
+  it("allows removal to be retried after a config write fails", async () => {
+    const projectDir = await createTempDir();
+    const rule = join(projectDir, "rule.md");
+    await writeFile(rule, "Team instructions\n");
+    const { configPath } = await installKiloRule(rule, { projectDir });
+    const generated = await readFile(rule, "utf8");
+    const write = vi.spyOn(settingsFiles, "writeChangedSettingsFile").mockRejectedValueOnce(new Error("config busy"));
+    try {
+      await expect(uninstallKiloRule(rule, { projectDir })).rejects.toThrow("config busy");
+    } finally {
+      write.mockRestore();
+    }
+    expect(await readFile(rule, "utf8")).toBe(generated);
+    expect((await uninstallKiloRule(rule, { projectDir })).configUpdated).toBe(true);
+    expect(await readFile(rule, "utf8")).toBe("Team instructions\n");
+    expect(await readFile(configPath, "utf8")).not.toContain("rule.md");
+  });
+
+  it("keeps the config reference if the rule was edited or the backup cannot be verified", async () => {
+    const projectDir = await createTempDir();
+    const rule = join(projectDir, "rule.md");
+    await writeFile(rule, "Team instructions\n");
+    const { configPath, backupPath } = await installKiloRule(rule, { projectDir });
+    const generated = await readFile(rule, "utf8");
+    const config = await readFile(configPath, "utf8");
+    await writeFile(rule, generated + "Custom rule\n");
+    expect((await uninstallKiloRule(rule, { projectDir })).removed).toBe(false);
+    expect(await readFile(rule, "utf8")).toBe(generated + "Custom rule\n");
+    await writeFile(rule, generated);
+    await rm(backupPath!);
+    await expect(uninstallKiloRule(rule, { projectDir })).rejects.toThrow("missing or changed");
+    expect(await readFile(rule, "utf8")).toBe(generated);
+    expect(await readFile(configPath, "utf8")).toBe(config);
+  });
+
+  it("leaves linked config files and the workspace rule alone", async () => {
+    const projectDir = await createTempDir();
+    const target = join(projectDir, "team.jsonc");
+    await writeFile(target, "{}\n");
+    await symlink(target, join(projectDir, "kilo.jsonc"));
+    await expect(installKiloRule(undefined, { projectDir })).rejects.toThrow("symlink");
+    expect(await readFile(target, "utf8")).toBe("{}\n");
+    await expect(access(join(projectDir, ".kilo", "rules", "tokenjuice.md"))).rejects.toMatchObject({ code: "ENOENT" });
+  });
+
+  it("refuses to replace the project config with a rule", async () => {
+    const projectDir = await createTempDir();
+    const config = join(projectDir, "kilo.jsonc");
+    await writeFile(config, "{}\n");
+    await expect(installKiloRule(config, { projectDir })).rejects.toThrow("different files");
+    expect(await readFile(config, "utf8")).toBe("{}\n");
   });
 
   it("adds an instructions entry to an existing kilo.jsonc object", async () => {

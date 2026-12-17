@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 import assert from "node:assert/strict";
-import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, mkdir, readFile, realpath, rm, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
@@ -10,7 +10,7 @@ import { createProcessRunner } from "./e2e-process.mjs";
 
 const cli = fileURLToPath(new URL("../dist/cli/main.js", import.meta.url));
 const host = process.argv[2] ? resolve(process.argv[2]) : "pi";
-const root = await mkdtemp(join(tmpdir(), "tokenjuice-pi-e2e-"));
+const root = await realpath(await mkdtemp(join(tmpdir(), "tokenjuice-pi-e2e-")));
 const home = join(root, "home");
 const project = join(root, "project");
 const agentDir = join(home, ".pi", "agent");
@@ -50,11 +50,16 @@ const server = createServer(async (request, response) => {
     for await (const chunk of request) body += chunk;
     const payload = JSON.parse(body);
     modelRequests++;
-    assert.ok(modelRequests <= cases.length + 2, "host must make progress through the fixture tools");
-    for (const message of payload.messages ?? []) {
-      if (message.role === "tool") observed.set(message.tool_call_id, message.content);
+    assert.ok(modelRequests <= cases.length + 1, "host must make progress through the fixture tools");
+    const results = payload.messages.filter(message => message.role === "tool");
+    const expected = cases.slice(0, modelRequests - 1).map(item => item.id);
+    assert.deepEqual(results.map(message => message.tool_call_id), expected, "results in the next model request");
+    for (const { tool_call_id: id, content } of results) {
+      assert.equal(typeof content, "string");
+      if (observed.has(id)) assert.equal(content, observed.get(id), "changed result for " + id);
+      observed.set(id, content);
     }
-    const next = cases.find((item) => !observed.has(item.id));
+    const next = cases[modelRequests - 1];
     if (next) assert.ok(payload.tools?.some((tool) => tool.function?.name === "bash"), "Pi must expose its real bash tool");
     const delta = next
       ? { role: "assistant", tool_calls: [{
@@ -75,6 +80,40 @@ const server = createServer(async (request, response) => {
     response.writeHead(500).end("invalid fixture request");
   }
 });
+
+async function session(installed) {
+  modelRequests = 0;
+  observed.clear();
+  const result = await runHost([
+    "--mode", "json", "--print", "--no-session", "--offline", "--no-mcp", "--no-context-files",
+    "--provider", "fixture", "--model", "fixture", "--tools", "bash", "Run the fixture shell tools.",
+  ]);
+  assert.ifError(serverError);
+  assert.equal(modelRequests, cases.length + 1, "host must send each tool result back to the model");
+  assert.equal(observed.size, cases.length);
+  const events = result.stdout.trim().split("\n").map(line => JSON.parse(line));
+  const results = events.filter(event => event.type === "tool_execution_end");
+  assert.deepEqual(results.map(event => event.toolCallId), cases.map(item => item.id));
+  assert.equal(results.find(event => event.toolCallId === "failure").isError, true);
+  assert.ok(observed.get("failure").includes("failure-output"));
+  assert.ok(observed.get("failure").includes("Command exited with code 7"));
+  const fullPath = results.find(event => event.toolCallId === "truncated").result.details.fullOutputPath;
+  assert.ok(fullPath, "the listing must exercise Pi's full-output file");
+  const complete = await readFile(fullPath, "utf8");
+  assert.equal(complete.trimEnd().split("\n").length, 2100);
+  const truncated = observed.get("truncated");
+  if (installed) {
+    assert.ok(truncated.includes("2100 matches"), "extension must compact the full listing");
+    assert.ok(truncated.length < complete.length);
+  } else {
+    assert.ok(truncated.includes(fullPath), "Pi should report where it saved the full listing");
+    assert.ok(truncated.length < complete.length);
+    assert.ok(!truncated.includes("2100 matches"));
+  }
+  const output = new Map(observed);
+  output.set("truncated", truncated.replaceAll(fullPath, "<FULL_OUTPUT>"));
+  return output;
+}
 
 try {
   await mkdir(agentDir, { recursive: true });
@@ -97,33 +136,24 @@ try {
     } },
   }));
   const version = (await runHost(["--version"])).stdout.trim();
+  assert.equal(version, "1.10.0");
+  const baseline = await session(false);
   await run(process.execPath, [cli, "install", "pi"]);
   const doctor = JSON.parse((await run(process.execPath, [cli, "doctor", "pi", "--format", "json"])).stdout);
   assert.equal(doctor.status, "ok");
-  const session = await runHost([
-    "--mode", "json", "--print", "--no-session", "--offline", "--no-mcp", "--no-context-files",
-    "--provider", "fixture", "--model", "fixture", "--tools", "bash", "Run the fixture shell tools.",
-  ]);
-  assert.ifError(serverError);
-  assert.equal(modelRequests, cases.length + 1, "host must send each tool result back to the model");
-  const listing = observed.get("listing");
-  assert.equal(typeof listing, "string", "model must receive the listing tool result");
-  assert.ok(listing.includes("80 matches"), "installed extension must compact the real shell listing before model delivery");
-  assert.ok(listing.includes("tokenjuice"), "model must receive the compaction notice");
-  assert.equal(observed.get("exact"), exact, "model must receive exact file bytes");
-  const raw = observed.get("raw");
-  assert.equal(typeof raw, "string", "model must receive raw bypass output");
-  assert.equal(raw.trimEnd().split("\n").length, 80, "raw bypass must retain all listing entries");
-  assert.ok(!raw.includes("tokenjuice"), "raw bypass must not add a compaction notice");
-  assert.ok(observed.get("failure")?.includes("failure-output"), "model must receive failure output");
-  assert.ok(observed.get("failure")?.includes("Command exited with code 7"), "model must receive the shell failure exit status");
-  const events = session.stdout.trim().split("\n").map((line) => JSON.parse(line));
-  const truncated = events.find((event) => event.type === "tool_execution_end" && event.toolCallId === "truncated");
-  assert.ok(truncated?.result?.details?.fullOutputPath, "fixture must exercise Pi's full-output file");
-  assert.ok(observed.get("truncated")?.includes("2100 matches"), "extension must compact the full output, including host-truncated entries");
-  const failed = events.find((event) => event.type === "tool_execution_end" && event.toolCallId === "failure");
-  assert.equal(failed?.isError, true, "host must retain the shell failure flag");
-  process.stdout.write(`${JSON.stringify({ ok: true, host: "pi", version, modelRequests, results: [...observed.keys()] }, null, 2)}\n`);
+  const installed = await session(true);
+  const raw = baseline.get("listing");
+  assert.deepEqual(new Set(raw.trimEnd().split("\n")), new Set(Array.from({ length: 80 }, (_, i) => `fixtures/example-${i}.json`)));
+  const listing = installed.get("listing");
+  assert.ok(listing.includes("80 matches") && listing.includes("tokenjuice"));
+  assert.ok(listing.length < raw.length);
+  assert.equal(installed.get("raw"), raw);
+  assert.equal(installed.get("exact"), exact);
+  for (const id of ["exact", "raw", "failure"]) assert.equal(installed.get(id), baseline.get(id), id);
+  const removed = JSON.parse((await run(process.execPath, [cli, "uninstall", "pi", "--format", "json"])).stdout);
+  assert.equal(removed.removed, true);
+  assert.deepEqual(await session(false), baseline, "uninstall must restore Pi's original tool results");
+  process.stdout.write(`${JSON.stringify({ ok: true, host: "pi", version, sessions: 3, modelRequestsPerSession: modelRequests })}\n`);
 } finally {
   server.closeAllConnections();
   await new Promise((done) => server.close(done));

@@ -6108,8 +6108,7 @@ exit 0
 $ tokenjuice install kilo --format json
 [stdout] {
   "rulePath": "<SANDBOX>/project/.kilo/rules/tokenjuice.md",
-  "configPath": "<SANDBOX>/project/kilo.jsonc",
-  "backupPath": "<SANDBOX>/project/.kilo/rules/tokenjuice.md.bak"
+  "configPath": "<SANDBOX>/project/kilo.jsonc"
 }
 exit 0
 
@@ -8131,8 +8130,7 @@ exit 0
 
 $ tokenjuice install openwebui --format json
 [stdout] {
-  "toolPath": "<SANDBOX>/project/.openwebui/tools/tokenjuice_compact.py",
-  "backupPath": "<SANDBOX>/project/.openwebui/tools/tokenjuice_compact.py.bak"
+  "toolPath": "<SANDBOX>/project/.openwebui/tools/tokenjuice_compact.py"
 }
 exit 0
 

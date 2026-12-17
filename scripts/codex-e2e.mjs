@@ -115,6 +115,15 @@ const server = createServer(async (request, response) => {
   }
 });
 
+function commandOutput(id, output) {
+  if (id !== "failure" && id !== "kept") return output;
+  // Codex can drain stderr before stdout. Compare each stream without sorting the listing.
+  const parts = output.split("failure-stderr\n");
+  assert.equal(parts.length, 2, `${id}: exactly one stderr marker must survive`);
+  assert.ok(!parts[0] || parts[0].endsWith("\n"), `${id}: stderr must be a complete line`);
+  return parts.join("");
+}
+
 async function session(installed = false) {
   observed.clear();
   modelRequests = 0;
@@ -145,7 +154,7 @@ async function session(installed = false) {
   return new Map([...observed].map(([id, text]) => {
     const match = /\nProcess exited with code (-?\d+)\n(?:Original token count: \d+\n)?Output:\n([\s\S]*)$/u.exec(text);
     assert.ok(match, `${id}: native status and output envelope must survive`);
-    return [id, { exitCode: Number(match[1]), output: match[2] }];
+    return [id, { exitCode: Number(match[1]), output: commandOutput(id, match[2]) }];
   }));
 }
 
@@ -221,8 +230,7 @@ enabled = false
   assert.ok(installed.get("wrapped").output.includes("80 matches"), "explicit wrap must compact before native delivery");
   assert.ok(installed.get("wrapped").output.length < installed.get("listing").output.length);
   assert.equal(installed.get("failure").exitCode, 7);
-  assert.ok(installed.get("failure").output.includes("failure-stderr"));
-  assert.equal(installed.get("failure").output.split("\n").filter((line) => expectedEntries.has(line)).length, 80);
+  assert.equal(installed.get("failure").output, installed.get("listing").output, "failure stdout must match the entire listing");
   assert.deepEqual(installed.get("kept"), installed.get("failure"), "wrapped failure must reach the model intact");
   await run(process.execPath, [cli, "uninstall", "codex"]);
   await run(process.execPath, [cli, "uninstall", "agents-md"]);

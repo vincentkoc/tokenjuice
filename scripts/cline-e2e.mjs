@@ -31,6 +31,8 @@ const env = {
 };
 
 const run = createProcessRunner({ cwd: project, env });
+// Only the fixture's Cline child runs in a trusted, disposable project.
+const runTrusted = createProcessRunner({ cwd: project, env: { ...env, CLINE_TRUST_WORKSPACE: "1" } });
 
 const quote = (value) => `'${value.replaceAll("'", "'\\''")}'`;
 const cases = [
@@ -74,17 +76,24 @@ const server = createServer(async (request, response) => {
           if (call.function?.name !== "run_commands") continue;
           const input = JSON.parse(call.function.arguments);
           const item = cases.find((item) => JSON.stringify(commandsFor(item)) === JSON.stringify(input.commands));
-          if (item) calls.set(call.id, item.id);
+          assert.ok(item, "unexpected run_commands request");
+          calls.set(call.id, item.id);
         }
       }
+      const delivered = [];
       for (const message of payload.messages ?? []) {
         if (message.role === "tool" && calls.has(message.tool_call_id)) {
           const id = calls.get(message.tool_call_id);
+          delivered.push(id);
           const results = JSON.parse(textContent(message.content));
           assert.equal(results.length, id === "batch" ? 2 : 1);
-          observed.set(id, id === "batch" ? results : results[0]);
+          const value = id === "batch" ? results : results[0];
+          if (observed.has(id)) assert.deepEqual(value, observed.get(id), "changed earlier result for " + id);
+          else observed.set(id, value);
         }
       }
+      assert.deepEqual(delivered, cases.slice(0, modelRequests - 1).map((item) => item.id),
+        "each run_commands result must reach the next model request in order");
     }
     const next = hasExecute ? cases.find((item) => !observed.has(item.id)) : undefined;
     const name = next ? shellTool.function.name : "submit_and_exit";
@@ -112,10 +121,10 @@ const server = createServer(async (request, response) => {
   }
 });
 
-async function session() {
+async function session(runSession = runTrusted) {
   observed.clear();
   modelRequests = 0;
-  const result = await run(host, ["--config", configDir, "--data-dir", join(configDir, "data"), "--provider", "openai", "--model", "fixture", "--compaction", "off", "--thinking", "none", "--json", "Run the disposable fixture tools."]);
+  const result = await runSession(host, ["--config", configDir, "--data-dir", join(configDir, "data"), "--provider", "openai", "--model", "fixture", "--compaction", "off", "--thinking", "none", "--json", "Run the disposable fixture tools."]);
 
   assert.ifError(serverError);
   assert.equal(modelRequests, cases.length + 1, "host must deliver every tool result in a follow-up model request");
@@ -144,7 +153,9 @@ try {
   await new Promise((ready) => server.listen(0, "127.0.0.1", ready));
   await run(host, ["auth", "openai", "--config", configDir, "--data-dir", join(configDir, "data"), "--apikey", "fixture-no-secret", "--modelid", "fixture", "--baseurl", `http://127.0.0.1:${server.address().port}/v1`]);
   const version = (await run(host, ["--version"])).stdout.trim();
-  assert.equal(version, "3.0.76");
+  assert.equal(version, "3.0.77");
+  await assert.rejects(session(run), /is not a trusted folder/u);
+  assert.equal(modelRequests, 0, "an untrusted project must not dispatch fixture tools");
   const baseline = await session();
   const legacyDir = join(home, "Documents", "Cline", "Hooks");
   await mkdir(legacyDir, { recursive: true });
@@ -201,7 +212,7 @@ process.stdout.write(output);
   assert.equal(removed.removed, true);
   await assert.rejects(readFile(installed.hookPath), { code: "ENOENT" });
   assert.equal(await readFile(sibling, "utf8"), "custom hook\n");
-
+  assert.deepEqual(await session(), baseline, "uninstall must restore the baseline");
 
   const entries = baseline.get("listing").result.trimEnd().split("\n");
   assert.equal(entries.length, 80);
@@ -218,7 +229,7 @@ process.stdout.write(output);
   assert.equal(rewritten.get("failure").error, failed.error);
   assert.ok(failed.result.includes(Array.from({ length: 80 }, (_, i) => `failure-${i}`).join("\n")));
   assert.ok(failed.result.includes("[stderr]\nfailure-stderr"));
-  process.stdout.write(`${JSON.stringify({ ok: true, host: "cline", version, modelRequestsPerSession: modelRequests })}\n`);
+  process.stdout.write(`${JSON.stringify({ ok: true, host: "cline", version, trustedSessions: 4, modelRequestsPerSession: modelRequests })}\n`);
 
 } finally {
   server.closeAllConnections();

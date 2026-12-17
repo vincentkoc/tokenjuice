@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Check the installed Tokenjuice versions behind both launchers in Claude Code, CodeBuddy, Cursor, Devin, Empryo, ZCode and VS Code Copilot.
 - Warn when the configured Codex hook points to a different Tokenjuice package version, even when the launcher path still matches.
 - Check the separate `--wrap-launcher` path during hook diagnosis so a missing wrapper is visible even when the pre-tool hook can start.
 - Report a Homebrew pin only when a Tokenjuice launcher uses a versioned Cellar path. A Homebrew Node runtime alone no longer hides a hook command mismatch.

@@ -1,7 +1,7 @@
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 
-import { inspectTokenjuiceHookCommand, type HookCommandDoctorReport } from "../shared/hook-command-doctor.js";
+import { inspectInstalledHookCommand, type HookCommandDoctorReport } from "../shared/hook-command-doctor.js";
 import { parseTokenjuiceHookCommand } from "../shared/host-command.js";
 import { findHookCommand, pruneHookGroups, type HooksSettings } from "../shared/hooks-json-file.js";
 import { readSettingsFile, writeSettingsFile } from "../shared/settings-file.js";
@@ -129,16 +129,16 @@ export async function doctorEmpryoHook(
   const fixCommand = `tokenjuice install empryo${options.local ? " --local" : ""}`;
   const base = { settingsPath: path, expectedCommand, fixCommand, advisories: [ADVISORY] };
   if (!detectedCommand) return { ...base, status: "disabled", issues: [], checkedPaths: [], missingPaths: [] };
-  const inspection = await inspectTokenjuiceHookCommand({ command: detectedCommand });
-  const missingPaths = [...new Set([...inspection.missingPaths, ...inspection.nonExecutablePaths])];
+  const { checkedPaths, missingPaths, issues: versionIssues } = await inspectInstalledHookCommand(detectedCommand, "Empryo");
   const issues: string[] = [];
   if (process.platform === "win32") issues.push(WINDOWS_ISSUE);
   if (await hooksDisabled(options, path)) issues.push("Empryo hooks are disabled by disableAllHooks in a loaded config");
   if (missingPaths.length) issues.push("configured Empryo hook points at a missing or non-executable path");
   const broken = issues.length > 0;
+  issues.push(...versionIssues);
   if (detectedCommand !== expectedCommand) issues.push("configured Empryo hook command differs from the current command");
   return {
-    ...base, detectedCommand, issues, checkedPaths: inspection.checkedPaths, missingPaths,
+    ...base, detectedCommand, issues, checkedPaths, missingPaths,
     status: broken ? "broken" : issues.length ? "warn" : "ok",
   };
 }

@@ -1,7 +1,7 @@
 import { homedir } from "node:os";
 import { join } from "node:path";
 
-import { inspectTokenjuiceHookCommand, type HookCommandDoctorReport } from "../shared/hook-command-doctor.js";
+import { inspectInstalledHookCommand, type HookCommandDoctorReport } from "../shared/hook-command-doctor.js";
 import { pruneHookGroups } from "../shared/hooks-json-file.js";
 import { buildDirectWrappedCommand, buildWrapLauncherHookCommand, commandAlreadyWrapped, isRecord } from "../shared/pre-tool-wrap.js";
 import { readSettingsFile, writeChangedSettingsFile, writeSettingsFile } from "../shared/settings-file.js";
@@ -95,9 +95,7 @@ export async function doctorZCodeHook(
   const entry = entries[0];
   if (!entry) return { settingsPath, status: "disabled", issues: [], advisories: [], fixCommand, expectedCommand, checkedPaths: [], missingPaths: [] };
   const detectedCommand = entry.entry.command as string;
-  const inspection = await inspectTokenjuiceHookCommand({ command: detectedCommand });
-  const missingPaths = [...new Set([...inspection.missingPaths, ...inspection.nonExecutablePaths])];
-  const issues: string[] = [];
+  const { checkedPaths, missingPaths, issues } = await inspectInstalledHookCommand(detectedCommand, "ZCode");
   if (hooks.enabled !== true) issues.push("ZCode hooks are globally disabled; enable hooks in ZCode settings to activate the installed hook");
   if (entry.entry.enabled === false || entry.entry.async === true) issues.push("the ZCode hook is disabled or asynchronous and cannot rewrite tool input");
   if (entry.group.matcher !== "Bash" || entries.length !== 1) issues.push("ZCode hook matcher or entry count does not match the recommended configuration");
@@ -106,7 +104,7 @@ export async function doctorZCodeHook(
   if (missingPaths.length) issues.push("configured ZCode hook points at missing or non-executable paths");
   return {
     settingsPath, status: missingPaths.length ? "broken" : issues.length ? "warn" : "ok", issues, advisories: [],
-    fixCommand, expectedCommand, detectedCommand, checkedPaths: inspection.checkedPaths, missingPaths,
+    fixCommand, expectedCommand, detectedCommand, checkedPaths, missingPaths,
   };
 }
 

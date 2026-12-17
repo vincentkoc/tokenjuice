@@ -1,6 +1,7 @@
 import { realpath, stat } from "node:fs/promises";
 import { dirname, isAbsolute, join, sep } from "node:path";
 
+import packageJson from "../../../package.json" with { type: "json" };
 import { readBoundedTextFile } from "../../core/bounded-text-file.js";
 import type { InstructionDoctorReportFields, PathDoctorReport } from "./instruction-doctor.js";
 import { extractWrapLauncher } from "./hook-command.js";
@@ -31,6 +32,7 @@ export type HookCommandInspection = {
   runtimePath?: string;
   runtimeMismatch?: HookCommandRuntimeMismatch;
   packageVersionMismatch?: HookCommandPackageVersionMismatch;
+  wrapPackageVersionMismatch?: HookCommandPackageVersionMismatch;
 };
 
 export type HookCommandDoctorFields = InstructionDoctorReportFields & {
@@ -149,6 +151,9 @@ export async function inspectTokenjuiceHookCommand(options: {
   }
 
   const packageVersionMismatch = await inspectLauncherVersion(parsed.launcherPath, options.expectedPackageVersion);
+  const wrapPackageVersionMismatch = wrapLauncher === parsed.launcherPath
+    ? undefined
+    : await inspectLauncherVersion(wrapLauncher, options.expectedPackageVersion);
 
   return {
     checkedPaths: parsed.checkedPaths,
@@ -157,7 +162,28 @@ export async function inspectTokenjuiceHookCommand(options: {
     ...(parsed.runtimePath ? { runtimePath: parsed.runtimePath } : {}),
     ...(runtimeMismatch ? { runtimeMismatch } : {}),
     ...(packageVersionMismatch ? { packageVersionMismatch } : {}),
+    ...(wrapPackageVersionMismatch ? { wrapPackageVersionMismatch } : {}),
   };
+}
+
+export async function inspectInstalledHookCommand(command: string, host: string) {
+  const inspection = await inspectTokenjuiceHookCommand({ command, expectedPackageVersion: packageJson.version });
+  const { checkedPaths } = inspection;
+  const missingPaths = checkedPaths.filter((path) =>
+    inspection.missingPaths.includes(path) || inspection.nonExecutablePaths.includes(path)
+  );
+  const issues: string[] = [];
+  for (const [role, mismatch] of [
+    ["hook", inspection.packageVersionMismatch],
+    ["wrap", inspection.wrapPackageVersionMismatch],
+  ] as const) {
+    if (mismatch) {
+      issues.push(
+        `configured ${host} ${role} launcher resolves to tokenjuice ${mismatch.resolvedVersion}, but this tokenjuice is ${mismatch.expectedVersion}`,
+      );
+    }
+  }
+  return { checkedPaths, missingPaths, issues };
 }
 
 export async function buildHookCommandDoctorFields(options: {

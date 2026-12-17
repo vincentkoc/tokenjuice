@@ -1,7 +1,7 @@
 import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 
-import { hasHomebrewTokenjuicePin, inspectTokenjuiceHookCommand, type HookCommandDoctorReport } from "../shared/hook-command-doctor.js";
+import { hasHomebrewTokenjuicePin, inspectInstalledHookCommand, type HookCommandDoctorReport } from "../shared/hook-command-doctor.js";
 import { loadHooksForInstall } from "../shared/hooks-json-file.js";
 import { isSetupWrapperSegment, splitTopLevelCommandChain, tokenizeCommand } from "../../core/command.js";
 import {
@@ -280,11 +280,7 @@ export async function doctorDevinHook(
     };
   }
 
-  const inspection = await inspectTokenjuiceHookCommand({ command: detectedCommand });
-  const checkedPaths = inspection.checkedPaths;
-  const missingPaths = checkedPaths.filter(path => inspection.missingPaths.includes(path) || inspection.nonExecutablePaths.includes(path));
-
-  const issues: string[] = [];
+  const { checkedPaths, missingPaths, issues } = await inspectInstalledHookCommand(detectedCommand, "Devin");
   if (detectedCommand !== expectedCommand) {
     if (hasHomebrewTokenjuicePin(detectedCommand)) {
       issues.push("configured Devin hook is pinned to a versioned Homebrew Cellar path");

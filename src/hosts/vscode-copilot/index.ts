@@ -2,7 +2,7 @@ import { mkdir, readFile, rename, rm } from "node:fs/promises";
 import { dirname, isAbsolute, join, resolve } from "node:path";
 import { homedir } from "node:os";
 
-import { hasHomebrewTokenjuicePin, inspectTokenjuiceHookCommand, type HookCommandDoctorReport } from "../shared/hook-command-doctor.js";
+import { hasHomebrewTokenjuicePin, inspectInstalledHookCommand, type HookCommandDoctorReport } from "../shared/hook-command-doctor.js";
 import { pathExists } from "../shared/host-command.js";
 import { shellQuote } from "../shared/hook-command.js";
 import {
@@ -335,11 +335,7 @@ export async function doctorVscodeCopilotHook(
   }
 
   const strayFiles = await findStrayVscodeCopilotHookFiles(dirname(hooksPath), hooksPath);
-  const inspection = await inspectTokenjuiceHookCommand({ command: detectedCommand });
-  const checkedPaths = inspection.checkedPaths;
-  const missingPaths = checkedPaths.filter(path => inspection.missingPaths.includes(path) || inspection.nonExecutablePaths.includes(path));
-
-  const issues: string[] = [];
+  const { checkedPaths, missingPaths, issues } = await inspectInstalledHookCommand(detectedCommand, "vscode-copilot");
   if (detectedCommand !== expectedCommand) {
     if (hasHomebrewTokenjuicePin(detectedCommand)) {
       issues.push("configured vscode-copilot hook is pinned to a versioned Homebrew Cellar path");

@@ -14,8 +14,11 @@ const root = await realpath(await mkdtemp(join(tmpdir(), "tokenjuice-opencode-v2
 const home = join(root, "home");
 const project = join(root, "project");
 const configDir = join(home, ".config", "opencode");
+// The macOS Git launcher can inject a random xcrun cache path into stderr.
+// Prefer the command line tools so baseline comparisons include real Git output.
+const gitPath = process.platform === "darwin" ? "/Library/Developer/CommandLineTools/usr/bin:" : "";
 const env = {
-  PATH: `${dirname(process.execPath)}:/usr/bin:/bin:/usr/sbin:/sbin`,
+  PATH: `${gitPath}${dirname(process.execPath)}:/usr/bin:/bin:/usr/sbin:/sbin`,
   HOME: home,
   PWD: project,
   XDG_CONFIG_HOME: join(home, ".config"),
@@ -63,7 +66,7 @@ const server = createServer(async (request, response) => {
     const shellTool = payload.tools?.find(tool => tool.function?.name === "shell");
     if (shellTool) {
       modelRequests++;
-      assert.ok(modelRequests <= cases.length + 2, "host must make progress through the fixture tools");
+      assert.ok(modelRequests <= cases.length + 1, "host must make progress through the fixture tools");
       const calls = new Map();
       for (const message of payload.messages ?? []) {
         for (const call of message.tool_calls ?? []) {
@@ -73,11 +76,19 @@ const server = createServer(async (request, response) => {
           if (item) calls.set(call.id, item.id);
         }
       }
+      const results = new Map();
       for (const message of payload.messages ?? []) {
-        if (message.role === "tool" && calls.has(message.tool_call_id)) {
-          observed.set(calls.get(message.tool_call_id), textContent(message.content));
-        }
+        if (message.role !== "tool" || !calls.has(message.tool_call_id)) continue;
+        const id = calls.get(message.tool_call_id);
+        assert.ok(!results.has(id), "duplicate result for " + id);
+        const text = textContent(message.content);
+        if (observed.has(id)) assert.equal(text, observed.get(id), "changed earlier result for " + id);
+        results.set(id, text);
       }
+      const expected = cases.slice(0, modelRequests - 1).map(item => item.id);
+      assert.deepEqual([...calls.values()], expected, "shell calls in this model request");
+      assert.deepEqual([...results.keys()], expected, "shell results in this model request");
+      for (const [id, text] of results) observed.set(id, text);
     }
     const next = shellTool ? cases.find(item => !observed.has(item.id)) : undefined;
     const delta = next
@@ -155,6 +166,7 @@ try {
   const exitNotice = new Map([
     ["opencode v2.0.18", "Exited with code 7"],
     ["opencode v2.5.0", "Exit code: 7"],
+    ["opencode v2.5.1", "Exit code: 7"],
   ]).get(version);
   assert.ok(exitNotice, `unqualified OpenCode version: ${version}`);
   const baseline = await session(exitNotice);
@@ -172,7 +184,10 @@ try {
     new Set(Array.from({ length: 80 }, (_, i) => `fixtures/example-${i}.txt`)));
   assert.ok(installed.observed.get("failure").includes(Array.from({ length: 80 }, (_, i) => `failure-${i}`).join("\n")));
   assert.ok(installed.observed.get("failure").includes("failure-stderr"));
-  process.stdout.write(`${JSON.stringify({ ok: true, host: "opencode-v2", version, modelRequestsPerSession: modelRequests })}\n`);
+  await run(process.execPath, [cli, "uninstall", "opencode-v2"]);
+  const removed = await session(exitNotice);
+  assert.deepEqual(removed.observed, baseline.observed, "uninstall must restore every baseline result");
+  process.stdout.write(`${JSON.stringify({ ok: true, host: "opencode-v2", version, sessions: 3, modelRequestsPerSession: modelRequests })}\n`);
 } finally {
   server.closeAllConnections();
   await new Promise(done => server.close(done));

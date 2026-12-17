@@ -318,11 +318,12 @@ describe("doctorVscodeCopilotHook", () => {
     expect(report.issues).toEqual([]);
   });
 
-  it("reports warn when the installed command drifts", async () => {
+  it("distinguishes a missing wrap launcher from a different working launcher", async () => {
     const home = await createTempDir();
     const hooksPath = join(home, ".copilot", "hooks", "tokenjuice-vscode.json");
     const binDir = join(home, "bin");
     const launcherPath = join(binDir, "tokenjuice");
+    const alternate = join(binDir, "alternate");
 
     process.env.PATH = binDir;
     await mkdir(binDir, { recursive: true });
@@ -337,7 +338,7 @@ describe("doctorVscodeCopilotHook", () => {
             {
               type: "command",
               matcher: "run_in_terminal",
-              command: `${launcherPath} vscode-copilot-pre-tool-use --wrap-launcher /old/tokenjuice`,
+              command: `${launcherPath} vscode-copilot-pre-tool-use --wrap-launcher ${alternate}`,
             },
           ],
         },
@@ -345,9 +346,14 @@ describe("doctorVscodeCopilotHook", () => {
       "utf8",
     );
 
-    const report = await doctorVscodeCopilotHook(hooksPath);
+    const missing = await doctorVscodeCopilotHook(hooksPath);
+    expect(missing.status).toBe("broken");
+    expect(missing.missingPaths).toEqual([alternate]);
 
+    await writeFile(alternate, "#!/bin/sh\nexit 0\n", { mode: 0o755 });
+    const report = await doctorVscodeCopilotHook(hooksPath);
     expect(report.status).toBe("warn");
+    expect(report.missingPaths).toEqual([]);
     expect(report.issues[0]).toContain("does not match");
   });
 

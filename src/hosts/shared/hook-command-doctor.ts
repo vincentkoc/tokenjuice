@@ -2,10 +2,12 @@ import { realpath, stat } from "node:fs/promises";
 import { isAbsolute } from "node:path";
 
 import type { InstructionDoctorReportFields, PathDoctorReport } from "./instruction-doctor.js";
+import { extractWrapLauncher } from "./hook-command.js";
 
 import {
   findMissingHookCommandPaths,
   isExecutableFile,
+  type ParsedTokenjuiceHookCommand,
   parseTokenjuiceHookCommand,
   pathExists,
 } from "./host-command.js";
@@ -45,8 +47,7 @@ function extractHomebrewCellarVersion(path: string): string | undefined {
 
 export function hasHomebrewTokenjuicePin(command: string): boolean {
   const { argv, launcherPath } = parseTokenjuiceHookCommand(command);
-  const wrapIndex = argv.indexOf("--wrap-launcher");
-  const wrapLauncher = wrapIndex === -1 ? undefined : argv[wrapIndex + 1];
+  const wrapLauncher = extractWrapLauncher(argv);
   return [launcherPath, wrapLauncher].some((path) => path && extractHomebrewCellarVersion(path));
 }
 
@@ -63,10 +64,13 @@ async function pathsResolveToSameFile(left: string, right: string): Promise<bool
 
 async function isNodeInvokedJavaScriptLauncher(
   path: string,
-  runtimePath: string | undefined,
-  launcherPath: string | undefined,
+  parsed: ParsedTokenjuiceHookCommand,
+  wrapLauncher: string | undefined,
 ): Promise<boolean> {
-  if (!runtimePath || path !== launcherPath) {
+  // The wrapper invokes a .js argument with Node. It executes a stable symlink directly.
+  if (path === wrapLauncher) {
+    if (path === parsed.argv[0] || !path.endsWith(".js")) return false;
+  } else if (!parsed.runtimePath || path !== parsed.launcherPath) {
     return false;
   }
   try {
@@ -84,13 +88,14 @@ export async function inspectTokenjuiceHookCommand(options: {
   platform?: NodeJS.Platform;
 }): Promise<HookCommandInspection> {
   const parsed = parseTokenjuiceHookCommand(options.command, options.platform);
+  const wrapLauncher = extractWrapLauncher(parsed.argv);
   const missingPaths = await findMissingHookCommandPaths(options.command, options.platform);
   const nonExecutablePaths: string[] = [];
 
   for (const path of parsed.checkedPaths) {
     if (
       missingPaths.includes(path)
-      || await isNodeInvokedJavaScriptLauncher(path, parsed.runtimePath, parsed.launcherPath)
+      || await isNodeInvokedJavaScriptLauncher(path, parsed, wrapLauncher)
     ) {
       continue;
     }

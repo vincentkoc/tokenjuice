@@ -571,6 +571,23 @@ describe("doctorClaudeCodeHook", () => {
     expect(report.fixCommand).toBe("tokenjuice install claude-code --local");
   });
 
+  it("reports a missing wrap launcher even when the pre-tool hook itself can run", async () => {
+    const home = await createTempDir();
+    const settingsPath = join(home, "settings.json");
+    const launcher = join(home, "tokenjuice");
+    const missing = join(home, "old prefix", "tokenjuice");
+    process.env.PATH = home;
+    await writeFile(launcher, "#!/bin/sh\nexit 0\n", { mode: 0o755 });
+    const command = `"${launcher}" claude-code-pre-tool-use --wrap-launcher "${missing}"`;
+    const hook = { type: "command", command, timeout: 10 };
+    await writeFile(settingsPath, JSON.stringify({ hooks: { PreToolUse: [{ matcher: "Bash", hooks: [hook] }] } }));
+
+    const report = await doctorClaudeCodeHook(settingsPath);
+    expect(report.status).toBe("broken");
+    expect(report.checkedPaths).toEqual([launcher, missing]);
+    expect(report.missingPaths).toEqual([missing]);
+  });
+
   it("flags stale Homebrew Cellar hook commands as broken", async () => {
     const home = await createTempDir();
     const settingsPath = join(home, "settings.json");

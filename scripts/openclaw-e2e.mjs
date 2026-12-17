@@ -135,6 +135,8 @@ try {
       "--code-mode", "direct", "--model", "fixture/fixture", "--timeout", "90", "--json",
     ], 240_000);
     if (serverError) throw serverError;
+    // OpenClaw can finish the turn with unmodified output after a plugin load error.
+    assert.doesNotMatch(result.stderr, /tokenjuice failed during load/iu);
     assert.doesNotMatch(result.stderr, /CLI cleanup failed|Spawn broker cleanup failed/iu);
     const receipt = JSON.parse(result.stdout);
     assert.equal(receipt.ok, true);

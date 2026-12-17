@@ -5,10 +5,10 @@ the model-facing content of successful foreground `bash` results. It compacts
 stdout while preserving stderr and leaves canonical values unchanged. It does
 not change approvals, command arguments or execution status.
 
-The contract is pinned to DeepSeek Harness `0.2.2-alpha.2`, source revision
-`ce7073d51254c26cd63b22a60835b8f948deb447`:
+We test DeepSeek Harness `0.2.2-alpha.2` and `0.3.0-rc.3`. The original
+`0.2.2-alpha.2` implementation documents the
 [post-execute waterfall](https://github.com/deepseek-ai/deepseek-harness/blob/ce7073d51254c26cd63b22a60835b8f948deb447/packages/core/tools/src/events.ts),
-[decision types](https://github.com/deepseek-ai/deepseek-harness/blob/ce7073d51254c26cd63b22a60835b8f948deb447/packages/core/tools/src/contracts.ts),
+[decision types](https://github.com/deepseek-ai/deepseek-harness/blob/ce7073d51254c26cd63b22a60835b8f948deb447/packages/core/tools/src/contracts.ts), and
 [Bash rendering](https://github.com/deepseek-ai/deepseek-harness/blob/ce7073d51254c26cd63b22a60835b8f948deb447/packages/shell/tool-bash/src/render.ts).
 
 ## Preserved outcomes
@@ -35,7 +35,7 @@ The plugin therefore skips PTC sub-dispatches. In PTC workflows, explicitly run
 `pnpm build` creates a self-contained plugin package at
 `dist/hosts/deepseek-harness/bundle`, also included in the tokenjuice npm package.
 It contains `index.js`, a package manifest and the Cordis insertion patch.
-Its `engines.dsh` pins the qualified source contract to `0.2.2-alpha.2`.
+Its `engines.dsh` accepts exactly `0.2.2-alpha.2` and `0.3.0-rc.3`.
 Other Harness versions need separate qualification.
 
 From a tokenjuice source checkout:
@@ -66,8 +66,9 @@ and an exact raw command in a fresh native session.
 
 ## Native acceptance fixture
 
-The pinned `0.2.2-alpha.2` fixture runs baseline and installed-plugin headless
-sessions against a loopback Chat Completions endpoint. It uses a disposable home,
+For each version the fixture runs three headless sessions, one before
+installation, one with the plugin active and one after removal. A loopback endpoint checks each Bash
+result in the next model request. Each run uses a disposable home,
 profile and Git repository, fixed Bash calls and a dummy local credential; it
 does not use a vendor account or an external model service. The native profile
 manager adds and removes an isolated copy of the built bundle, with an offline
@@ -78,9 +79,10 @@ pnpm build
 node scripts/deepseek-e2e.mjs /path/to/@deepseek-ai/dsh/lib/bin.js
 ```
 
-Use Node 26 and keep `pnpm` on PATH. The Harness itself requires Node 24.9 or
-newer. The fixture can take a second argument pointing to a packaged tokenjuice
-`dist/cli/main.js`; its DeepSeek bundle must belong to that same package.
+Keep `pnpm` on PATH. For `0.3.0-rc.3`, use Node `^24.22.3` or `>=26.13.1`.
+The optional second argument points to a packaged `dist/cli/main.js`. The
+fixture loads the DeepSeek bundle from that package. CI passes the expected
+version as a third argument.
 
 The next model requests must contain shortened Git status for 80 modified files.
 Native JSON tool-result events must match those model-facing bytes. Exact file

@@ -22,7 +22,7 @@ await writeFile(join(bundleDir, "package.json"), `${JSON.stringify({
   type: "module",
   main: "index.js",
   files: ["index.js", "cordis.patch.yml"],
-  engines: { dsh: "0.2.2-alpha.2" },
+  engines: { dsh: "0.2.2-alpha.2 || 0.3.0-rc.3" },
   dsh: { bundle: { patch: "./cordis.patch.yml" } },
 }, null, 2)}\n`);
 await writeFile(join(bundleDir, "cordis.patch.yml"), "- insert:\n    - id: tokenjuice\n      name: tokenjuice-deepseek-harness\n");

@@ -441,7 +441,7 @@ jobs:
       - name: Build native fixture CLI
         run: pnpm build
       - name: Install pinned standalone OmO launcher and engine
-        run: npm install --prefix "$RUNNER_TEMP/tokenjuice-omo" --ignore-scripts --no-audit --no-fund omo-ai@5.1.101
+        run: npm install --prefix "$RUNNER_TEMP/tokenjuice-omo" --ignore-scripts --no-audit --no-fund omo-ai@5.1.135
       - name: Verify native OmO discovery and model-visible results
         run: node scripts/omo-e2e.mjs "$RUNNER_TEMP/tokenjuice-omo/node_modules/omo-ai/bin/omo.js"
 

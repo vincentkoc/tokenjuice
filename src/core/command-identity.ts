@@ -159,7 +159,9 @@ export function isMachineReadableGitInspectionCommand(input: Pick<ToolExecutionI
 }
 
 function isGitBlobSpecifier(arg: string): boolean {
-  return /^[^:]+:.+/u.test(arg);
+  // Git accepts both <revision>:<path> and :[<stage>:]<path>.
+  // A leading :/ searches commit messages instead.
+  return /^[^:]+:.+/u.test(arg) || /^:(?!\/).+/u.test(arg);
 }
 
 function isGitShowFileContentArgv(argv: string[]): boolean {
@@ -232,22 +234,84 @@ function getSshRemoteCommand(argv: string[]): string | null {
   return null;
 }
 
+const GH_VALUE_OPTIONS = new Set([
+  "-R", "--repo", "--hostname", "--cache", "--input", "-F", "--field", "-f", "--raw-field",
+  "-H", "--header", "-q", "--jq", "-X", "--method", "-p", "--preview", "-t", "--template",
+]);
+
+function isGhApiContentRead(argv: string[]): boolean {
+  let api = false;
+  let endpoint: string | undefined;
+  let method: string | undefined;
+  let hasBody = false;
+  let contentQuery = false;
+  let rawMedia = false;
+
+  for (let i = 1; i < argv.length; i++) {
+    const arg = argv[i]!;
+    if (arg === "--") {
+      endpoint ??= argv[i + 1];
+      break;
+    }
+    if (!arg.startsWith("-")) {
+      if (!api && arg !== "api") return false;
+      if (api) endpoint ??= arg;
+      api = true;
+      continue;
+    }
+
+    // In a short cluster such as -iXGET the first value-taking flag
+    // consumes the rest of the cluster or the next argument.
+    const long = arg.startsWith("--");
+    const offset = long ? arg.split("=", 1)[0]!.length : arg.search(/[RFfHqXpt]/u) + 1;
+    if (!offset) continue;
+    const option = long ? arg.slice(0, offset) : "-" + arg[offset - 1];
+    if (!GH_VALUE_OPTIONS.has(option)) continue;
+    const value = offset === arg.length ? argv[++i] : arg.slice(offset).replace(/^=/u, "");
+    if (option === "-X" || option === "--method") method = value?.toUpperCase();
+    if (option === "-q" || option === "--jq") contentQuery = /^\.content\b/u.test(value?.trim() ?? "");
+    if (option === "-H" || option === "--header") {
+      rawMedia ||= /^accept:\s*application\/vnd\.github(?:\.v3)?\.raw(?:\+json)?\b/iu.test(value ?? "");
+    }
+    if (["-F", "-f", "--field", "--raw-field", "--input"].includes(option)) hasBody = true;
+  }
+
+  // gh defaults to POST when fields or an input file are supplied.
+  if (!api || !endpoint || (method ?? (hasBody ? "POST" : "GET")) !== "GET") return false;
+  const path = endpoint.split(/[?#]/u, 1)[0]!
+    .replace(/^https?:\/\/[^/]+/iu, "")
+    .replace(/^\$(?:\w+|\{\w+\})\/(?=(?:api\/v3\/)?repos\/)/u, "");
+  // Before the shell runs, one variable may stand for a whole repository
+  // URL or for both the owner and repository in a relative endpoint.
+  const parts = path.replace(/^\/?(?:api\/v3\/)?/u, "").split("/");
+  const variable = (value: string | undefined) => !!value && /^\$(?:\w+|\{\w+\})$/u.test(value);
+  const resource = (i: number) => parts[i] === "contents"
+    || (parts[i] === "git" && parts[i + 1] === "blobs" && !!parts[i + 2]);
+  if (variable(parts[0])) return resource(1);
+  if (parts[0] !== "repos") return false;
+  if (parts[1] && parts[2] && resource(3)) return true;
+  // repos/$OWNER/contents/issues can list issues for a repo called contents.
+  // Honor explicit file projections and GitHub's combined repo variables.
+  const combined = /^\$\{?(?:GH_REPO|GITHUB_REPOSITORY)\}?$/u.test(parts[1] ?? "");
+  return variable(parts[1]) && resource(2) && (parts[2] === "git" || combined || contentQuery || rawMedia);
+}
+
+function isRepositoryContentArgv(argv: string[]): boolean {
+  const name = getCommandName(argv);
+  if (name === "git") return isGitShowFileContentArgv(argv);
+  return (name === "gh" || name === "ghx") && isGhApiContentRead(argv);
+}
+
+export function isRepositoryContentCommand(input: Pick<ToolExecutionInput, "argv" | "command">): boolean {
+  return isRepositoryContentArgv(getInspectionArgv(input));
+}
+
 function isFileContentInspectionArgv(argv: string[]): boolean {
   const argv0 = getCommandName(argv);
   if (!argv0) {
     return false;
   }
-  return FILE_CONTENT_INSPECTION_COMMANDS.has(argv0) || isGitShowFileContentArgv(argv);
-}
-
-function isGhApiContentsDecodeCommand(command: string | undefined): boolean {
-  if (!command) {
-    return false;
-  }
-  return /\bgh\s+api\b/u.test(command)
-    && /\/contents\//u.test(command)
-    && /--jq(?:=|\s+)['"]?\.content['"]?/u.test(command)
-    && /\|\s*base64\s+(?:-[dD]\b|--decode\b)/u.test(command);
+  return FILE_CONTENT_INSPECTION_COMMANDS.has(argv0) || isRepositoryContentArgv(argv);
 }
 
 function isRepositoryInspectionArgv(argv: string[]): boolean {
@@ -335,14 +399,16 @@ function getInspectionArgv(
     return [];
   }
 
-  const sourceCommand = extractPipelineSourceCommand(stripLeadingCdPrefix(input.command));
+  // A pipeline can leave both a shell runner and its body without parsed
+  // arguments. Inspect the source inside the runner or subshell first.
+  const command = candidate.command?.trim() ?? input.command;
+  const body = command.startsWith("(") && command.endsWith(")") ? command.slice(1, -1) : command;
+  const sourceCommand = extractPipelineSourceCommand(stripLeadingCdPrefix(body));
   return sourceCommand ? tokenizeCommand(sourceCommand) : [];
 }
 
 export function isFileContentInspectionCommand(input: Pick<ToolExecutionInput, "argv" | "command">): boolean {
-  const candidates = deriveCommandMatchCandidates(input);
-  return isFileContentInspectionArgv(getInspectionArgv(input, candidates))
-    || candidates.some((candidate) => isGhApiContentsDecodeCommand(candidate.command));
+  return isFileContentInspectionArgv(getInspectionArgv(input));
 }
 
 export function isPackageLockSummaryInspectionCommand(input: Pick<ToolExecutionInput, "argv" | "command">): boolean {
@@ -359,7 +425,8 @@ export function isPackageLockSummaryInspectionCommand(input: Pick<ToolExecutionI
 
 function isVerbatimRemoteInspectionCommand(command: string): boolean {
   const effectiveCommand = unwrapShellRunner({ command }) ?? command;
-  const isSingleGhContentsDecode = isGhApiContentsDecodeCommand(effectiveCommand)
+  const isSingleGhContentsDecode = /--jq(?:=|\s+)['"]?\.content['"]?/u.test(effectiveCommand)
+    && isRepositoryContentCommand({ command: effectiveCommand })
     && !hasSequentialShellCommands(effectiveCommand)
     && /^[^|]+\|\s*base64\s+(?:-[dD]\b|--decode\b)\s*$/u.test(effectiveCommand.trim());
   if (isSingleGhContentsDecode) {

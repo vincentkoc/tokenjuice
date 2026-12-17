@@ -477,6 +477,30 @@ describe("isFileContentInspectionCommand", () => {
     expect(isFileContentInspectionCommand({ command: "env -- git show HEAD:README.md" })).toBe(true);
   });
 
+  it.each([
+    "ghx --no-cache api repos/example/project/branches/contents",
+    "gh api repos/example/project/contents-extra",
+    "gh api repos/$OWNER/contents/issues",
+    "ghx api repos/$OWNER/contents/issues --template .content",
+    "gh api repos/$OWNER/project/branches/contents/file --jq .content",
+    "ghx api -iXPUT repos/example/project/contents/file",
+    "gh api -X PUT repos/example/project/contents/file --input update.json",
+    "gh api repos/example/project/contents/file --method=DELETE",
+    "ghx api -XPOST repos/example/project/contents/file",
+    "gh api repos/example/project/contents/file -f message=update",
+    "gh api repos/example/project/contents/file --field=message=update",
+    "gh api --input update.json repos/example/project/contents/file",
+    "gh api https://api.github.com/search/code?q=/repos/example/project/contents/file",
+    "gh api repos/example/project/issues --template 'repos/example/project/contents/{{.title}}'",
+    "ghx --no-cache api -t repos/example/project/contents/file repos/example/project/issues",
+    "gh pr view --json body --jq .body",
+    "git show :/fix",
+    "git show --format=%h:%s HEAD",
+    "git show HEAD -- a:b",
+  ])("distinguishes non-file operations like %s", (command) => {
+    expect(isFileContentInspectionCommand({ command })).toBe(false);
+  });
+
   it("returns false for normal search commands", () => {
     expect(isFileContentInspectionCommand({ command: "rg AssertionError src" })).toBe(false);
   });

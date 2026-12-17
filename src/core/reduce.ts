@@ -1,7 +1,7 @@
 import { loadRules } from "./rules.js";
 import { hasMultipleSubstantiveShellCommands } from "./command-match.js";
 import { classifyExecution, resolveRuleMatch } from "./classify.js";
-import { isFileContentInspectionCommand, isMachineReadableGitInspectionCommand, isVerbatimConfigInspectionCommand } from "./command-identity.js";
+import { isFileContentInspectionCommand, isMachineReadableGitInspectionCommand, isRepositoryContentCommand, isVerbatimConfigInspectionCommand } from "./command-identity.js";
 import { normalizeExecutionInput } from "./execution-input.js";
 import { clampTextMiddleWithMetadata, clampTextWithMetadata, collapseRepeatedEmojiBanner, countTextChars, dedupeAdjacent, headTail, normalizeLines, pluralize, stripAnsi, trimEmptyEdges } from "./text.js";
 import { storeArtifact, tryStoreArtifactMetadata } from "./artifacts.js";
@@ -439,7 +439,7 @@ export async function reduceExecutionWithRules(
     ?? rules.find((rule) => rule.rule.id === "generic/fallback");
   const requiresVerbatimOutput = (matchedRule && shouldPassThrough(matchedRule, reducerInput, plainText))
     || isMachineReadableGitInspectionCommand(input, rawText.includes("\0"))
-    || (!multipleSubstantiveCommands && isVerbatimConfigInspectionCommand(input))
+    || (!multipleSubstantiveCommands && (isRepositoryContentCommand(input) || isVerbatimConfigInspectionCommand(input)))
     || (needsBuildFailureSelection && !buildFailure);
   if (opts.raw || requiresVerbatimOutput) return verbatimResult();
 

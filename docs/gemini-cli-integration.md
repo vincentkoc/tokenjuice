@@ -1,6 +1,6 @@
 # Gemini CLI integration
 
-Gemini CLI support is beta. Native session acceptance pins Gemini CLI 0.73.0.
+Gemini CLI support is beta. Native session acceptance pins Gemini CLI 0.74.0.
 
 `tokenjuice install gemini-cli` writes a user-level `BeforeTool` hook for
 `run_shell_command`. It routes shell commands through the shared `tokenjuice wrap`
@@ -54,7 +54,8 @@ Gemini trims edge whitespace and adds a process-group ID to shell results. Exact
 reads match the baseline host result; raw comparisons normalize only that volatile
 footer ID. The native stream labels shell execution successful even for exit 7,
 so the test separately checks model-visible exit status and both output streams.
-This verifies native delivery, not remote provider availability or model reasoning.
+After uninstall, every model-visible result must match its original baseline
+apart from the process-group ID.
 
 See the upstream [hook contract](https://geminicli.com/docs/hooks/reference/) and
 [configuration reference](https://geminicli.com/docs/reference/configuration/).

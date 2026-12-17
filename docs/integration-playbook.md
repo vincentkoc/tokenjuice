@@ -241,9 +241,9 @@ shell tools are outside this check.
 
 ### Gemini CLI session acceptance
 
-`node scripts/gemini-e2e.mjs /path/to/gemini` runs native Gemini CLI 0.73.0
-against a loopback Gemini API endpoint. Baseline and installed sessions execute
-shell commands in a disposable trusted workspace with an isolated
+`node scripts/gemini-e2e.mjs /path/to/gemini` runs native Gemini CLI 0.74.0
+against a loopback Gemini API endpoint. Baseline, installed and post-uninstall sessions
+execute shell commands in a disposable trusted workspace with an isolated
 `GEMINI_CLI_HOME` root. Assertions inspect follow-up model requests for listing
 compaction, exact reads, Bash syntax independent of the login shell, raw bypass,
 failure output and exit code 7. Native stream

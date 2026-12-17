@@ -623,7 +623,7 @@ jobs:
         run: node scripts/kimi-e2e.mjs "$RUNNER_TEMP/tokenjuice-kimi/node_modules/@moonshot-ai/kimi-code/dist/main.mjs"
 
       - name: Install pinned Gemini CLI host
-        run: npm install --prefix "$RUNNER_TEMP/tokenjuice-gemini" --ignore-scripts --no-audit --no-fund @google/gemini-cli@0.73.0
+        run: npm install --prefix "$RUNNER_TEMP/tokenjuice-gemini" --ignore-scripts --no-audit --no-fund @google/gemini-cli@0.74.0
 
       - name: Verify Gemini CLI model-visible tool results
         run: node scripts/gemini-e2e.mjs "$RUNNER_TEMP/tokenjuice-gemini/node_modules/@google/gemini-cli/bundle/gemini.js"

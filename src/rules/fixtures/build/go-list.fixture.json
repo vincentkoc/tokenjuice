@@ -1,0 +1,16 @@
+{
+  "id": "build-go-list-basic",
+  "ruleId": "build/go-list",
+  "input": {
+    "toolName": "exec",
+    "command": "go list ./...",
+    "combinedText": "example.org/site/pkg/group00\nexample.org/site/pkg/group01\nexample.org/site/pkg/group02\nexample.org/site/pkg/group03\nexample.org/site/pkg/group04\nexample.org/site/pkg/group05\nexample.org/site/pkg/group06\nexample.org/site/pkg/group07\nexample.org/site/pkg/group08\nexample.org/site/pkg/group09\nexample.org/site/pkg/group10\nexample.org/site/pkg/group11\nexample.org/site/pkg/group12\nexample.org/site/pkg/group13\nexample.org/site/pkg/group14\n",
+    "exitCode": 0
+  },
+  "expect": {
+    "matchedReducer": "build/go-list",
+    "family": "build-go",
+    "contains": ["15 packages", "example.org/site/pkg/group00", "example.org/site/pkg/group14"],
+    "excludes": ["example.org/site/pkg/group08"]
+  }
+}

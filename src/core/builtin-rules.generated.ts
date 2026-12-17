@@ -10,6 +10,7 @@ import rule_build_deno_check from "../rules/build/deno-check.json" with { type: 
 import rule_build_dotnet from "../rules/build/dotnet.json" with { type: "json" };
 import rule_build_esbuild from "../rules/build/esbuild.json" with { type: "json" };
 import rule_build_go_build from "../rules/build/go-build.json" with { type: "json" };
+import rule_build_go_list from "../rules/build/go-list.json" with { type: "json" };
 import rule_build_gradle from "../rules/build/gradle.json" with { type: "json" };
 import rule_build_maven from "../rules/build/maven.json" with { type: "json" };
 import rule_build_msbuild from "../rules/build/msbuild.json" with { type: "json" };
@@ -165,6 +166,7 @@ export const BUNDLED_BUILTIN_RULES: JsonRule[] = [
   rule_build_dotnet as JsonRule, // rules/build/dotnet.json
   rule_build_esbuild as JsonRule, // rules/build/esbuild.json
   rule_build_go_build as JsonRule, // rules/build/go-build.json
+  rule_build_go_list as JsonRule, // rules/build/go-list.json
   rule_build_gradle as JsonRule, // rules/build/gradle.json
   rule_build_maven as JsonRule, // rules/build/maven.json
   rule_build_msbuild as JsonRule, // rules/build/msbuild.json

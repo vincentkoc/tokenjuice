@@ -10,8 +10,8 @@ import { createProcessRunner, removeReadOnlyFixture } from "./e2e-process.mjs";
 const cli = fileURLToPath(new URL("../dist/cli/main.js", import.meta.url));
 const marker = "Keep this project instruction through regeneration.";
 const hosts = [
-  ["aether", "aether 0.10.15", ".aether/tokenjuice.md"],
-  ["agent-layer", "v1.9.5", ".agent-layer/instructions/tokenjuice.md"],
+  ["aether", "aether 0.10.18", ".aether/tokenjuice.md"],
+  ["agent-layer", "v1.9.6", ".agent-layer/instructions/tokenjuice.md"],
   ["agentsmesh", "agentsmesh v0.44.0", ".agentsmesh/rules/tokenjuice.md"],
   ["ruler", "0.3.46", ".ruler/tokenjuice.md"],
 ];
@@ -102,12 +102,17 @@ for (const [i, [host, version, source]] of hosts.entries()) {
     checkGuidance(await project.render(), false);
     await project.beforeInstall?.();
     await tj("install");
-    assert.ok((await lstat(join(cwd, source))).isFile());
+    const path = join(cwd, source);
+    assert.ok((await lstat(path)).isFile());
+    const installed = await readFile(path);
     assert.equal((await tj("doctor")).status, "ok");
+    checkGuidance(await project.render(), true);
+    await tj("install");
+    assert.deepEqual(await readFile(path), installed, `${host} reinstall changed the instructions`);
     checkGuidance(await project.render(), true);
     await project.beforeRemoval?.();
     assert.equal((await tj("uninstall")).removed, true);
-    await assert.rejects(lstat(join(cwd, source)), { code: "ENOENT" });
+    await assert.rejects(lstat(path), { code: "ENOENT" });
     assert.equal((await tj("doctor")).status, "disabled");
     checkGuidance(await project.render(), false);
   } finally {

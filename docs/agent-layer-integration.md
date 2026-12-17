@@ -68,4 +68,4 @@ al sync
 
 Check that the generated instructions no longer include the guidance. The
 install, sync and removal sequence was exercised with Agent Layer 0.9.1,
-1.0.0 and 1.9.5 on macOS. This test covers generated instructions only.
+1.0.0, 1.9.5 and 1.9.6 on macOS. This test covers generated instructions only.

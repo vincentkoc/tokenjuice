@@ -1,0 +1,16 @@
+{
+  "id": "filesystem-eza-basic",
+  "ruleId": "filesystem/eza",
+  "input": {
+    "toolName": "exec",
+    "command": "eza -1 .",
+    "combinedText": "group00-report.txt\ngroup01-report.txt\ngroup02-report.txt\ngroup03-report.txt\ngroup04-report.txt\ngroup05-report.txt\ngroup06-report.txt\ngroup07-report.txt\ngroup08-report.txt\ngroup09-report.txt\ngroup10-report.txt\ngroup11-report.txt\ngroup12-report.txt\ngroup13-report.txt\ngroup14-report.txt\ngroup15-report.txt\ngroup16-report.txt\n",
+    "exitCode": 0
+  },
+  "expect": {
+    "matchedReducer": "filesystem/eza",
+    "family": "filesystem-listing",
+    "contains": ["17 items", "group00-report.txt", "group16-report.txt"],
+    "excludes": ["group09-report.txt"]
+  }
+}

@@ -43,6 +43,7 @@ import rule_devops_kubectl_logs from "../rules/devops/kubectl-logs.json" with { 
 import rule_devops_pulumi from "../rules/devops/pulumi.json" with { type: "json" };
 import rule_devops_terraform from "../rules/devops/terraform.json" with { type: "json" };
 import rule_devops_terragrunt from "../rules/devops/terragrunt.json" with { type: "json" };
+import rule_filesystem_eza from "../rules/filesystem/eza.json" with { type: "json" };
 import rule_filesystem_fd from "../rules/filesystem/fd.json" with { type: "json" };
 import rule_filesystem_find from "../rules/filesystem/find.json" with { type: "json" };
 import rule_filesystem_git_ls_files from "../rules/filesystem/git-ls-files.json" with { type: "json" };
@@ -198,6 +199,7 @@ export const BUNDLED_BUILTIN_RULES: JsonRule[] = [
   rule_devops_pulumi as JsonRule, // rules/devops/pulumi.json
   rule_devops_terraform as JsonRule, // rules/devops/terraform.json
   rule_devops_terragrunt as JsonRule, // rules/devops/terragrunt.json
+  rule_filesystem_eza as JsonRule, // rules/filesystem/eza.json
   rule_filesystem_fd as JsonRule, // rules/filesystem/fd.json
   rule_filesystem_find as JsonRule, // rules/filesystem/find.json
   rule_filesystem_git_ls_files as JsonRule, // rules/filesystem/git-ls-files.json

@@ -86,6 +86,7 @@ describe("rules", () => {
       "devops/pulumi",
       "devops/terraform",
       "devops/terragrunt",
+      "filesystem/eza",
       "filesystem/fd",
       "filesystem/find",
       "filesystem/git-ls-files",

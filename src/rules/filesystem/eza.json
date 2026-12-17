@@ -1,0 +1,38 @@
+{
+  "id": "filesystem/eza",
+  "family": "filesystem-listing",
+  "description": "Count and sample plain one-entry-per-line eza listings.",
+  "match": {
+    "toolNames": ["exec"],
+    "argvPrefixes": [["eza", "-1"], ["eza", "--oneline"]]
+  },
+  "passthrough": {
+    "unlessSuccessful": true,
+    "flags": [
+      "--long",
+      "-l",
+      "--tree",
+      "-T",
+      "--git",
+      "--icons",
+      "-0",
+      "--null",
+      "-h",
+      "--color",
+      "--classify",
+      "-F"
+    ],
+    "unlessEveryLineMatches": ["[\\p{L}\\p{N}+._~-]+"],
+    "unlessOutputMatches": "\\S"
+  },
+  "summarize": {
+    "head": 5,
+    "tail": 3
+  },
+  "counters": [
+    {
+      "name": "item",
+      "pattern": "\\S"
+    }
+  ]
+}

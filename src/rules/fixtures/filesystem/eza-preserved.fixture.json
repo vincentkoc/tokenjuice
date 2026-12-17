@@ -1,0 +1,16 @@
+{
+  "id": "filesystem-eza-preserved",
+  "ruleId": "filesystem/eza",
+  "input": {
+    "toolName": "exec",
+    "argv": ["eza", "--oneline", "."],
+    "command": "eza --oneline .",
+    "combinedText": "group00-report.txt\ngroup01-report.txt\ngroup02-report.txt\ngroup03-report.txt\ngroup04-report.txt\ngroup05-report.txt\ngroup06-report.txt\ngroup07-report.txt\ngroup08-report.txt\ngroup09-report.txt\ncurrent@\ngroup11-report.txt\ngroup12-report.txt\ngroup13-report.txt\ngroup14-report.txt\ngroup15-report.txt\ngroup16-report.txt\n",
+    "exitCode": 0
+  },
+  "expect": {
+    "matchedReducer": "filesystem/eza",
+    "family": "filesystem-listing",
+    "contains": ["group00-report.txt", "current@", "group16-report.txt"]
+  }
+}

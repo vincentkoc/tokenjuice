@@ -1,6 +1,6 @@
 # Codex CLI integration
 
-Use `tokenjuice wrap -- <command>` for compaction in Codex CLI 0.175.0. The native
+Use `tokenjuice wrap -- <command>` for compaction in Codex CLI 0.178.0. The native
 `PostToolUse` Bash payload supplies plain output without the command's exit
 status. Replacing that output could remove the failure status that Codex adds
 before its next model request. The hook therefore leaves these results intact
@@ -10,6 +10,11 @@ and adds no duplicate summary.
 tokenjuice wrap -- find src -type f
 tokenjuice wrap --raw -- find src -type f
 ```
+
+To put the commands in the project instructions, run `tokenjuice install agents-md`.
+Use `tokenjuice wrap --keep-failures -- <command>` when a failed command must
+retain its stdout, stderr and exit status within the capture limit. The
+[project guidance](agents-md-integration.md) leaves the choice to the agent.
 
 The optional hook installer remains available for payloads that supply an
 explicit exit code:
@@ -49,11 +54,11 @@ permitted`), including with the distribution's `bubblewrap` package. Linux nativ
 acceptance remains unqualified; see Codex's [sandbox setup guide](https://learn.chatgpt.com/docs/sandboxing)
 for its host requirements.
 
-The fixture runs pinned Codex CLI 0.175.0 against a loopback Responses API endpoint
+The fixture runs pinned Codex CLI 0.178.0 against a loopback Responses API endpoint
 in a disposable home and project. It captures the next model request after each
-real shell command, comparing baseline and installed sessions for a complete
+real shell command, comparing baseline, installed and uninstalled sessions for a complete
 80-file listing, exact CRLF content, explicit wrapping, raw bypass, and a failed
-listing with exit code 7. It checks native command status events, verifies that
+listing with exit code 7, both directly and with `--keep-failures`. It checks native command status events, verifies that
 the installed hook actually ran its status guard, and rejects duplicate
 observations. Chunk IDs and elapsed time are excluded from comparisons; output
 and exit status remain exact.

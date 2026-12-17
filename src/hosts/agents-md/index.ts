@@ -92,6 +92,7 @@ const TOKENJUICE_AGENTS_MD_BLOCK = [
     wrapBullet:
       "- When running terminal commands from an agent that reads AGENTS.md, prefer `tokenjuice wrap -- <command>` for commands likely to produce long output.",
   }),
+  "- Use `tokenjuice wrap --keep-failures -- <command>` to keep failed stdout, stderr and exit status.",
   TOKENJUICE_AGENTS_MD_END,
 ].join("\n");
 

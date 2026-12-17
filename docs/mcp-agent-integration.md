@@ -23,7 +23,7 @@ tokenjuice uninstall mcp-agent
 - The definition intentionally does not suggest `tokenjuice wrap --full`.
 - Existing `.mcp-agent/agents/tokenjuice.md` content is backed up before install.
 - Reinstalling a current tokenjuice definition is idempotent and does not create a backup.
-- Uninstall only removes tokenjuice-owned definitions. When install replaced a custom definition, uninstall restores that exact backup.
+- Uninstall keeps edited definitions. If the generated file is unchanged, it restores the original custom definition. When a recorded backup is missing, restore it before retrying install or uninstall.
 
 ## loading
 

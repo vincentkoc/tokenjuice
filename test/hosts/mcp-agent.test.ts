@@ -206,6 +206,41 @@ describe("mcp-agent definition", () => {
     await expect(readFile(`${agentPath}.bak`, "utf8")).rejects.toMatchObject({ code: "ENOENT" });
   });
 
+  it("keeps edits even after reinstalling a definition with both markers", async () => {
+    const projectDir = await createTempDir();
+    const path = join(projectDir, ".mcp-agent", "agents", "tokenjuice.md");
+    await mkdir(join(projectDir, ".mcp-agent", "agents"), { recursive: true });
+    await writeFile(path, "original\r\n");
+    await installMcpAgentDefinition(path, { projectDir });
+    const edited = await readFile(path, "utf8") + "Local guidelines\r\n";
+    await writeFile(path, edited);
+
+    expect((await uninstallMcpAgentDefinition(path, { projectDir })).removed).toBe(false);
+    expect(await readFile(path, "utf8")).toBe(edited);
+    expect((await installMcpAgentDefinition(path, { projectDir })).backupPath).toBe(path + ".bak.1");
+    expect((await uninstallMcpAgentDefinition(path, { projectDir })).removed).toBe(true);
+    expect((await uninstallMcpAgentDefinition(path, { projectDir })).removed).toBe(false);
+    expect(await readFile(path, "utf8")).toBe(edited);
+    expect(await readFile(path + ".bak", "utf8")).toBe("original\r\n");
+  });
+
+  it.each([false, true])("leaves the missing backup slot empty for a legacy definition: %s", async (legacy) => {
+    const projectDir = await createTempDir();
+    const path = join(projectDir, ".mcp-agent", "agents", "tokenjuice.md");
+    await mkdir(join(projectDir, ".mcp-agent", "agents"), { recursive: true });
+    await writeFile(path, "original");
+    await installMcpAgentDefinition(path, { projectDir });
+    const text = await readFile(path, "utf8");
+    const current = legacy ? text.replace("<!-- tokenjuice:mcp-agent -->\n\n", "") : text;
+    await writeFile(path, current);
+    await rm(path + ".bak");
+
+    await expect(installMcpAgentDefinition(path, { projectDir })).rejects.toThrow(/backup/u);
+    await expect(uninstallMcpAgentDefinition(path, { projectDir })).rejects.toThrow(/backup/u);
+    expect(await readFile(path, "utf8")).toBe(current);
+    await expect(access(path + ".bak")).rejects.toMatchObject({ code: "ENOENT" });
+  });
+
   it("recognizes and removes an exact legacy tokenjuice definition", async () => {
     const home = await createTempDir();
     const agentPath = join(home, ".mcp-agent", "agents", "tokenjuice.md");

@@ -158,6 +158,19 @@ function buildMcpAgentDefinition(
   ].join("\n");
 }
 
+function matchesGeneratedDefinition(text: string): boolean {
+  const restoreBackupSuffix = readRestoreBackupSuffix(text);
+  return text === buildMcpAgentDefinition({ restoreBackupSuffix }) || isLegacyTokenjuiceMcpAgentDefinitionText(text);
+}
+
+async function checkDefinitionBackup(backupPath: string): Promise<void> {
+  await rejectDefinitionSymlink(backupPath);
+  const backup = await readInstructionFile(backupPath);
+  if (!backup.exists || matchesGeneratedDefinition(backup.text)) {
+    throw new Error(`cannot restore mcp-agent definition from missing or generated backup: ${backupPath}`);
+  }
+}
+
 export async function installMcpAgentDefinition(
   agentPath?: string,
   options: McpAgentDefinitionOptions = {},
@@ -165,8 +178,9 @@ export async function installMcpAgentDefinition(
   const resolvedAgentPath = await resolveAgentPath(agentPath, options);
   await rejectInstallSidecarSymlinks(resolvedAgentPath);
   const existing = await readInstructionFile(resolvedAgentPath);
-  if (existing.exists && isTokenjuiceMcpAgentDefinitionText(existing.text)) {
+  if (existing.exists && matchesGeneratedDefinition(existing.text)) {
     const restoreBackupSuffix = readRestoreBackupSuffix(existing.text);
+    if (restoreBackupSuffix) await checkDefinitionBackup(resolvedAgentPath + restoreBackupSuffix);
     const nextDefinition = buildMcpAgentDefinition({ restoreBackupSuffix });
     if (existing.text === nextDefinition) {
       return { agentPath: resolvedAgentPath };
@@ -202,19 +216,16 @@ export async function uninstallMcpAgentDefinition(
 ): Promise<UninstallMcpAgentDefinitionResult> {
   const resolvedAgentPath = await resolveAgentPath(agentPath, options);
   const existing = await readInstructionFile(resolvedAgentPath);
-  if (!existing.exists || !isTokenjuiceMcpAgentDefinitionText(existing.text)) {
+  if (!existing.exists || !matchesGeneratedDefinition(existing.text)) {
     return { agentPath: resolvedAgentPath, removed: false };
   }
 
   const restoreBackupSuffix = readRestoreBackupSuffix(existing.text);
   if (restoreBackupSuffix) {
     const backupPath = `${resolvedAgentPath}${restoreBackupSuffix}`;
-    await rejectDefinitionSymlink(backupPath);
-    const backup = await readInstructionFile(backupPath);
-    if (backup.exists && !isTokenjuiceMcpAgentDefinitionText(backup.text)) {
-      await rename(backupPath, resolvedAgentPath);
-      return { agentPath: resolvedAgentPath, removed: true };
-    }
+    await checkDefinitionBackup(backupPath);
+    await rename(backupPath, resolvedAgentPath);
+    return { agentPath: resolvedAgentPath, removed: true };
   }
 
   const result = await removeInstructionFile(resolvedAgentPath);

@@ -1,4 +1,5 @@
 import { createCompactionMetadata, createPassthroughCompactionMetadata, mergeCompactionMetadata, type CompactionMetadata } from "./compaction-metadata.js";
+import { dedupeAdjacent } from "./text.js";
 import { compactWhitespace, clipMiddleWithHash, parseJsonObjectLine, parseJsonValue } from "./reduce-utils.js";
 
 import type { ToolExecutionInput } from "../types.js";
@@ -376,34 +377,35 @@ function formatGhStatusCheckRollup(value: unknown, noOmit = false): { lines: str
   };
 }
 
-function formatGhJsonValue(value: unknown, noOmit = false): { lines: string[]; compaction?: CompactionMetadata } {
+type GhSummary = { lines: string[]; compaction?: CompactionMetadata };
+
+function canSummarizeGhRecord(value: unknown): value is Record<string, unknown> {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  // A branch name alone would hide its commit. API errors can carry
+  // plausible titles and other fields that resemble successful results.
+  return !("error" in value || "errors" in value || "commit" in value || "sha" in value);
+}
+
+function formatGhJsonValue(value: unknown, noOmit = false): GhSummary | undefined {
   const compactions: CompactionMetadata[] = [];
   if (Array.isArray(value)) {
-    const lines = value.flatMap((entry) => {
-      if (typeof entry !== "object" || entry === null || Array.isArray(entry)) {
-        return [];
-      }
-      const formatted = formatGhJsonRecord(entry as Record<string, unknown>, noOmit);
-      if (!formatted) {
-        return [];
-      }
-      if (formatted.compaction) {
-        compactions.push(formatted.compaction);
-      }
-      return [formatted.line];
-    });
-
+    const lines: string[] = [];
+    for (const entry of value) {
+      if (!canSummarizeGhRecord(entry)) return undefined;
+      const formatted = formatGhJsonValue(entry, noOmit);
+      if (!formatted) return undefined;
+      for (const line of formatted.lines) lines.push(line);
+      if (formatted.compaction) compactions.push(formatted.compaction);
+    }
+    if (!lines.length) return undefined;
     return {
       lines,
       ...(compactions.length > 0 ? { compaction: mergeCompactionMetadata(...compactions) } : {}),
     };
   }
 
-  if (typeof value !== "object" || value === null) {
-    return { lines: [] };
-  }
-
-  const record = value as Record<string, unknown>;
+  if (!canSummarizeGhRecord(value)) return undefined;
+  const record = value;
   const lines: string[] = [];
   const header = formatGhJsonRecord(record, noOmit);
   if (header) {
@@ -413,6 +415,9 @@ function formatGhJsonValue(value: unknown, noOmit = false): { lines: string[]; c
     }
   }
 
+  for (const check of getGhCollection(record.statusCheckRollup)) {
+    if (!canSummarizeGhRecord(check) || !getGhString(check, "name", "context", "workflowName")) return undefined;
+  }
   const statusCheckRollup = formatGhStatusCheckRollup(record.statusCheckRollup, noOmit);
   if (statusCheckRollup.lines.length > 0) {
     lines.push(...statusCheckRollup.lines);
@@ -428,19 +433,15 @@ function formatGhJsonValue(value: unknown, noOmit = false): { lines: string[]; c
     }
 
     for (const entry of collection) {
-      if (typeof entry !== "object" || entry === null || Array.isArray(entry)) {
-        continue;
-      }
-      const formatted = formatGhJsonRecord(entry as Record<string, unknown>, noOmit);
-      if (formatted) {
-        lines.push(formatted.line);
-        if (formatted.compaction) {
-          compactions.push(formatted.compaction);
-        }
-      }
+      if (!canSummarizeGhRecord(entry)) return undefined;
+      const formatted = formatGhJsonRecord(entry, noOmit);
+      if (!formatted) return undefined;
+      lines.push(formatted.line);
+      if (formatted.compaction) compactions.push(formatted.compaction);
     }
   }
 
+  if (!lines.length) return undefined;
   return {
     lines,
     ...(compactions.length > 0 ? { compaction: mergeCompactionMetadata(...compactions) } : {}),
@@ -637,42 +638,21 @@ function filterGhRunLogSignalLines(lines: string[], noOmit = false): { lines: st
   };
 }
 
-export function rewriteGhLines(lines: string[], input: ToolExecutionInput, noOmit = false): { lines: string[]; compaction?: CompactionMetadata } {
+export function rewriteGhLines(lines: string[], input: ToolExecutionInput, noOmit = false, dedupe = false): GhSummary | undefined {
   const nonEmpty = lines.filter((line) => line.trim() !== "");
-  if (nonEmpty.length === 0) {
-    return { lines: [] };
-  }
+  if (nonEmpty.length === 0) return { lines: [] };
 
-  const parsedWholeJson = parseJsonValue(nonEmpty.join("\n"));
-  if (parsedWholeJson !== null) {
-    const rewrittenWholeJson = formatGhJsonValue(parsedWholeJson, noOmit);
-    if (rewrittenWholeJson.lines.length > 0) {
-      return rewrittenWholeJson;
+  // Format structured results only when every row can be represented.
+  // Returning undefined tells the reducer to keep the complete raw text.
+  if (!isGhRunLogCommand(input)) {
+    const parsedWholeJson = parseJsonValue(nonEmpty.join("\n"));
+    if (parsedWholeJson !== null) return formatGhJsonValue(parsedWholeJson, noOmit);
+    if (nonEmpty.some((line) => /^\s*(?:\{|\[|"|(?:null|true|false|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)\s*$)/u.test(line))) {
+      return formatGhJsonValue(nonEmpty.map(parseJsonObjectLine), noOmit);
     }
   }
 
-  const parsedJsonLines = nonEmpty.map(parseJsonObjectLine);
-  if (parsedJsonLines.every((entry) => entry !== null)) {
-    const compactions: CompactionMetadata[] = [];
-    const rewritten = parsedJsonLines
-      .map((entry) => formatGhJsonRecord(entry!, noOmit))
-      .flatMap((line) => {
-        if (!line || line.line.length === 0) {
-          return [];
-        }
-        if (line.compaction) {
-          compactions.push(line.compaction);
-        }
-        return [line.line];
-      });
-    if (rewritten.length > 0) {
-      return {
-        lines: rewritten,
-        ...(compactions.length > 0 ? { compaction: mergeCompactionMetadata(...compactions) } : {}),
-      };
-    }
-  }
-
+  if (dedupe && !noOmit) lines = dedupeAdjacent(lines);
   if (isGithubCliCommand((input.argv ?? [])[0])) {
     const formattedLines = lines.map(formatGhTableLine);
     if (isGhRunLogCommand(input)) {

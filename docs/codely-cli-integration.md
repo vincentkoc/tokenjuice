@@ -26,6 +26,11 @@ remains unchanged. Doctor reports disabled hooks as broken. Check Codely's
 `/hooks` controls before use. Project and system settings can override the user scope, so check the effective hook state
 in Codely as well.
 
+If doctor reports a different Tokenjuice version, check the launcher in
+`hooks.BeforeTool`. Earlier packages can lack the `codely-cli-before-tool`
+command even when the path exists. Update the package at that path and run
+`tokenjuice doctor codely-cli` again.
+
 Existing settings and unrelated hooks are preserved. Settings symlinks and file
 permissions are retained. Malformed settings and dangling links are rejected.
 Before changing an existing file, install and uninstall save a backup as

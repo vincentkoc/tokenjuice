@@ -130,7 +130,7 @@ export async function doctorClineHook(
     issues.push("legacy tokenjuice PostToolUse hook is not discovered by current Cline; reinstall tokenjuice");
   }
   if (process.platform === "win32") issues.push("Cline input wrapping requires a POSIX shell; use tokenjuice wrap manually on Windows");
-  return { hookPath: path, ...fields, issues, ...(issues.length && (file?.metadata || issues.length > fields.issues.length) ? { status: "broken" as const } : {}) };
+  return { hookPath: path, ...fields, issues, status: issues.length > fields.issues.length ? "broken" : fields.status };
 }
 
 export async function runClinePreToolUseHook(rawText: string, wrapLauncher = "tokenjuice"): Promise<number> {

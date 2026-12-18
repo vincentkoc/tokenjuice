@@ -5,6 +5,13 @@ import { join, relative } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import packageJson from "../../../package.json" with { type: "json" };
+import { doctorClineHook, installClineHook } from "../../../src/hosts/cline/index.js";
+import { doctorCodelyCliHook, installCodelyCliHook } from "../../../src/hosts/codely-cli/index.js";
+import { doctorDroidHook, installDroidHook } from "../../../src/hosts/droid/index.js";
+import { doctorGeminiCliHook, installGeminiCliHook } from "../../../src/hosts/gemini-cli/index.js";
+import { doctorQwenCodeHook, installQwenCodeHook } from "../../../src/hosts/qwen-code/index.js";
+import { doctorQoderHook, installQoderHook } from "../../../src/hosts/qoder/hook-install.js";
+import { doctorSnowCliHook, installSnowCliHook } from "../../../src/hosts/snow-cli/index.js";
 import { doctorClaudeCodeHook, installClaudeCodeHook } from "../../../src/hosts/claude-code/index.js";
 import { doctorCodeBuddyHook, installCodeBuddyHook } from "../../../src/hosts/codebuddy/index.js";
 import { doctorCursorHook, installCursorHook } from "../../../src/hosts/cursor/index.js";
@@ -77,6 +84,49 @@ describe("pre-tool launcher versions", () => {
       `configured ${label} wrap launcher resolves to tokenjuice 0.0.1, but this tokenjuice is ${packageJson.version}`,
     );
     expect(await readFile(config, "utf8")).toBe(changed);
+  });
+});
+
+describe("shared hook version warnings", () => {
+  afterEach(() => { vi.unstubAllEnvs(); });
+
+  it.skipIf(process.platform === "win32").each([
+    ["Cline", installClineHook, doctorClineHook],
+    ["Codely CLI", installCodelyCliHook, doctorCodelyCliHook],
+    ["Droid", installDroidHook, doctorDroidHook],
+    ["Gemini CLI", installGeminiCliHook, doctorGeminiCliHook],
+    ["Qwen Code", installQwenCodeHook, doctorQwenCodeHook],
+    ["Qoder CLI", installQoderHook, doctorQoderHook],
+    ["Snow CLI", installSnowCliHook, doctorSnowCliHook],
+  ] as const)("%s distinguishes an older package from a missing CLI", async (label, install, doctor) => {
+    const home = await createTempDir();
+    vi.stubEnv("HOME", home);
+    vi.stubEnv("USERPROFILE", home);
+    vi.stubEnv("FACTORY_HOME", join(home, ".factory"));
+    const path = join(home, "hooks", "PreToolUse");
+    const bin = join(home, "dist", "cli");
+    const cli = join(bin, "main.js");
+    await mkdir(bin, { recursive: true });
+    await writeFile(cli, "throw new Error('do not execute');\n");
+    await writeFile(join(home, "package.json"), JSON.stringify({ name: "tokenjuice", version: "0.0.1" }));
+    const options = { projectDir: home, local: true, binaryPath: cli };
+    await install(path, options);
+    const original = await readFile(path);
+    const report = await doctor(path, options);
+    expect(report.status).toBe("warn");
+    expect(report.checkedPaths).toContain(cli);
+    expect(report.missingPaths).toEqual([]);
+    expect(report.issues).toEqual([
+      `configured ${label} hook launcher resolves to tokenjuice 0.0.1, but this tokenjuice is ${packageJson.version}`,
+    ]);
+
+    await writeFile(join(home, "package.json"), JSON.stringify({ name: "tokenjuice", version: packageJson.version }));
+    expect((await doctor(path, options)).status).toBe("ok");
+    await rm(cli);
+    const broken = await doctor(path, options);
+    expect(broken.status).toBe("broken");
+    expect(broken.missingPaths).toEqual([cli]);
+    expect(await readFile(path)).toEqual(original);
   });
 });
 

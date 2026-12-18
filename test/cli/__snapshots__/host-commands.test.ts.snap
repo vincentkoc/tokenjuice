@@ -2693,7 +2693,10 @@ $ tokenjuice doctor cline --format json
   "fixCommand": "tokenjuice install cline",
   "expectedCommand": "<NODE> '<LAUNCHER>' cline-pre-tool-use --wrap-launcher '<LAUNCHER>'",
   "detectedCommand": "<NODE> '<LAUNCHER>' cline-pre-tool-use --wrap-launcher '<LAUNCHER>'",
-  "checkedPaths": [],
+  "checkedPaths": [
+    "<NODE>",
+    "<LAUNCHER>"
+  ],
   "missingPaths": []
 }
 exit 0
@@ -3067,7 +3070,10 @@ $ tokenjuice doctor codely-cli --format json
   "fixCommand": "tokenjuice install codely-cli",
   "expectedCommand": "<NODE> '<LAUNCHER>' codely-cli-before-tool --wrap-launcher '<LAUNCHER>'",
   "detectedCommand": "<NODE> '<LAUNCHER>' codely-cli-before-tool --wrap-launcher '<LAUNCHER>'",
-  "checkedPaths": [],
+  "checkedPaths": [
+    "<NODE>",
+    "<LAUNCHER>"
+  ],
   "missingPaths": []
 }
 exit 0
@@ -4526,7 +4532,10 @@ $ tokenjuice doctor droid --format json
   "fixCommand": "tokenjuice install droid",
   "expectedCommand": "<NODE> '<LAUNCHER>' droid-pre-tool-use --wrap-launcher '<LAUNCHER>'",
   "detectedCommand": "<NODE> '<LAUNCHER>' droid-pre-tool-use --wrap-launcher '<LAUNCHER>'",
-  "checkedPaths": [],
+  "checkedPaths": [
+    "<NODE>",
+    "<LAUNCHER>"
+  ],
   "missingPaths": []
 }
 exit 0
@@ -5130,7 +5139,10 @@ $ tokenjuice doctor gemini-cli --format json
   "fixCommand": "tokenjuice install gemini-cli",
   "expectedCommand": "<NODE> '<LAUNCHER>' gemini-cli-before-tool --wrap-launcher '<LAUNCHER>'",
   "detectedCommand": "<NODE> '<LAUNCHER>' gemini-cli-before-tool --wrap-launcher '<LAUNCHER>'",
-  "checkedPaths": [],
+  "checkedPaths": [
+    "<NODE>",
+    "<LAUNCHER>"
+  ],
   "missingPaths": []
 }
 exit 0
@@ -8626,7 +8638,10 @@ $ tokenjuice doctor qoder-cli --format json
   "fixCommand": "tokenjuice install qoder-cli",
   "expectedCommand": "<NODE> '<LAUNCHER>' qoder-post-tool-use",
   "detectedCommand": "<NODE> '<LAUNCHER>' qoder-post-tool-use",
-  "checkedPaths": [],
+  "checkedPaths": [
+    "<NODE>",
+    "<LAUNCHER>"
+  ],
   "missingPaths": []
 }
 exit 0
@@ -8855,7 +8870,10 @@ $ tokenjuice doctor qwen-code --format json
   "fixCommand": "tokenjuice install qwen-code",
   "expectedCommand": "<NODE> '<LAUNCHER>' qwen-code-pre-tool-use --wrap-launcher '<LAUNCHER>'",
   "detectedCommand": "<NODE> '<LAUNCHER>' qwen-code-pre-tool-use --wrap-launcher '<LAUNCHER>'",
-  "checkedPaths": [],
+  "checkedPaths": [
+    "<NODE>",
+    "<LAUNCHER>"
+  ],
   "missingPaths": []
 }
 exit 0
@@ -9521,7 +9539,10 @@ $ tokenjuice doctor snow-cli --format json
   "fixCommand": "tokenjuice install snow-cli",
   "expectedCommand": "<NODE> '<LAUNCHER>' snow-cli-after-tool-call",
   "detectedCommand": "<NODE> '<LAUNCHER>' snow-cli-after-tool-call",
-  "checkedPaths": [],
+  "checkedPaths": [
+    "<NODE>",
+    "<LAUNCHER>"
+  ],
   "missingPaths": []
 }
 exit 0

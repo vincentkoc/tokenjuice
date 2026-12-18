@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Flag mismatched hook packages for Cline, Codely CLI, Droid, Gemini CLI, Qwen Code, Qoder CLI and Snow CLI. Include the paths checked in doctor JSON and keep configuration errors separate from version warnings.
 - Check the installed Tokenjuice versions behind both launchers in Claude Code, CodeBuddy, Cursor, Devin, Empryo, ZCode and VS Code Copilot.
 - Warn when the configured Codex hook points to a different Tokenjuice package version, even when the launcher path still matches.
 - Check the separate `--wrap-launcher` path during hook diagnosis so a missing wrapper is visible even when the pre-tool hook can start.

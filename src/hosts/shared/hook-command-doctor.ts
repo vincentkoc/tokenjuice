@@ -35,7 +35,8 @@ export type HookCommandInspection = {
   wrapPackageVersionMismatch?: HookCommandPackageVersionMismatch;
 };
 
-export type HookCommandDoctorFields = InstructionDoctorReportFields & {
+export type HookCommandDoctorFields = Omit<InstructionDoctorReportFields, "status"> & {
+  status: InstructionDoctorReportFields["status"] | "warn";
   expectedCommand: string;
   detectedCommand?: string;
 };
@@ -206,7 +207,7 @@ export async function buildHookCommandDoctorFields(options: {
     };
   }
 
-  const missingPaths = await findMissingHookCommandPaths(options.detectedCommand);
+  const { checkedPaths, missingPaths, issues: versionIssues } = await inspectInstalledHookCommand(options.detectedCommand, options.hostLabel);
   const issues: string[] = [];
   if (options.detectedCommand !== options.expectedCommand) {
     issues.push(`configured ${options.hostLabel} hook command does not match the current recommended command`);
@@ -216,13 +217,13 @@ export async function buildHookCommandDoctorFields(options: {
   }
 
   return {
-    status: issues.length > 0 ? "broken" : "ok",
-    issues,
+    status: issues.length > 0 ? "broken" : versionIssues.length > 0 ? "warn" : "ok",
+    issues: [...issues, ...versionIssues],
     advisories: [options.advisory],
     fixCommand: options.fixCommand,
     expectedCommand: options.expectedCommand,
     detectedCommand: options.detectedCommand,
-    checkedPaths: [],
+    checkedPaths,
     missingPaths,
   };
 }

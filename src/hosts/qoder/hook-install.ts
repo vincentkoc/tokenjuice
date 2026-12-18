@@ -107,5 +107,5 @@ export async function doctorQoderHook(path?: string, options: TokenjuiceHookComm
     }
   }
   return { settingsPath: resolved, ...fields, issues,
-    status: issues.length && entries.length ? "broken" as const : fields.status };
+    status: issues.length > fields.issues.length ? "broken" as const : fields.status };
 }

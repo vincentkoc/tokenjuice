@@ -103,7 +103,7 @@ export async function doctorSnowCliHook(path?: string, options: TokenjuiceHookCo
     }
   }
   return { settingsPath: resolved, ...fields, issues,
-    status: issues.length && entries.length ? "broken" as const : fields.status };
+    status: issues.length > fields.issues.length ? "broken" as const : fields.status };
 }
 
 export { runSnowCliAfterToolCallHook } from "./hook.js";

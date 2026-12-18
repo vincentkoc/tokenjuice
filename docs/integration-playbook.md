@@ -153,6 +153,12 @@ HOME="$fixture_home" CLAUDE_CONFIG_DIR="$fixture_home/.claude" node dist/cli/mai
 For another host, use its guide to isolate every host-specific configuration variable.
 Keep the disposable home until verification and uninstall checks finish.
 
+For Claude Code, CodeBuddy, Cursor, Devin, Empryo, ZCode and VS Code Copilot, check the
+pre-tool hook command and its `--wrap-launcher` argument. The two paths can
+use separate installations. Doctor compares recognizable Tokenjuice package
+versions with the CLI you invoked. An opaque shim can hide the installed version.
+After an upgrade, verify that both paths lead to the intended installation.
+
 for command-path diagnostics, use trace:
 
 ```bash

@@ -1,9 +1,18 @@
-import { mkdir, mkdtemp, realpath, rm, symlink, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, realpath, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
+import packageJson from "../../../package.json" with { type: "json" };
+import { doctorClaudeCodeHook, installClaudeCodeHook } from "../../../src/hosts/claude-code/index.js";
+import { doctorCodeBuddyHook, installCodeBuddyHook } from "../../../src/hosts/codebuddy/index.js";
+import { doctorCursorHook, installCursorHook } from "../../../src/hosts/cursor/index.js";
+import { doctorDevinHook, installDevinHook } from "../../../src/hosts/devin/index.js";
+import { doctorVscodeCopilotHook, installVscodeCopilotHook } from "../../../src/hosts/vscode-copilot/index.js";
+import { doctorEmpryoHook, installEmpryoHook } from "../../../src/hosts/empryo/index.js";
+import { doctorZCodeHook, installZCodeHook } from "../../../src/hosts/zcode/index.js";
+import { shellQuote } from "../../../src/hosts/shared/hook-command.js";
 import { hasHomebrewTokenjuicePin, inspectTokenjuiceHookCommand } from "../../../src/hosts/shared/hook-command-doctor.js";
 
 const tempDirs: string[] = [];
@@ -17,6 +26,59 @@ async function createTempDir(): Promise<string> {
   tempDirs.push(dir);
   return dir;
 }
+
+describe("pre-tool launcher versions", () => {
+  afterEach(() => { vi.unstubAllEnvs(); });
+
+  it.skipIf(process.platform === "win32").each([
+    ["Claude Code", installClaudeCodeHook, doctorClaudeCodeHook],
+    ["CodeBuddy", installCodeBuddyHook, doctorCodeBuddyHook],
+    ["Cursor", installCursorHook, doctorCursorHook],
+    ["Devin", installDevinHook, doctorDevinHook],
+    ["vscode-copilot", installVscodeCopilotHook, doctorVscodeCopilotHook],
+    ["Empryo", installEmpryoHook, doctorEmpryoHook],
+    ["ZCode", installZCodeHook, doctorZCodeHook],
+  ] as const)("%s checks both the hook and its wrap launcher", async (label, install, doctor) => {
+    const home = await createTempDir();
+    vi.stubEnv("HOME", home);
+    vi.stubEnv("USERPROFILE", home);
+    const config = join(home, "hooks.json");
+    async function makeCli(dir: string, version: string): Promise<string> {
+      const root = join(home, dir);
+      const bin = join(root, "dist", "cli");
+      await mkdir(bin, { recursive: true });
+      await writeFile(join(root, "package.json"), JSON.stringify({ name: "tokenjuice", version }));
+      const cli = join(bin, "main.js");
+      await writeFile(cli, "throw new Error('do not execute');\n");
+      return cli;
+    }
+    const old = await makeCli("old prefix", "0.0.1");
+    const current = await makeCli("current", packageJson.version);
+    const stale = { projectDir: home, local: true, binaryPath: old };
+    await install(config, stale);
+    const first = await doctor(config, stale);
+    expect(first.detectedCommand).toBe(first.expectedCommand);
+    expect(first.status).toBe("warn");
+    expect(first.issues).toEqual([
+      `configured ${label} hook launcher resolves to tokenjuice 0.0.1, but this tokenjuice is ${packageJson.version}`,
+    ]);
+
+    const options = { projectDir: home, local: true, binaryPath: current };
+    await install(config, options);
+    const same = await doctor(config, options);
+    expect(same.status).toBe("ok");
+    const text = await readFile(config, "utf8");
+    const command = same.expectedCommand.replace(/--wrap-launcher .+$/u, `--wrap-launcher ${shellQuote(old)}`);
+    const changed = text.replace(JSON.stringify(same.expectedCommand), JSON.stringify(command));
+    await writeFile(config, changed);
+    const split = await doctor(config, options);
+    expect(split.status).toBe("warn");
+    expect(split.issues).toContain(
+      `configured ${label} wrap launcher resolves to tokenjuice 0.0.1, but this tokenjuice is ${packageJson.version}`,
+    );
+    expect(await readFile(config, "utf8")).toBe(changed);
+  });
+});
 
 describe("hasHomebrewTokenjuicePin", () => {
   it("checks the configured launcher and the explicit wrap launcher", () => {

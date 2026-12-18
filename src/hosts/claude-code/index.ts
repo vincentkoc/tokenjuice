@@ -2,7 +2,7 @@ import { join } from "node:path";
 import { homedir } from "node:os";
 
 import { pruneHookGroups, readJsonHooksConfig } from "../shared/hooks-json-file.js";
-import { hasHomebrewTokenjuicePin, inspectTokenjuiceHookCommand } from "../shared/hook-command-doctor.js";
+import { hasHomebrewTokenjuicePin, inspectInstalledHookCommand } from "../shared/hook-command-doctor.js";
 import { readSettingsFile, writeSettingsFile } from "../shared/settings-file.js";
 import {
   buildWrapLauncherHookCommand,
@@ -311,11 +311,7 @@ export async function doctorClaudeCodeHook(
     };
   }
 
-  const inspection = await inspectTokenjuiceHookCommand({ command: detectedCommand });
-  const checkedPaths = inspection.checkedPaths;
-  const missingPaths = checkedPaths.filter(path => inspection.missingPaths.includes(path) || inspection.nonExecutablePaths.includes(path));
-
-  const issues: string[] = [];
+  const { checkedPaths, missingPaths, issues } = await inspectInstalledHookCommand(detectedCommand, "Claude Code");
   if (detected.hookEvent !== "PreToolUse") {
     issues.push("legacy Claude Code PostToolUse tokenjuice hook is installed; rerun tokenjuice install claude-code to migrate to PreToolUse");
   } else if (detected.hook.timeout !== TOKENJUICE_CLAUDE_CODE_HOOK_TIMEOUT_SECONDS) {

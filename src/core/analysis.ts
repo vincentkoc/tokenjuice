@@ -308,11 +308,14 @@ function avgRatioFromGroup(group: StatsGroup): number | null {
   return group.ratioCount > 0 ? group.ratioSum / group.ratioCount : null;
 }
 
-function buildStatsReport(entries: AnalysisEntry[], options: StatsOptions, source?: string): StatsReport {
+function buildStatsReport(
+  entries: AnalysisEntry[],
+  formatDay: (createdAt: string) => string,
+  source?: string,
+): StatsReport {
   const reducers = new Map<string, StatsGroup>();
   const commands = new Map<string, StatsGroup>();
   const daily = new Map<string, StatsGroup>();
-  const formatDay = buildCalendarDayFormatter(options.timeZone);
 
   let observedRawChars = 0;
   let observedReducedChars = 0;
@@ -416,23 +419,28 @@ function buildStatsReport(entries: AnalysisEntry[], options: StatsOptions, sourc
 
 export function statsArtifacts(entries: AnalysisEntry[], options: StatsOptions = {}): StatsReport {
   const filteredEntries = filterEntriesBySource(entries, options.source);
-  const report = buildStatsReport(
-    filteredEntries,
-    options,
-    options.source ? readStoredArtifactSource(options.source) : undefined,
-  );
+  const selectedSource = options.source ? readStoredArtifactSource(options.source) : undefined;
+  const formatDay = buildCalendarDayFormatter(options.timeZone);
+  const report = buildStatsReport(filteredEntries, formatDay, selectedSource);
 
   if (!options.bySource) {
     return report;
   }
 
-  const sources = [...new Set(filteredEntries.map((entry) => entrySource(entry)))]
+  const groups = new Map<string, AnalysisEntry[]>();
+  for (const entry of filteredEntries) {
+    const source = selectedSource ?? entrySource(entry);
+    const group = groups.get(source);
+    if (group) {
+      group.push(entry);
+    } else {
+      groups.set(source, [entry]);
+    }
+  }
+
+  const sources = [...groups.keys()]
     .sort()
-    .map((source) => buildStatsReport(
-      filteredEntries.filter((entry) => entrySource(entry) === source),
-      options,
-      source,
-    ) as StatsSourceReport);
+    .map((source) => buildStatsReport(groups.get(source)!, formatDay, source) as StatsSourceReport);
 
   return {
     ...report,

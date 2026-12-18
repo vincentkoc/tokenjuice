@@ -181,6 +181,35 @@ describe("analysis", () => {
     expect(report.reducers.some((entry) => entry.reducer === "generic/fallback")).toBe(false);
   });
 
+  it("keeps normalized groups in source order and tied commands in input order", () => {
+    const entry = (source: string, command: string, captureTruncated = false) => ({
+      metadata: {
+        createdAt: "2026-04-20T03:30:00.000Z",
+        source,
+        command,
+        classification: { family: "generic", confidence: 1 },
+        rawChars: 100,
+        reducedChars: 60,
+        ratio: 0.6,
+        captureTruncated,
+      },
+    });
+    const entries = [
+      entry("custom-2", "later"),
+      entry("Claude", "zeta"),
+      entry("custom-10", "omitted", true),
+      entry("claude_code", "alpha"),
+    ];
+    const options = { bySource: true, timeZone: "America/New_York" };
+    const grouped = statsArtifacts(entries, options);
+    expect(grouped.sources?.map((row) => row.source)).toEqual(["claude-code", "custom-10", "custom-2"]);
+    expect(grouped.sources?.[0]?.commands.map((row) => row.signature)).toEqual(["zeta", "alpha"]);
+    expect(grouped.sources?.[0]?.daily).toMatchObject([{ day: "2026-04-19", count: 2 }]);
+    expect(grouped.sources?.[1]?.totals).toMatchObject({ observedEntries: 1, entries: 0 });
+    expect(statsArtifacts(entries, { ...options, source: "CLAUDE" }).sources).toEqual([grouped.sources?.[0]]);
+    expect(statsArtifacts(entries, { ...options, source: "absent" }).sources).toEqual([]);
+  });
+
   it("segments stats by normalized artifact source", () => {
     const entries = [
       {

@@ -65,7 +65,8 @@ async function inspectLauncherVersion(
   launcherPath: string | undefined,
   expectedVersion: string | undefined,
 ): Promise<HookCommandPackageVersionMismatch | undefined> {
-  if (!launcherPath || !expectedVersion) return undefined;
+  // The host resolves bare commands on its own PATH, possibly on a cloud worker.
+  if (!launcherPath || !expectedVersion || !/[/\\]/u.test(launcherPath)) return undefined;
   try {
     const resolvedPath = await realpath(launcherPath);
     const resolvedVersion = extractHomebrewCellarVersion(resolvedPath)

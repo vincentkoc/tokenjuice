@@ -34,6 +34,11 @@ hook runs. For repositories using Copilot cloud agent, install tokenjuice as
 part of the agent environment setup or use a project-local binary that the
 hook command can resolve.
 
+The default repository hook runs `tokenjuice` by name. Check its version in
+the agent environment. A local doctor can compare versions for an explicit
+launcher path, such as one installed with `--local`. It cannot establish which
+package a fresh cloud environment will pick from `PATH`.
+
 ## Verification scope
 
 `scripts/copilot-cli-e2e.mjs <pinned-copilot-binary> copilot-agent` installs the

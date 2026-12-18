@@ -2,7 +2,7 @@ import { rm } from "node:fs/promises";
 import { dirname, isAbsolute, join, resolve } from "node:path";
 import { homedir } from "node:os";
 
-import { hasHomebrewTokenjuicePin, inspectTokenjuiceHookCommand, type HookCommandDoctorReport } from "../shared/hook-command-doctor.js";
+import { hasHomebrewTokenjuicePin, inspectInstalledHookCommand, type HookCommandDoctorReport } from "../shared/hook-command-doctor.js";
 import { readPositiveIntegerEnv } from "../../core/env.js";
 import { compactCopilotResult } from "../../core/integrations/compact-copilot-result.js";
 import { shellQuote } from "../shared/hook-command.js";
@@ -292,11 +292,7 @@ export async function doctorCopilotCliHook(
   }
 
   const strayFiles = await findStrayCopilotCliHookFiles(dirname(hooksPath), hooksPath);
-  const inspection = await inspectTokenjuiceHookCommand({ command: detectedCommand });
-  const checkedPaths = inspection.checkedPaths;
-  const missingPaths = checkedPaths.filter(path => inspection.missingPaths.includes(path) || inspection.nonExecutablePaths.includes(path));
-
-  const issues: string[] = [];
+  const { checkedPaths, missingPaths, issues } = await inspectInstalledHookCommand(detectedCommand, "copilot-cli");
   issues.push(...collectTokenjuiceHookWarnings(config, fixCommand));
   if (detectedCommand !== expectedCommand) {
     if (hasHomebrewTokenjuicePin(detectedCommand)) {

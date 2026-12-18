@@ -7,6 +7,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import packageJson from "../../../package.json" with { type: "json" };
 import { doctorClineHook, installClineHook } from "../../../src/hosts/cline/index.js";
 import { doctorCodelyCliHook, installCodelyCliHook } from "../../../src/hosts/codely-cli/index.js";
+import { doctorCopilotAgentHook, installCopilotAgentHook } from "../../../src/hosts/copilot-agent/index.js";
+import { doctorCopilotCliHook, installCopilotCliHook } from "../../../src/hosts/copilot-cli/index.js";
 import { doctorDroidHook, installDroidHook } from "../../../src/hosts/droid/index.js";
 import { doctorGeminiCliHook, installGeminiCliHook } from "../../../src/hosts/gemini-cli/index.js";
 import { doctorQwenCodeHook, installQwenCodeHook } from "../../../src/hosts/qwen-code/index.js";
@@ -93,6 +95,8 @@ describe("shared hook version warnings", () => {
   it.skipIf(process.platform === "win32").each([
     ["Cline", installClineHook, doctorClineHook],
     ["Codely CLI", installCodelyCliHook, doctorCodelyCliHook],
+    ["copilot-agent", installCopilotAgentHook, doctorCopilotAgentHook],
+    ["copilot-cli", installCopilotCliHook, doctorCopilotCliHook],
     ["Droid", installDroidHook, doctorDroidHook],
     ["Gemini CLI", installGeminiCliHook, doctorGeminiCliHook],
     ["Qwen Code", installQwenCodeHook, doctorQwenCodeHook],

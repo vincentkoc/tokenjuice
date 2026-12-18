@@ -320,6 +320,21 @@ describe("doctorCopilotAgentHook", () => {
     expect(report.issues).toEqual([]);
   });
 
+  it("does not treat a repository file as the cloud agent's PATH command", async () => {
+    const root = await createTempDir();
+    const projectDir = join(root, "Cellar", "tokenjuice", "0.0.1", "bin");
+    await mkdir(projectDir, { recursive: true });
+    await writeFile(join(projectDir, "tokenjuice"), "#!/bin/sh\nexit 1\n", { mode: 0o755 });
+    process.chdir(projectDir);
+    process.env.PATH = "";
+    await installCopilotAgentHook(undefined, { projectDir });
+
+    const report = await doctorCopilotAgentHook(undefined, { projectDir });
+    expect(report.detectedCommand).toBe("tokenjuice copilot-agent-post-tool-use");
+    expect(report.checkedPaths).toEqual([]);
+    expect(report.status).toBe("ok");
+  });
+
   it("honors projectDir through aggregate hook doctor", async () => {
     const projectDir = await createTempDir();
     const home = await createTempDir();

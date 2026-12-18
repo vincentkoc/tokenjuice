@@ -110,6 +110,9 @@ Status values: `ok` (installed, correct, binary resolves) ·
 `disabled` (no file, file sets `disableAllHooks: true`, or no
 tokenjuice entry present).
 
+After an upgrade, doctor warns if the configured launcher resolves to a
+different Tokenjuice package version. A custom wrapper can hide the version.
+
 The `--print-instructions` mode emits a markdown snippet you should
 paste into `.github/copilot-instructions.md` or `AGENTS.md`. It
 teaches the agent to trust compacted output and reserve

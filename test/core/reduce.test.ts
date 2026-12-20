@@ -680,6 +680,38 @@ describe("reduceExecution", () => {
     expect(result.facts?.error).toBe(0);
   });
 
+  it.each([
+    "fd -x cat",
+    "fd -Xcat",
+    "fd -Hixcat",
+    "fd -Ix cat",
+    "fd -Il",
+    "fdfind --exec=cat",
+    "env LC_ALL=C fd --exec-batch cat",
+    "bash -lc 'fd -X cat'",
+    "fd -x cat | head -100",
+    "find . -ls",
+    "env LC_ALL=C /usr/bin/find . -ls",
+    "env LC_ALL=C find . -type f -exec cat {} +",
+    "env LC_ALL=C /usr/bin/find . -printf '%p'",
+    "/usr/bin/fd --format={}",
+    "fd --format '{/}'",
+    "fd -l",
+    "fd --list-details",
+  ])("preserves custom output from %s", async (command) => {
+    const combinedText = " first line\r\n\nlast line\t\n".repeat(100);
+    const result = await reduceExecution({ toolName: "exec", command, combinedText, exitCode: 0 }, { maxInlineChars: 120 });
+    expect(result.inlineText).toBe(combinedText);
+    expect(result.stats.ratio).toBe(1);
+  });
+
+  it.each(["fd -ejsx", "fd -Etext", "fd -- -x"])("still counts plain paths from %s", async (command) => {
+    const combinedText = Array.from({ length: 90 }, (_, i) => `src/component-${i}.jsx`).join("\n");
+    const result = await reduceExecution({ toolName: "exec", command, combinedText, exitCode: 0 });
+    expect(result.facts?.path).toBe(90);
+    expect(result.stats.ratio).toBeLessThan(0.5);
+  });
+
   it("does not count normal fd paths containing error as errors", async () => {
     const result = await reduceExecution({
       toolName: "exec",

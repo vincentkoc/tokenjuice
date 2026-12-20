@@ -8,7 +8,7 @@
     "argv0": ["find", "/bin/find", "/usr/bin/find"]
   },
   "passthrough": {
-    "flags": ["-exec", "-execdir", "-ok", "-okdir", "-printf", "-print0"]
+    "flags": ["-exec", "-execdir", "-ok", "-okdir", "-ls", "-printf", "-print0"]
   },
   "transforms": {
     "stripAnsi": true,

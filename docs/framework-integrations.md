@@ -160,7 +160,11 @@ See [FastMCP response middleware](https://gofastmcp.com/servers/middleware#modif
 
 ## verification and removal
 
-CI pins Hermes v0.22.5 (`bf0203a794a07aac3ff764972ab9087baa4e4f4e`), GitHub Copilot SDK 1.0.34, Microsoft Copilot SDK 2.0.15, Mastra 1.89.0, LangChain 1.7.0, and FastMCP 4.2.10. `scripts/hermes-e2e.py` verifies native plugin doctor/discovery/removal and Agent model requests. `scripts/frameworks-node-e2e.mjs` inspects follow-up native SDK/Agent model requests through a loopback provider. `scripts/frameworks-python-e2e.py` inspects sync/async LangChain model requests and FastMCP proxy client results. No external model credentials are needed.
+CI tests [Hermes v1.0.8](https://github.com/NousResearch/hermes-agent/releases/tag/v1.0.8)
+at commit `a6a705983d77be85fa50121eb5f7768f4f6c321d`. The tag's `pyproject.toml`
+reports `1.0.6`, so use the commit to reproduce the source checkout.
+
+The other fixtures pin GitHub Copilot SDK 1.0.34, Microsoft Copilot SDK 2.0.16, Mastra 1.91.0, LangChain 1.7.0, and FastMCP 4.2.10. `scripts/hermes-e2e.py` verifies native plugin doctor/discovery/removal and Agent model requests. `scripts/frameworks-node-e2e.mjs` inspects follow-up native SDK/Agent model requests through a loopback provider. `scripts/frameworks-python-e2e.py` inspects sync/async LangChain model requests and FastMCP proxy client results. No external model credentials are needed.
 
 The native framework job caches the Hermes source archive by SHA-256. Each run verifies the digest before extraction. Only a push to `main` can populate the cache. When updating Hermes, change the pinned commit and `HERMES_SHA256` together in [CI](../.github/workflows/ci.yml).
 

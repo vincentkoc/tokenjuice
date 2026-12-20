@@ -629,6 +629,22 @@ describe("reduceExecution", () => {
     expect(result.stats.ratio).toBeLessThan(0.5);
   });
 
+  it.each([
+    { command: "ls -1", counter: "item", excluded: "total 128" },
+    { command: "fd --type file", counter: "path", excluded: "[fd error]: not found" },
+    { command: "fdfind --type file", counter: "path", excluded: "fd: not found" },
+    { command: "rg --files", counter: "path", excluded: "rg: inaccessible" },
+    { command: "git ls-files", counter: "path", excluded: "fatal: not a git repository" },
+  ])("counts single-character names in $command", async ({ command, counter, excluded }) => {
+    const result = await reduceExecution({
+      toolName: "exec",
+      command,
+      combinedText: ["a", "5", excluded, "  ", "two words", "z"].join("\n"),
+      exitCode: 0,
+    });
+    expect(result.facts?.[counter]).toBe(4);
+  });
+
   it("does not treat unrelated git commands containing ls-files as git ls-files inventory", async () => {
     const result = await reduceExecution({
       toolName: "exec",

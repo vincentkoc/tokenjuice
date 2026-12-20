@@ -315,4 +315,6 @@ built-in filesystem inventory reducers cover:
 - `filesystem/git-ls-files`
 - `filesystem/fd`
 
+`ls`, `fd`, `fdfind`, `rg --files` and `git ls-files` count one-character filenames such as `a` and `5`. Whitespace-only lines do not add to the total.
+
 host adapters may gate these reducers with the safe-inventory inspection policy. that policy keeps exact file reads raw, allows standalone inventory output, allows simple path-filtering pipelines, and rejects mixed command sequences or unsafe downstream transforms before reduction.

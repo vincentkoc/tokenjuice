@@ -23,7 +23,7 @@
   "counters": [
     {
       "name": "path",
-      "pattern": "^(?!(fd: |\\[fd error\\]: )).+\\S.*$"
+      "pattern": "^(?!(fd: |\\[fd error\\]: )).*\\S.*$"
     },
     {
       "name": "error",

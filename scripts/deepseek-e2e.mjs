@@ -164,7 +164,7 @@ try {
     ...["llm-deepseek", "llm-deepseek-account", "session-title-llm"].map(id => ({ id, disabled: true })),
   ]));
   const version = (await runHost(["--version"])).stdout.trim();
-  assert.ok(["0.2.2-alpha.2", "0.3.0-rc.3"].includes(version), `unqualified DeepSeek Harness ${version}`);
+  assert.ok(["0.2.2-alpha.2", "0.3.0-rc.3", "0.3.0-rc.4"].includes(version), `unqualified DeepSeek Harness ${version}`);
   if (process.argv[4]) assert.equal(version, process.argv[4]);
   const baselineConfig = (await runHost(["--profile", "headless", "--dump-config"])).stdout;
   const baseline = await session();

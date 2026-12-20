@@ -12,7 +12,7 @@ try {
   const manifest = JSON.parse(await readFile(join(bundle, "package.json"), "utf8"));
   const project = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
   assert.equal(manifest.version, project.version);
-  assert.equal(manifest.engines.dsh, "0.2.2-alpha.2 || 0.3.0-rc.3");
+  assert.equal(manifest.engines.dsh, "0.2.2-alpha.2 || 0.3.0-rc.3 || 0.3.0-rc.4");
   assert.equal(manifest.dsh.bundle.patch, "./cordis.patch.yml");
   assert.equal(await readFile(join(bundle, "cordis.patch.yml"), "utf8"),
     "- insert:\n    - id: tokenjuice\n      name: tokenjuice-deepseek-harness\n");

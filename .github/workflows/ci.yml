@@ -173,7 +173,7 @@ jobs:
         run: pnpm build
 
       - name: Install pinned Codex host
-        run: npm install --prefix "$RUNNER_TEMP/tokenjuice-codex" --ignore-scripts --no-audit --no-fund @openai/codex@0.178.0
+        run: npm install --prefix "$RUNNER_TEMP/tokenjuice-codex" --ignore-scripts --no-audit --no-fund @openai/codex@0.179.0
 
       - name: Verify Codex model-visible tool results
         run: node scripts/codex-e2e.mjs "$RUNNER_TEMP/tokenjuice-codex/node_modules/.bin/codex"
@@ -344,21 +344,21 @@ jobs:
       - name: Build native fixture CLI
         run: pnpm build
       - name: Install pinned Codex host
-        run: npm install --prefix "$RUNNER_TEMP/tokenjuice-t3-codex" --ignore-scripts --no-audit --no-fund @openai/codex@0.178.0
+        run: npm install --prefix "$RUNNER_TEMP/tokenjuice-t3-codex" --ignore-scripts --no-audit --no-fund @openai/codex@0.179.0
       - name: Extract pinned T3 host
         run: |
-          curl --fail --location --retry 3 --retry-all-errors --output "$RUNNER_TEMP/t3.tar.gz" https://github.com/pingdotgg/t3code/releases/download/v0.1.16/t3-0.1.16-linux-x64.tar.gz
-          printf '%s  %s\n' f1ba7ef3a640126cfdffd328e2ddbc3d634aa251189889f10b2242a481d413ca "$RUNNER_TEMP/t3.tar.gz" | sha256sum --check --status
+          curl --fail --location --retry 3 --retry-all-errors --output "$RUNNER_TEMP/t3.tar.gz" https://github.com/pingdotgg/t3code/releases/download/v0.1.17/t3-0.1.17-linux-x64.tar.gz
+          printf '%s  %s\n' bf4f5fb427ccc44d980f67884252febc8f34f5902ac07734c1cac2b2b33f332e "$RUNNER_TEMP/t3.tar.gz" | sha256sum --check --status
           mkdir -p "$RUNNER_TEMP/tokenjuice-t3"
           tar -xzf "$RUNNER_TEMP/t3.tar.gz" -C "$RUNNER_TEMP/tokenjuice-t3" --strip-components=1
       - name: Verify native T3 custom Codex provider and model-visible tool results
         run: node scripts/t3-codex-e2e.mjs "$RUNNER_TEMP/tokenjuice-t3/t3" "$RUNNER_TEMP/tokenjuice-t3-codex/node_modules/.bin/codex"
       - name: Install pinned Claude Code host for T3
-        run: npm install --prefix "$RUNNER_TEMP/tokenjuice-t3-claude" --ignore-scripts --no-audit --no-fund @anthropic-ai/claude-code-linux-x64@2.1.350
+        run: npm install --prefix "$RUNNER_TEMP/tokenjuice-t3-claude" --ignore-scripts --no-audit --no-fund @anthropic-ai/claude-code-linux-x64@2.1.353
       - name: Verify native T3 custom Claude hook lifecycle and model-visible tool results
         run: node scripts/t3-claude-e2e.mjs "$RUNNER_TEMP/tokenjuice-t3/t3" "$RUNNER_TEMP/tokenjuice-t3-claude/node_modules/@anthropic-ai/claude-code-linux-x64/claude"
       - name: Install pinned OpenCode V2 host for T3
-        run: npm install --prefix "$RUNNER_TEMP/tokenjuice-t3-opencode-v2" --ignore-scripts --no-audit --no-fund @opencode/cli-linux-x64@2.5.1
+        run: npm install --prefix "$RUNNER_TEMP/tokenjuice-t3-opencode-v2" --ignore-scripts --no-audit --no-fund @opencode/cli-linux-x64@2.6.6
       - name: Verify native T3 managed OpenCode V2 plugin lifecycle and model-visible results
         run: node scripts/t3-opencode-v2-e2e.mjs "$RUNNER_TEMP/tokenjuice-t3/t3" "$RUNNER_TEMP/tokenjuice-t3-opencode-v2/node_modules/@opencode/cli-linux-x64/bin/opencode"
 
@@ -641,7 +641,7 @@ jobs:
         run: node scripts/opencode-e2e.mjs "$RUNNER_TEMP/tokenjuice-opencode/node_modules/opencode-linux-x64/bin/opencode" --prepare-plugin
 
       - name: Install pinned OpenCode V2 host
-        run: npm install --prefix "$RUNNER_TEMP/tokenjuice-opencode-v2" --ignore-scripts --no-audit --no-fund @opencode/cli-linux-x64@2.5.1
+        run: npm install --prefix "$RUNNER_TEMP/tokenjuice-opencode-v2" --ignore-scripts --no-audit --no-fund @opencode/cli-linux-x64@2.6.6
 
       - name: Verify OpenCode V2 model-visible tool results
         run: node scripts/opencode-v2-e2e.mjs "$RUNNER_TEMP/tokenjuice-opencode-v2/node_modules/@opencode/cli-linux-x64/bin/opencode"
@@ -673,7 +673,7 @@ jobs:
         run: node scripts/pi-e2e.mjs "$RUNNER_TEMP/tokenjuice-pi/node_modules/@earendil-works/pi-coding-agent/dist/bundle/cli.js"
 
       - name: Install pinned Claude Code host
-        run: npm install --prefix "$RUNNER_TEMP/tokenjuice-claude" --ignore-scripts --no-audit --no-fund @anthropic-ai/claude-code-linux-x64@2.1.350
+        run: npm install --prefix "$RUNNER_TEMP/tokenjuice-claude" --ignore-scripts --no-audit --no-fund @anthropic-ai/claude-code-linux-x64@2.1.353
 
       - name: Verify Claude Code model-visible tool results
         run: node scripts/claude-e2e.mjs "$RUNNER_TEMP/tokenjuice-claude/node_modules/@anthropic-ai/claude-code-linux-x64/claude"

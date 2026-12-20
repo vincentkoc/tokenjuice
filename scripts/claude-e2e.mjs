@@ -128,7 +128,7 @@ try {
   await new Promise((ready) => server.listen(0, "127.0.0.1", ready));
   env.ANTHROPIC_BASE_URL = `http://127.0.0.1:${server.address().port}`;
   const version = (await run(host, ["--version"])).stdout.trim();
-  assert.equal(version, "2.1.350 (Claude Code)");
+  assert.equal(version, "2.1.353 (Claude Code)");
   const settingsPath = join(configDir, "settings.json");
   const settings = { permissions: { allow: ["Bash"] }, hooks: {} };
   await writeFile(settingsPath, JSON.stringify(settings));

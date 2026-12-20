@@ -53,7 +53,7 @@ pnpm build
 node scripts/opencode-v2-e2e.mjs /path/to/opencode
 ```
 
-CI runs **v2.5.1**. The fixture also accepts v2.0.18 and v2.5.0. It runs
+CI runs **v2.6.6**. The fixture also accepts v2.0.18, v2.5.0 and v2.5.1. It runs
 three sessions in an isolated home and disposable Git repository, before
 installation, with the plugin installed and after removal. Each `opencode run
 --standalone` invocation owns a private server. A loopback Chat Completions
@@ -71,7 +71,7 @@ notice. This establishes native plugin discovery and model-visible replacement
 for the pinned host, beyond the separate installed-bundle contract.
 
 A separate [T3 native fixture](t3-code-integration.md#native-managed-opencode-v2-acceptance)
-qualifies OpenCode `2.5.1` in a private managed server through T3 `0.1.16`. Remote provider
+qualifies OpenCode `2.6.6` in a private managed server through T3 `0.1.17`. Remote provider
 availability, other versions, interactive permissions and existing shared or
 external server propagation remain unqualified.
 V1 hooks do not run under V2; see the [official migration guide](https://dev.opencode.ai/v2/docs/build/plugins/migrate-v1).

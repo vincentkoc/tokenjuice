@@ -2,9 +2,13 @@
   "id": "filesystem/find",
   "family": "filesystem-find",
   "description": "Compact find output while preserving matches and failure context.",
+  "counterSource": "preKeep",
   "match": {
     "toolNames": ["exec"],
-    "argv0": ["find"]
+    "argv0": ["find", "/bin/find", "/usr/bin/find"]
+  },
+  "passthrough": {
+    "flags": ["-exec", "-execdir", "-ok", "-okdir", "-printf", "-print0"]
   },
   "transforms": {
     "stripAnsi": true,
@@ -31,7 +35,7 @@
   "counters": [
     {
       "name": "match",
-      "pattern": "^(?!find: ).+\\S.*$"
+      "pattern": "^(?!(?:/(?:usr/)?bin/)?find: ).*\\S.*$"
     },
     {
       "name": "permission denied",

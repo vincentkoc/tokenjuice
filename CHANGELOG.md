@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Count paths from `find`, `/bin/find` and `/usr/bin/find` even when a permission error hides part of the listing. Keep command output, custom formats and NUL-separated paths intact when using `-exec`, `-execdir`, `-ok`, `-okdir`, `-printf` or `-print0`.
 - Speed up `stats --by-source` on pages with many different sources by grouping entries once and sharing the calendar formatter.
 - Warn when a Copilot CLI or Copilot agent hook uses a different Tokenjuice package. Leave bare repository commands for the agent's own PATH to resolve.
 - Flag mismatched hook packages for Cline, Codely CLI, Droid, Gemini CLI, Qwen Code, Qoder CLI and Snow CLI. Include the paths checked in doctor JSON and keep configuration errors separate from version warnings.

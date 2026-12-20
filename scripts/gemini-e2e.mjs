@@ -157,7 +157,7 @@ try {
     telemetry: { enabled: false },
   }));
   const version = (await run(host, ["--version"])).stdout.trim();
-  assert.equal(version, "0.74.0");
+  assert.equal(version, "0.74.1");
   const baseline = await session();
   const expectedEntries = new Set(Array.from({ length: 80 }, (_, index) => `fixtures/example-${index}.json`));
   for (const id of ["listing", "raw"]) {

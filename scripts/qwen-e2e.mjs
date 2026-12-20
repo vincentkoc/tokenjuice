@@ -181,7 +181,7 @@ try {
   }));
   await writeFile(join(configDir, "trustedFolders.json"), JSON.stringify({ [project]: "TRUST_FOLDER" }));
   const version = (await run(host, ["--version"])).stdout.trim();
-  assert.equal(version, "0.30.3");
+  assert.equal(version, "0.30.8");
   const baseline = await session();
   const expectedEntries = new Set(Array.from({ length: 80 }, (_, index) => `fixtures/example-${index}.json`));
   for (const id of ["listing", "raw"]) {

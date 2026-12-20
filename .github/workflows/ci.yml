@@ -623,13 +623,13 @@ jobs:
         run: node scripts/kimi-e2e.mjs "$RUNNER_TEMP/tokenjuice-kimi/node_modules/@moonshot-ai/kimi-code/dist/main.mjs"
 
       - name: Install pinned Gemini CLI host
-        run: npm install --prefix "$RUNNER_TEMP/tokenjuice-gemini" --ignore-scripts --no-audit --no-fund @google/gemini-cli@0.74.0
+        run: npm install --prefix "$RUNNER_TEMP/tokenjuice-gemini" --ignore-scripts --no-audit --no-fund @google/gemini-cli@0.74.1
 
       - name: Verify Gemini CLI model-visible tool results
         run: node scripts/gemini-e2e.mjs "$RUNNER_TEMP/tokenjuice-gemini/node_modules/@google/gemini-cli/bundle/gemini.js"
 
       - name: Install pinned Qwen Code host
-        run: npm install --prefix "$RUNNER_TEMP/tokenjuice-qwen" --ignore-scripts --no-audit --no-fund @qwen-code/qwen-code@0.30.3
+        run: npm install --prefix "$RUNNER_TEMP/tokenjuice-qwen" --ignore-scripts --no-audit --no-fund @qwen-code/qwen-code@0.30.8
 
       - name: Verify Qwen Code model-visible tool results
         run: node scripts/qwen-e2e.mjs "$RUNNER_TEMP/tokenjuice-qwen/node_modules/@qwen-code/qwen-code/cli-entry.js"
@@ -685,7 +685,7 @@ jobs:
         run: node scripts/codebuddy-e2e.mjs "$RUNNER_TEMP/tokenjuice-codebuddy/node_modules/@tencent-ai/codebuddy-code/bin/codebuddy"
 
       - name: Install pinned Droid host
-        run: npm install --prefix "$RUNNER_TEMP/tokenjuice-droid" --ignore-scripts --no-audit --no-fund droid@1.35.0
+        run: npm install --prefix "$RUNNER_TEMP/tokenjuice-droid" --ignore-scripts --no-audit --no-fund droid@1.38.0
 
       - name: Verify Droid model-visible tool results
         run: node scripts/droid-e2e.mjs "$RUNNER_TEMP/tokenjuice-droid/node_modules/droid/bin/droid"

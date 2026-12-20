@@ -151,7 +151,7 @@ try {
     disableAutoUpdate: true,
   }));
   const version = (await run(host, ["--version"])).stdout.trim();
-  assert.equal(version, "1.35.0");
+  assert.equal(version, "1.38.0");
   const baseline = await session();
   const expectedEntries = new Set(Array.from({ length: 80 }, (_, index) => `fixtures/example-${index}.json`));
   for (const id of ["listing", "raw"]) {

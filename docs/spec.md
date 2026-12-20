@@ -81,6 +81,8 @@ host adapters choose an inspection policy before calling the shared compactor. t
 
 Explicit machine formats (`git status --porcelain[=<version>]`, its abbreviations starting at `--porc`, `git status -z`, and `git ls-files -z`) stay verbatim in the shared reducer and shell-result compactor, independently of the host's inventory policy. Observed NUL-delimited Git results also stay verbatim even if an alias hides the underlying subcommand. Human Git status and ordinary inventories can still compact.
 
+When `find`, `fd`, `fdfind`, `rg --files` or `ls` emits NUL-separated paths, `wrap` and the shared reducer preserve the captured output. A filename can contain newlines, so the reducer cannot safely count or shorten these lists by line.
+
 Failed `make` and `docker build` reductions prioritize intact diagnostic lines from before any rule filtering and identify the observed nonzero exit. They keep the captured output if a cause cannot be identified, its diagnostics do not fit, or the exit is unknown.
 
 OpenClaw's shell-result adapter admits a replacement and records its savings using the delivered text including its notice (or the unchanged text if kept). This does not change library `inlineText` measurements or artifact-retention defaults.

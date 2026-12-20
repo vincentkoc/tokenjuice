@@ -200,8 +200,10 @@ try {
       cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 }, contextWindow: 128000, maxTokens: 4096 }],
   } } }));
   await writeFile(join(agentDir, "config.yml"), JSON.stringify({ shellMinimizer: { enabled: false } }));
+  const bunVersion = (await run(bun, ["--version"])).stdout.trim();
+  assert.equal(bunVersion, "1.5.0");
   const version = (await runHost(["--version"])).stdout.trim();
-  assert.equal(version, "omp/19.7.0");
+  assert.equal(version, "omp/19.8.6");
   const baseline = await session("baseline", false);
   await runHost(["plugin", "link", packageRoot]);
   assert.ok((await runHost(["plugin", "list"])).stdout.includes("tokenjuice"));
@@ -214,7 +216,7 @@ try {
   await runHost(["plugin", "uninstall", "tokenjuice"]);
   assert.ok(!(await runHost(["plugin", "list"])).stdout.includes("tokenjuice"));
   await session("uninstalled", false, baseline);
-  process.stdout.write(`${JSON.stringify({ ok: true, host: "omp", version,
+  process.stdout.write(`${JSON.stringify({ ok: true, host: "omp", version, bunVersion,
     phases: ["baseline", "installed", "disabled", "enabled", "uninstalled"],
     cases: cases.map(({ id }) => id), nativeMetadataPreserved: true })}\n`);
 } finally {

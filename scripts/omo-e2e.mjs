@@ -155,7 +155,7 @@ try {
   await new Promise(ready => server.listen(0, "127.0.0.1", ready));
   await configureModel(defaultAgentDir);
   const version = (await run(process.execPath, [host, "--version"])).stdout.trim();
-  assert.equal(version, "omo 5.1.135 (engine: senpi 2026.12.16-5)");
+  assert.equal(version, "omo 5.1.164 (engine: senpi 2026.12.19-12)");
   const baseline = await session(run, defaultAgentDir);
   assert.equal(baseline.text.get("status").trimEnd().split("\n").length, 80);
   assert.equal(baseline.text.get("exact"), exact.replaceAll("\r\n", "\n").trimEnd(), "native Bash normalizes CRLF and trims trailing whitespace before adapter processing");

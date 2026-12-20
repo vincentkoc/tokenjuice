@@ -692,8 +692,8 @@ jobs:
 
       - name: Extract pinned Goose host
         run: |
-          curl --fail --location --retry 3 --retry-all-errors --output "$RUNNER_TEMP/goose.tar.bz2" https://github.com/aaif-goose/goose/releases/download/v1.62.0/goose-x86_64-unknown-linux-gnu.tar.bz2
-          printf '%s  %s\n' f161f421c5ccf604b344d750dbeab85fa1b651a2fe6ea6e697f0b7a0762acdb2 "$RUNNER_TEMP/goose.tar.bz2" | sha256sum --check --status
+          curl --fail --location --retry 3 --retry-all-errors --output "$RUNNER_TEMP/goose.tar.bz2" https://github.com/aaif-goose/goose/releases/download/v1.64.0/goose-x86_64-unknown-linux-gnu.tar.bz2
+          printf '%s  %s\n' 60d18abe7a93a38b4986192e317e11346761c4d25a5bd6faf831a1fc3246f4ad "$RUNNER_TEMP/goose.tar.bz2" | sha256sum --check --status
           mkdir -p "$RUNNER_TEMP/tokenjuice-goose"
           tar -xjf "$RUNNER_TEMP/goose.tar.bz2" -C "$RUNNER_TEMP/tokenjuice-goose"
 
@@ -702,8 +702,8 @@ jobs:
 
       - name: Extract pinned Crush host
         run: |
-          curl --fail --location --retry 3 --retry-all-errors --output "$RUNNER_TEMP/crush.tar.gz" https://github.com/charmbracelet/crush/releases/download/v0.105.0/crush_0.105.0_Linux_x86_64.tar.gz
-          printf '%s  %s\n' 6ead7a88f2e947213ce80e4cbd3fe39bfabf30de28c1244d81ac05bd38f2e1ad "$RUNNER_TEMP/crush.tar.gz" | sha256sum --check --status
+          curl --fail --location --retry 3 --retry-all-errors --output "$RUNNER_TEMP/crush.tar.gz" https://github.com/charmbracelet/crush/releases/download/v1.1.0/crush_1.1.0_Linux_x86_64.tar.gz
+          printf '%s  %s\n' 240c0f0635f2817432b57e9decdbb3b55e14fd0716ae51c25b7165993a4233b9 "$RUNNER_TEMP/crush.tar.gz" | sha256sum --check --status
           mkdir -p "$RUNNER_TEMP/tokenjuice-crush"
           tar -xzf "$RUNNER_TEMP/crush.tar.gz" -C "$RUNNER_TEMP/tokenjuice-crush" --strip-components=1
 

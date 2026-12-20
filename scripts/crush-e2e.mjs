@@ -74,10 +74,13 @@ const rawHint = "tokenjuice wrap --raw -- <command>";
 const failureStdout = Array.from({ length: 80 }, (_, i) => `failure-${i}`).join("\n") + "\n";
 const failureStderr = "failure-stderr\n";
 const exact = "  exact content\r\ntrailing blanks\n\n";
+// Use the same executable on both sides. Crush can enumerate paths in a
+// different order from the system find invoked by the raw wrapper.
+const listing = "/usr/bin/find fixtures -type f";
 const cases = [
-  { id: "listing", command: "find fixtures -type f" },
+  { id: "listing", command: listing },
   { id: "exact", command: "cat exact.txt" },
-  { id: "raw", command: "tokenjuice wrap --raw -- find fixtures -type f" },
+  { id: "raw", command: `tokenjuice wrap --raw -- ${listing}` },
   { id: "failure", command: `${quote(process.execPath)} -e ${quote(`process.stdout.write(${JSON.stringify(failureStdout)}); process.stderr.write(${JSON.stringify(failureStderr)}); process.exit(7);`)}` },
 ];
 const commandFor = (item, guided) => guided && item.id !== "raw"
@@ -202,7 +205,7 @@ try {
   const config = `provider add fixture --type completions --base-url http://127.0.0.1:${server.address().port}/v1 --api-key fixture-no-secret\nmodel add fixture/fixture --context-window 128000 --default-max-tokens 4096\nmodel large fixture/fixture\nmodel small fixture/fixture\npermissions allow bash view\noption provider-auto-update false\noption notifications disabled\n`;
   await writeFile(join(project, "crushrc"), config);
   const version = (await run(host, ["--version"])).stdout.trim();
-  assert.equal(version, "crush version v0.105.0");
+  assert.equal(version, "crush version v1.1.0");
   const baseline = await session("baseline", true, false, true);
   await run(process.execPath, [cli, "install", "crush"]);
   const installedSkill = await readFile(skillPath, "utf8");

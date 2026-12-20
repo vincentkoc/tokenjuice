@@ -33,14 +33,16 @@ tokenjuice doctor crush
 
 ## Native verification
 
-`scripts/crush-e2e.mjs` runs the actual pinned Crush `0.105.0` CLI against a
+`scripts/crush-e2e.mjs` runs the actual pinned Crush `1.1.0` CLI against a
 deterministic loopback provider. It starts a private persistent server and Unix
 socket in an isolated HOME and project; it does not attach to a running user
 server. The fixture grants only its native `bash` and `view` tool permissions.
 
 Fresh baseline, installed, disabled and uninstalled sessions verify that Crush
 discovers the skill in its native catalog and loads its body through `view`.
-The fixture model chooses wrappers from that returned body. It inspects actual
+The fixture model chooses wrappers from that returned body. Direct and wrapped
+listings use `/usr/bin/find` so both enumerate files in the same order. The
+fixture inspects actual
 follow-up model requests for an 80-entry listing summary, unchanged raw bypass,
 exact CRLF reads with trailing blank lines, and complete 80-line stdout,
 stderr and exit 7 from a failed command using explicit `--keep-failures`.

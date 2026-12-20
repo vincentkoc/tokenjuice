@@ -174,7 +174,7 @@ try {
   await new Promise(ready => server.listen(0, "127.0.0.1", ready));
   env.OPENAI_HOST = `http://127.0.0.1:${server.address().port}`;
   const version = (await run(host, ["--version"])).stdout.trim();
-  assert.equal(version, "1.62.0");
+  assert.equal(version, "1.64.0");
   const baseline = await session(false);
   await run(process.execPath, [cli, "install", "goose"]);
   const installedHints = await readFile(join(project, ".goosehints"), "utf8");

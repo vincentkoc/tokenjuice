@@ -11,8 +11,8 @@ import { createProcessRunner, removeReadOnlyFixture } from "./e2e-process.mjs";
 const cli = fileURLToPath(new URL("../dist/cli/main.js", import.meta.url));
 const marker = "Keep this project instruction through regeneration.";
 const hosts = [
-  ["aether", "aether 0.10.18", ".aether/tokenjuice.md"],
-  ["agent-layer", "v1.9.6", ".agent-layer/instructions/tokenjuice.md"],
+  ["aether", "aether 0.10.19", ".aether/tokenjuice.md"],
+  ["agent-layer", "v1.10.0", ".agent-layer/instructions/tokenjuice.md"],
   ["agentsmesh", "agentsmesh v0.44.0", ".agentsmesh/rules/tokenjuice.md"],
   ["ruler", "0.3.46", ".ruler/tokenjuice.md"],
 ];

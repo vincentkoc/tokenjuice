@@ -33,7 +33,7 @@ and [uv](https://docs.astral.sh/uv/).
 
 ```sh
 pnpm build
-uv run --no-project --python 3.14 --with deepagents-code==0.2.26 --with deepagents==0.7.51 python scripts/deepagents-e2e.py
+uv run --no-project --python 3.14 --with deepagents-code==0.2.27 --with deepagents==0.7.53 python scripts/deepagents-e2e.py
 ```
 
 The fixture calls the package’s `create_cli_agent` in a disposable project.

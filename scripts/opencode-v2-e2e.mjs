@@ -167,6 +167,7 @@ try {
     ["opencode v2.0.18", "Exited with code 7"],
     ["opencode v2.5.0", "Exit code: 7"],
     ["opencode v2.5.1", "Exit code: 7"],
+    ["opencode v2.6.6", "Exit code: 7"],
   ]).get(version);
   assert.ok(exitNotice, `unqualified OpenCode version: ${version}`);
   const baseline = await session(exitNotice);

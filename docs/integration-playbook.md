@@ -355,7 +355,7 @@ Remote providers and model choices remain outside the fixture.
 
 `node scripts/claude-e2e.mjs /path/to/claude` runs the native CLI with a disposable
 home/workspace and a loopback Anthropic-compatible endpoint. CI pins Claude Code
-2.1.350 through `@anthropic-ai/claude-code-linux-x64`. The fixture isolates
+2.1.353 through `@anthropic-ai/claude-code-linux-x64`. The fixture isolates
 Claude’s own temporary directory, disables nonessential traffic and updates,
 and uses a dummy token for the local endpoint.
 

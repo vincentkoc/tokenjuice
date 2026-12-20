@@ -27,7 +27,7 @@ tokenjuice uninstall agents-md
 
 The [Codex CLI fixture](../scripts/codex-e2e.mjs) checks the first model request
 before installation, after installation and after removal on macOS with
-Codex CLI 0.178.0. It verifies all three commands alongside the existing
+Codex CLI 0.179.0. It verifies all three commands alongside the existing
 project instruction. A scripted model chooses the test commands, so this
 checks delivery of the guidance without measuring model adherence.
 

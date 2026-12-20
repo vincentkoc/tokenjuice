@@ -201,8 +201,8 @@ try {
   const originalConfig = await readFile(join(configDir, "opencode.json"), "utf8");
   const version = (await run(host, ["--version"])).stdout.trim();
   const providerVersion = (await run(provider, ["--version"])).stdout.trim();
-  assert.equal(version, "t3 v0.1.16");
-  assert.equal(providerVersion, "opencode v2.5.1");
+  assert.equal(version, "t3 v0.1.17");
+  assert.equal(providerVersion, "opencode v2.6.6");
   const baseline = await session("baseline");
   await configure(process.execPath, [cli, "install", "opencode-v2"]);
   const doctor = JSON.parse((await configure(process.execPath, [cli, "doctor", "opencode-v2", "--format", "json"])).stdout);

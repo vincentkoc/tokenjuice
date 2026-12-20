@@ -201,7 +201,7 @@ enabled = false
     input_modalities: ["text"],
   }] }));
   const version = (await run(host, ["--version"])).stdout.trim();
-  assert.equal(version, "codex-cli 0.178.0");
+  assert.equal(version, "codex-cli 0.179.0");
   await writeFile(join(project, "AGENTS.md"), instruction + "\n");
   const baseline = await session();
   await run(process.execPath, [cli, "install", "agents-md"]);

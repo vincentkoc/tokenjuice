@@ -7,7 +7,7 @@ a remote environment or external provider server. There is no separate
 
 | Provider | Setup | Configuration to match |
 | --- | --- | --- |
-| Codex | Explicit `tokenjuice wrap -- <command>` in native `0.178.0`; its hook lacks shell exit status and automatic compaction stays off. | The provider instance's selected `CODEX_HOME`; check shadow-home propagation separately. |
+| Codex | Explicit `tokenjuice wrap -- <command>` in native `0.179.0`; its hook lacks shell exit status and automatic compaction stays off. | The provider instance's selected `CODEX_HOME`; check shadow-home propagation separately. |
 | Claude Code | `tokenjuice install claude-code` | The instance's `CLAUDE_CONFIG_DIR`, including custom instances. |
 | OpenCode V1 | `tokenjuice install opencode` | The configuration directory on the OpenCode server's machine. |
 | OpenCode V2 | `tokenjuice install opencode-v2` | The V2 server's selected `OPENCODE_CONFIG_DIR`; V1 loading is separate. |
@@ -54,8 +54,11 @@ After building, run:
 node scripts/t3-codex-e2e.mjs /path/to/t3 /path/to/codex
 ```
 
-The fixture runs real T3 `0.1.16` and Codex `0.178.0`, with a private T3 base
-and HOME, a custom provider instance, an explicitly selected Codex home and a
+Extract the full T3 archive before running the fixture. The server needs the
+files beside the executable.
+
+The fixture runs T3 `0.1.17` and Codex `0.179.0` with a private T3 base and
+HOME, a custom provider instance, an explicitly selected Codex home and a
 credential-free loopback Responses provider. It starts one local server and
 one fresh T3 thread through the native CLI. It does not use existing accounts,
 copy authentication, install a service, or expose a LAN listener.
@@ -77,7 +80,7 @@ environments and desktop sessions remain unqualified. Provider adapter tests
 establish their separate contracts; repeat the complete route for each selected
 T3 instance.
 
-Native CLI contract: [host scripts](https://github.com/pingdotgg/t3code/blob/v0.1.16/docs/user/outside-agents.md#host-scripts-t3-thread).
+Native CLI contract: [host scripts](https://github.com/pingdotgg/t3code/blob/v0.1.17/docs/user/outside-agents.md#host-scripts-t3-thread).
 
 ## Native custom Claude acceptance
 
@@ -87,7 +90,7 @@ After building, run:
 node scripts/t3-claude-e2e.mjs /path/to/t3 /path/to/claude
 ```
 
-Real T3 `0.1.16` starts three fresh threads through Claude Code `2.1.350`:
+Real T3 `0.1.17` starts three fresh threads through Claude Code `2.1.353`:
 baseline, installed and uninstalled. A private T3 base and HOME isolate the
 fixture. The selected custom instance sets `CLAUDE_CONFIG_DIR` without changing
 HOME and supplies its loopback Anthropic endpoint and disposable token through
@@ -114,7 +117,7 @@ After building, run:
 node scripts/t3-opencode-v2-e2e.mjs /path/to/t3 /path/to/opencode
 ```
 
-Real T3 `0.1.16` starts OpenCode V2 `2.5.1` through a custom provider instance
+Real T3 `0.1.17` starts OpenCode V2 `2.6.6` through a custom provider instance
 with an empty Server URL. Its environment selects a private
 `OPENCODE_CONFIG_DIR`; a native shell call confirms that selection and the
 unchanged private HOME. The OpenCode config supplies a credential-free loopback

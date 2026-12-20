@@ -52,6 +52,8 @@ function output(command, modified, exitCode = 0) {
 try {
   await mkdir(cwd);
   await mkdir(env.HOME);
+  const version = run(host, ["--version"]).trim();
+  assert.equal(version, "1.0.0-rc.82");
   await mkdir(join(cwd, "fixtures"));
   const names = Array.from({ length: 80 }, (_, n) => `fixtures/example-${n}.txt`);
   await Promise.all(names.map((name) => writeFile(join(cwd, name), "example\n")));
@@ -81,7 +83,7 @@ try {
 
   run(process.execPath, [cli, "uninstall", "codely-cli"]);
   assert.equal(output(listing, false), before);
-  console.log("Codely CLI one-shot tool passed (policy, compaction, exact read, raw bypass, exit 7, removal)");
+  console.log(JSON.stringify({ ok: true, host: "codely-cli", version, mode: "one-shot" }));
 } finally {
   await rm(root, { recursive: true, force: true });
 }

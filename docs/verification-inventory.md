@@ -73,7 +73,7 @@ These checks cover CLI behavior. Native host evidence appears in the table.
 | [`codegen`](codegen-integration.md) | [File contract](../test/hosts/codegen.test.ts) | Unqualified; see guide. |
 | [`coder-agents`](coder-agents-integration.md), `coderagents` | [File contract](../test/hosts/coder-agents.test.ts) | Unqualified; see guide. |
 | [`codebuddy`](codebuddy-integration.md) | [Native fixture](../scripts/codebuddy-e2e.mjs) | Pinned CLI only; see the fixture and guide. |
-| [`codely-cli`](codely-cli-integration.md) | [Hook contract](../scripts/hook-contracts.mjs) | [One-shot CLI fixture](../scripts/codely-cli-e2e.mjs) checks discovery, policy, output and removal. Model delivery requires authentication. |
+| [`codely-cli`](codely-cli-integration.md) | [Hook contract](../scripts/hook-contracts.mjs) | [One-shot CLI fixture](../scripts/codely-cli-e2e.mjs) checks discovery, policy, output and removal in CI. Model delivery remains unverified. |
 | [`command-code`](command-code-integration.md), `commandcode` | [File contract](../test/hosts/command-code.test.ts) | Authentication blocks native tool execution; additive hook retired. |
 | [`continue`](continue-integration.md) | [File contract](../test/hosts/continue.test.ts) | [Native CLI 1.5.47](../scripts/continue-e2e.mjs) covers rule loading, explicit Bash wrapping and removal. Editor sessions remain unqualified. |
 | [`copilot-agent`](copilot-agent-integration.md) | [Native fixture](../scripts/copilot-cli-e2e.mjs) | Local Copilot CLI repository hook only; cloud job unqualified. |

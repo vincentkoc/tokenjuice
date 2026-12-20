@@ -5,7 +5,7 @@ the model-facing content of successful foreground `bash` results. It compacts
 stdout while preserving stderr and leaves canonical values unchanged. It does
 not change approvals, command arguments or execution status.
 
-We test DeepSeek Harness `0.2.2-alpha.2` and `0.3.0-rc.3`. The original
+We test DeepSeek Harness `0.2.2-alpha.2`, `0.3.0-rc.3` and `0.3.0-rc.4`. The original
 `0.2.2-alpha.2` implementation documents the
 [post-execute waterfall](https://github.com/deepseek-ai/deepseek-harness/blob/ce7073d51254c26cd63b22a60835b8f948deb447/packages/core/tools/src/events.ts),
 [decision types](https://github.com/deepseek-ai/deepseek-harness/blob/ce7073d51254c26cd63b22a60835b8f948deb447/packages/core/tools/src/contracts.ts), and
@@ -35,7 +35,7 @@ The plugin therefore skips PTC sub-dispatches. In PTC workflows, explicitly run
 `pnpm build` creates a self-contained plugin package at
 `dist/hosts/deepseek-harness/bundle`, also included in the tokenjuice npm package.
 It contains `index.js`, a package manifest and the Cordis insertion patch.
-Its `engines.dsh` accepts exactly `0.2.2-alpha.2` and `0.3.0-rc.3`.
+Its `engines.dsh` accepts exactly `0.2.2-alpha.2`, `0.3.0-rc.3` and `0.3.0-rc.4`.
 Other Harness versions need separate qualification.
 
 From a tokenjuice source checkout:
@@ -79,7 +79,8 @@ pnpm build
 node scripts/deepseek-e2e.mjs /path/to/@deepseek-ai/dsh/lib/bin.js
 ```
 
-Keep `pnpm` on PATH. For `0.3.0-rc.3`, use Node `^24.22.3` or `>=26.13.1`.
+Keep `pnpm` on PATH. For `0.3.0-rc.3` and `0.3.0-rc.4`, use Node `^24.22.3`
+or `>=26.13.1`.
 The optional second argument points to a packaged `dist/cli/main.js`. The
 fixture loads the DeepSeek bundle from that package. CI passes the expected
 version as a third argument.

@@ -471,9 +471,9 @@ jobs:
       - name: Build native fixture CLI
         run: pnpm build
 
-      - name: Verify both supported DeepSeek Harness profiles and tool results
+      - name: Verify supported DeepSeek Harness profiles and tool results
         run: |
-          for version in 0.2.2-alpha.2 0.3.0-rc.3; do
+          for version in 0.2.2-alpha.2 0.3.0-rc.3 0.3.0-rc.4; do
             prefix="$RUNNER_TEMP/tokenjuice-deepseek-$version"
             npm install --prefix "$prefix" --ignore-scripts --no-audit --no-fund "@deepseek-ai/dsh@$version"
             node scripts/deepseek-e2e.mjs "$prefix/node_modules/@deepseek-ai/dsh/lib/bin.js" dist/cli/main.js "$version"

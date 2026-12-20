@@ -69,13 +69,14 @@ Adapter tests cover custom settings, disable controls, symlinks and preservation
 of other tool arguments. `pnpm test:hook-contracts` invokes the installed command
 and executes rewritten commands in a disposable home. It checks listing
 compaction, exact reads, raw bypass, failure streams, exit status and removal.
-Run the native one-shot fixture after building with the pinned CLI installed.
+CI runs the one-shot fixture on Node.js 26 with `@unity-china/codely-cli@1.0.0-rc.82`.
+To repeat it locally, build Tokenjuice and pass the executable from that release.
 
 ```bash
 node scripts/codely-cli-e2e.mjs /path/to/codely
 ```
 
-Codely CLI 1.0.0-rc.75 discovers the user settings and runs the installed hook
+Codely CLI 1.0.0-rc.82 discovers the user settings and runs the installed hook
 in `tool invoke run_shell_command`. In one-shot mode, `default` and `auto_edit`
 reject the rewritten command during the host's policy recheck. If that happens,
 use an explicit `tokenjuice wrap` invocation or uninstall the hook. Keep your
@@ -87,7 +88,9 @@ compaction, exact reads and raw bypass, and checks all 120 failing output
 lines, the stderr marker and exit 7 in the native receipt. Codely combines
 output streams and adds a command envelope. This route has no model turn.
 
-A native probe used the public
+### Earlier model probe
+
+A separate probe used the public
 [`@unity-china/codely-cli@1.0.0-rc.75`](https://www.npmjs.com/package/@unity-china/codely-cli/v/1.0.0-rc.75)
 distribution, an empty temporary home and project, and a loopback HTTP endpoint.
 The package tarball was verified against its registry SHA-512 integrity:
@@ -110,5 +113,5 @@ endpoint received zero requests. Custom provider configuration therefore does
 not provide credential-free native acceptance for this release. No credentials
 or authentication state were fabricated for the probe.
 
-Model-visible results in an authenticated session and Cowork desktop behavior
-remain unverified.
+The one-shot test does not establish model delivery on rc.82. Authenticated
+sessions and Cowork desktop remain unverified.

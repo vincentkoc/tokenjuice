@@ -719,3 +719,15 @@ jobs:
 
       - name: Verify Ante instructions and model-visible tool results
         run: node scripts/ante-e2e.mjs "$RUNNER_TEMP/tokenjuice-ante/ante"
+
+      - name: Set up Node for Codely CLI
+        uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          package-manager-cache: false
+
+      - name: Install pinned Codely CLI host
+        run: npm install --prefix "$RUNNER_TEMP/tokenjuice-codely" --ignore-scripts --no-audit --no-fund @unity-china/codely-cli@1.0.0-rc.82
+
+      - name: Verify Codely one-shot shell policy and tool results
+        run: node scripts/codely-cli-e2e.mjs "$RUNNER_TEMP/tokenjuice-codely/node_modules/.bin/codely"

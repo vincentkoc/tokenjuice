@@ -15,8 +15,8 @@ import tempfile
 cli = Path(__file__).resolve().parents[1] / "dist/cli/main.js"
 node = shutil.which("node")
 assert node and cli.is_file(), "build TokenJuice and install Node first"
-assert version("deepagents-code") == "0.2.26"
-assert version("deepagents") == "0.7.51"
+assert version("deepagents-code") == "0.2.27"
+assert version("deepagents") == "0.7.53"
 
 listing = "find fixtures -type f"
 commands = [

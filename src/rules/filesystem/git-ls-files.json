@@ -24,7 +24,7 @@
   "counters": [
     {
       "name": "path",
-      "pattern": "^(?!fatal: ).+\\S.*$"
+      "pattern": "^(?!fatal: ).*\\S.*$"
     },
     {
       "name": "error",

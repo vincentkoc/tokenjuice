@@ -64,6 +64,7 @@
 - Keep command arguments out of artifact statistics, including the command selected during rule matching.
 - Keep top-level names and native totals in long `tree` listings. Preserve JSON, XML, links and errors.
 - Count simple one-column `eza` listings without shortening long-format output or errors.
+- Count one-character filenames in `ls`, `fd`, `fdfind`, `rg --files` and `git ls-files` output.
 - Restore replaced Bito guidelines on uninstall. Keep the config reference when the guideline has local edits or its backup cannot be verified.
 - Keep the verdict for clean Ruff and ty checks, including `uv run`. Preserve diffs, findings, fixes and structured output.
 - Preserve previous Claude Code settings backups and skip the write when the installed hook already matches.

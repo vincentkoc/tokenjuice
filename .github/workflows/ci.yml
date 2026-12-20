@@ -484,7 +484,7 @@ jobs:
     needs: quality
     timeout-minutes: 15
     env:
-      HERMES_SHA256: 0dc2cca54657d162845a77f634e107c61c3fb0bd6c8505212aa2e200591b7cc9
+      HERMES_SHA256: 7280aa2bb047677dc42ae4da123b5d98e565a3ed8424f79feb4ddaa35c8a037e
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
@@ -502,7 +502,7 @@ jobs:
       - run: pnpm build
       - name: Install pinned framework runtimes
         run: |
-          npm install --prefix "$RUNNER_TEMP/tokenjuice-frameworks" --ignore-scripts --no-audit --no-fund @github/copilot-sdk@1.0.34 @microsoft/copilot-sdk@2.0.15 @mastra/core@1.89.0 @ai-sdk/openai-compatible@3.0.107
+          npm install --prefix "$RUNNER_TEMP/tokenjuice-frameworks" --ignore-scripts --no-audit --no-fund @github/copilot-sdk@1.0.34 @microsoft/copilot-sdk@2.0.16 @mastra/core@1.91.0 @ai-sdk/openai-compatible@3.0.109
           python -m venv "$RUNNER_TEMP/tokenjuice-python"
           "$RUNNER_TEMP/tokenjuice-python/bin/pip" install build==1.6.1 twine==7.0.0
           "$RUNNER_TEMP/tokenjuice-python/bin/python" -m build dist/python --outdir "$RUNNER_TEMP/tokenjuice-python-dist"
@@ -522,7 +522,7 @@ jobs:
           key: hermes-source-${{ env.HERMES_SHA256 }}
       - name: Download pinned Hermes archive
         if: steps.hermes-source.outputs.cache-hit != 'true'
-        run: curl --fail --location --retry 3 --retry-all-errors --retry-delay 20 --output "$RUNNER_TEMP/hermes.tar.gz" https://codeload.github.com/NousResearch/hermes-agent/tar.gz/bf0203a794a07aac3ff764972ab9087baa4e4f4e
+        run: curl --fail --location --retry 3 --retry-all-errors --retry-delay 20 --output "$RUNNER_TEMP/hermes.tar.gz" https://codeload.github.com/NousResearch/hermes-agent/legacy.tar.gz/a6a705983d77be85fa50121eb5f7768f4f6c321d
       - name: Verify pinned Hermes archive
         run: printf '%s  %s\n' "$HERMES_SHA256" "$RUNNER_TEMP/hermes.tar.gz" | sha256sum --check --status
       - name: Save verified Hermes archive for subsequent runs

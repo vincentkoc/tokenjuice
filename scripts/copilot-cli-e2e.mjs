@@ -17,7 +17,7 @@ const home = join(root, "home");
 const project = join(root, "project");
 const configDir = join(home, ".copilot");
 const env = {
-  PATH: `${dirname(process.execPath)}:/usr/bin:/bin:/usr/sbin:/sbin`,
+  PATH: `${join(root, "bin")}:${dirname(process.execPath)}:/usr/bin:/bin:/usr/sbin:/sbin`,
   HOME: home,
   COPILOT_HOME: configDir,
   COPILOT_OFFLINE: "true",
@@ -41,9 +41,9 @@ const quote = (value) => `'${value.replaceAll("'", "'\\''")}'`;
 const cases = [
   { id: "listing", command: "find fixtures -type f" },
   { id: "exact", command: "cat exact.txt" },
-  { id: "wrapped", command: `${quote(process.execPath)} ${quote(cli)} wrap -- find fixtures -type f` },
-  { id: "raw", command: `${quote(process.execPath)} ${quote(cli)} wrap --raw -- find fixtures -type f` },
-  { id: "failure", command: `${quote(process.execPath)} -e ${quote("process.stdout.write(Array.from({ length: 80 }, (_, i) => 'failure-' + i).join('\\n') + '\\n'); process.stderr.write('failure-stderr\\n'); process.exit(7)")}` },
+  { id: "wrapped", command: "tokenjuice wrap -- find fixtures -type f" },
+  { id: "raw", command: "tokenjuice wrap --raw -- find fixtures -type f" },
+  { id: "failure", command: `node -e ${quote("process.stdout.write(Array.from({ length: 80 }, (_, i) => 'failure-' + i).join('\\n') + '\\n'); process.stderr.write('failure-stderr\\n'); process.exit(7)")}` },
 ];
 function textContent(content) {
   if (typeof content === "string") return content;
@@ -124,8 +124,8 @@ async function session({ trustFolder = adapter === "copilot-agent" } = {}) {
   const result = await run(host, [
     ...(trustFolder ? ["--trust-folder"] : []),
     "--output-format", "json", "--model", "fixture/fixture", "--no-auto-update", "--disable-builtin-mcps",
-    "--no-custom-instructions", "--no-ask-user", "--allow-all-tools", "--add-dir", dirname(process.execPath),
-    "--add-dir", dirname(cli), "--prompt", "Run the disposable fixture shell tools.",
+    "--no-custom-instructions", "--no-ask-user", "--allow-all-tools",
+    "--prompt", "Run the disposable fixture shell tools.",
   ]);
 
   assert.ifError(serverError);
@@ -169,6 +169,10 @@ function assertBaseline(actual, baseline, phase) {
 }
 
 try {
+  // Adding the Node or CLI directory to a trusted workspace can load unrelated repository hooks.
+  await mkdir(join(root, "bin"));
+  await writeFile(join(root, "bin", "tokenjuice"),
+    `#!/bin/sh\nexec ${quote(process.execPath)} ${quote(cli)} "$@"\n`, { mode: 0o755 });
   await mkdir(configDir, { recursive: true });
   await mkdir(env.TMPDIR, { recursive: true });
   await mkdir(join(project, "fixtures"), { recursive: true });
@@ -182,7 +186,7 @@ try {
     models: [{ id: "fixture", provider: "fixture", maxPromptTokens: 128000, maxOutputTokens: 4096 }],
   }));
   const version = (await run(host, ["--version"])).stdout.split("\n")[0].trim();
-  assert.equal(version, "GitHub Copilot CLI 1.0.128.");
+  assert.equal(version, "GitHub Copilot CLI 1.0.129.");
   if (adapter === "copilot-agent") await run("git", ["init", "--quiet"]);
   const baseline = await session();
   await run(process.execPath, [cli, "install", adapter, "--local"]);

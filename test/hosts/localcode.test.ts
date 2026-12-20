@@ -149,6 +149,19 @@ async function createFakeTokenjuiceBin(home: string): Promise<string> {
   return binPath;
 }
 
+async function loadGeneratedPlugin() {
+  const home = await createTempDir();
+  process.env.TOKENJUICE_BIN = await createFakeTokenjuiceBin(home);
+  const result = await installLocalCodePlugin({ homeDir: home });
+  const plugin = require(result.indexPath) as {
+    commands: Array<{ handler: (args: string, ctx: { cwd: string }) => Promise<{ type: string; content: string }> }>;
+    tools: Array<{ handler: (args: Record<string, unknown>, ctx: { cwd: string }) => Promise<{ success: boolean; output: string }> }>;
+    register: (registry: { addCommand: (command: unknown) => void; addTool: (tool: unknown) => void }) => void;
+  };
+  const touchedPath = join(home, "should-not-exist");
+  return { home, plugin, touchedPath, command: `touch "${touchedPath}"` };
+}
+
 describe("LocalCode plugin", () => {
   it("installs a LocalCode plugin manifest and CommonJS entrypoint", async () => {
     const home = await createTempDir();
@@ -511,23 +524,30 @@ describe("LocalCode plugin", () => {
     expect(report.integrations.localcode.hasTokenjuiceMarker).toBe(true);
   });
 
-  it("generated plugin compacts provided output without running the command", async () => {
-    const home = await createTempDir();
-    const fakeBin = await createFakeTokenjuiceBin(home);
-    process.env.TOKENJUICE_BIN = fakeBin;
-    const result = await installLocalCodePlugin({ homeDir: home });
-    const plugin = require(result.indexPath) as {
-      commands: Array<{ handler: (args: string, ctx: { cwd: string }) => Promise<{ type: string; content: string }> }>;
-      tools: Array<{ handler: (args: Record<string, unknown>, ctx: { cwd: string }) => Promise<{ success: boolean; output: string }> }>;
-      register: (registry: { addCommand: (command: unknown) => void; addTool: (tool: unknown) => void }) => void;
-    };
-    const touchedPath = join(home, "should-not-exist");
-
-    const toolResult = await plugin.tools[0]!.handler(
-      { command: `touch ${touchedPath}`, output: "line one\nline two", exitCode: 0 },
+  it("compacts captured tool output without running the command", async () => {
+    const { home, plugin, command, touchedPath } = await loadGeneratedPlugin();
+    const result = await plugin.tools[0]!.handler(
+      { command, output: "line one\nline two", exitCode: 0 },
       { cwd: home },
     );
-    const commandResult = await plugin.commands[0]!.handler(`touch ${touchedPath}\nline one\nline two`, { cwd: home });
+
+    expect(result.success).toBe(true);
+    expect(result.output).toContain("fake/localcode");
+    expect(result.output).toContain(`command=${command}; output=line one`);
+    await expect(access(touchedPath)).rejects.toMatchObject({ code: "ENOENT" });
+  });
+
+  it("compacts slash command output without running the command", async () => {
+    const { home, plugin, command, touchedPath } = await loadGeneratedPlugin();
+    const result = await plugin.commands[0]!.handler(`${command}\nline one\nline two`, { cwd: home });
+
+    expect(result.type).toBe("command");
+    expect(result.content).toContain(`command=${command}; output=line one`);
+    await expect(access(touchedPath)).rejects.toMatchObject({ code: "ENOENT" });
+  });
+
+  it("registers both entry points and compacts through the registered tool", async () => {
+    const { home, plugin, command, touchedPath } = await loadGeneratedPlugin();
     const registered = { commands: [] as unknown[], tools: [] as unknown[] };
     plugin.register({
       addCommand(command) {
@@ -537,20 +557,15 @@ describe("LocalCode plugin", () => {
         registered.tools.push(tool);
       },
     });
+
+    expect(registered.commands).toHaveLength(1);
+    expect(registered.tools).toHaveLength(1);
     const registeredTool = registered.tools[0] as {
       execute: (args: Record<string, unknown>, ctx: { cwd: string }) => Promise<string>;
     };
-
-    expect(toolResult.success).toBe(true);
-    expect(toolResult.output).toContain("fake/localcode");
-    expect(toolResult.output).toContain(`command=touch ${touchedPath}`);
-    expect(commandResult.type).toBe("command");
-    expect(commandResult.content).toContain("output=line one");
-    expect(registered.commands).toHaveLength(1);
-    expect(registered.tools).toHaveLength(1);
-    await expect(
-      registeredTool.execute({ command: "git status", output: "line one", exitCode: 0 }, { cwd: home }),
-    ).resolves.toContain("fake/localcode");
+    const output = await registeredTool.execute({ command, output: "line one", exitCode: 0 }, { cwd: home });
+    expect(output).toContain("fake/localcode");
+    expect(output).toContain(`command=${command}; output=line one`);
     await expect(access(touchedPath)).rejects.toMatchObject({ code: "ENOENT" });
   });
 });

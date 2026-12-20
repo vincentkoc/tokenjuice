@@ -87,6 +87,12 @@ describe("result fidelity", () => {
     ["git status -sz", " M src/file-", "\0"],
     ["bash -lc 'git ls-files -z'", "src/file-", "\0"],
     ["git -c alias.names=ls-files names -z", "src/file-", "\0"],
+    ["rg --files --null", "src/file-", "\0"],
+    ["env LC_ALL=C fd -0", "src/file-", "\0"],
+    ["fdfind --print0", "src/file-", "\0"],
+    ["bash -lc 'ls --zero'", "file-", "\0"],
+    ["/usr/bin/ls --zero", "file-", "\0"],
+    ["find . -print0", "./src/file-", "\0"],
   ])("keeps bulk explicit machine output from %s verbatim", async (command, prefix, separator) => {
     const combinedText = Array.from({ length: 150 }, (_, i) => prefix + i + ".ts" + separator).join("");
     const result = await reduceExecution({ toolName: "exec", command, combinedText, exitCode: 0 });

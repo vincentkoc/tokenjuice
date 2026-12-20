@@ -183,6 +183,19 @@ describe("compactBashResult", () => {
     });
   });
 
+  it.each(["compact-all", "allow-safe-inventory"] as const)("keeps NUL-separated paths under %s", async (inspectionPolicy) => {
+    const visibleText = Array.from({ length: 100 }, (_, i) => `src/file-\n${i}.ts\0`).join("");
+    const outcome = await compactBashResult({
+      source: "pi",
+      command: "rg --files -0",
+      visibleText,
+      inspectionPolicy,
+      recordStats: false,
+      maxInlineChars: 120,
+    });
+    expect(expectKeep(outcome).rawText).toBe(visibleText);
+  });
+
   it("allows safe inventory compaction under the safe-inventory inspection policy", async () => {
     const outcome = await compactBashResult({
       source: "pi",

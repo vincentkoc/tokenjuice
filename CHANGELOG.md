@@ -70,6 +70,7 @@
 - Use the Vite 8.4.1 development dependency already pinned in the manifest. Remove the older override that forced Vitest to use 8.3.5.
 - Preserve existing hook backups for Copilot CLI, Copilot agent and VS Code Copilot. Reinstalling unchanged hooks leaves the files alone.
 - Keep unchanged stderr output byte-for-byte in `wrap`, including the original line ending, and measure the text actually emitted.
+- Preserve NUL-separated paths from `find`, `fd`, `fdfind`, `rg --files` and `ls`, including filenames that contain newlines.
 - Keep existing Codely CLI settings backups during install and removal. Skip the write when the hook already matches.
 - Preserve edited Aether prompts and their settings. Check the recorded prompt backup before updating any agent references.
 - Preserve earlier Cursor hook backups on reinstall. Skip rewriting an unchanged hooks file.

@@ -67,7 +67,7 @@ guide for its contract, install scope and verification steps.
 | [miniQ](miniq-integration.md) | Project skill at `.miniq/skills/tokenjuice/SKILL.md`; `install miniq`. | Native discovery and parser source inspected; shared managed-file lifecycle and CLI coverage. | Live skill loading, enabled state and model command adherence remain unverified. Hooks cannot replace the result in the inspected executor. |
 | [Tuanjie Codely CLI](codely-cli-integration.md) | Beta `BeforeTool` input wrapping via `install codely-cli`. | CLI `1.0.0-rc.82` one-shot mode detects and rechecks rewrites. Default and auto-edit deny them. A disposable permissive fixture verifies listing compaction, exact reads, raw bypass, exit 7 and removal. | The `rc.75` model probe required OAuth. Model delivery on `rc.82` and Cowork desktop remain unverified. |
 
-| [Alma](alma-integration.md) | Native `tool.willExecute` plugin wrapping foreground Bash on macOS/Linux. | Linux x86-64 Alma Server 0.4.1176 discovers, enables and disables the built bundle. Its model receives reduced stdout, exact file reads, raw output and the failing command’s output and exit code. | macOS desktop and interactive approval dialogs remain unverified. |
+| [Alma](alma-integration.md) | Native `tool.willExecute` plugin wrapping foreground Bash on macOS/Linux. | Linux x86-64 Alma Server 0.4.2893 discovers, enables and disables the built bundle. Its model receives reduced stdout, exact file reads, raw output and the failing command’s output and exit code. | macOS desktop and interactive approval dialogs remain unverified. |
 
 ## Acceptance record
 For a new host/version, record these facts without copying private transcripts:

@@ -106,7 +106,7 @@ jobs:
             --mount type=bind,src="$PWD/scripts/alma-e2e.mjs",dst=/fixture/scripts/alma-e2e.mjs,readonly \
             --mount type=bind,src="$PWD/scripts/e2e-process.mjs",dst=/fixture/scripts/e2e-process.mjs,readonly \
             --entrypoint /opt/alma-server/runtime/node \
-            ghcr.io/yetone/alma-server@sha256:27c4a32a96a97eb3b2a8fb53edefe031d0a6e1774efcbfb15d129ccc8bdce37e \
+            ghcr.io/yetone/alma-server@sha256:14b75548b31ebeced004b01de0c4aa35ab1a1869f2ba56a91a8c4a8735c5e2fa \
             /fixture/scripts/alma-e2e.mjs
 
   mimo-native:

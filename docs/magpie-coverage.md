@@ -70,7 +70,7 @@ compaction, exact reads, raw bypass, failures and removal.
 | [AtomCode](https://atomcode.atomgit.com/docs/en/plugins.html) | [Native skill guidance](https://github.com/vincentkoc/tokenjuice/pull/457) | Guidance only | Use documented project skill discovery; plugin trust and native model-visible acceptance remain host-owned. |
 | [Snow CLI](https://github.com/MayDay-wpf/snow-cli/blob/main/docs/usage/en/07.Hooks%20Configuration.md) | [Native result hook](https://github.com/vincentkoc/tokenjuice/pull/445) | Native fixture passed | `afterToolCall` exit 1 replaces content; preserve the serialized terminal result, stderr and exit status. |
 | [QwenPaw](https://github.com/agentscope-ai/QwenPaw/blob/main/website/public/docs/skills.en.md) | [Explicit-workspace skill](https://github.com/vincentkoc/tokenjuice/pull/448) | Guidance only | Dispatch/response message hooks are not per-tool hooks; legacy middleware needs separate native proof. |
-| [Alma](https://alma.now/docs/plugins/hooks-events) | [Native pre-tool plugin](https://github.com/vincentkoc/tokenjuice/pull/443) | Native fixture passed | Linux Alma Server 0.4.1176 loads the bundle and rewrites foreground Bash. The next model request receives smaller output, exact/raw bytes and failure status. Disabling restores the original output. |
+| [Alma](https://alma.now/docs/plugins/hooks-events) | [Native pre-tool plugin](https://github.com/vincentkoc/tokenjuice/pull/443) | Native fixture passed | Linux Alma Server 0.4.2893 loads the bundle and rewrites foreground Bash. The next model request receives smaller output, exact/raw bytes and failure status. Disabling restores the original output. |
 | [Shelley](https://github.com/boldsoftware/shelley/blob/main/skills/skills.go) | [Native skill guidance](https://github.com/vincentkoc/tokenjuice/pull/459) | Guidance only | User skill root has no extra `skills/` component; published hooks lack a tool-result transform. |
 
 ## Upstream native gaps
@@ -84,7 +84,7 @@ compaction, exact reads, raw bypass, failures and removal.
 
 The [Alma plugin submission](https://github.com/yetone/alma-plugins/pull/39)
 proposes the integration for the upstream plugin catalog. The Tokenjuice CI
-job verifies the locally installed bundle on Linux Alma Server 0.4.1176.
+job verifies the locally installed bundle on Linux Alma Server 0.4.2893.
 
 Do not remove working guidance because automatic replacement is unavailable.
 Do not advertise an unverified API, use provider configuration as hook evidence,

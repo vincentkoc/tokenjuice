@@ -10,7 +10,7 @@ Build tokenjuice with `pnpm build`. Copy the **contents** of
 `dist/hosts/alma/bundle/` to a `tokenjuice/` folder under Alma's plugin directory:
 
 - macOS: `~/Library/Application Support/Alma/plugins/`
-- Linux Alma Server 0.4.1176: `~/.config/alma/plugins/` by default. Its local
+- Linux Alma Server 0.4.2893: `~/.config/alma/plugins/` by default. Its local
   `GET /api/plugins-path` returns the active directory.
 
 Install the tokenjuice CLI on the PATH visible to the Alma process, with `bash`
@@ -27,7 +27,7 @@ wrapped commands, and leaves the call unchanged if its prerequisites are absent.
 Automatic wrapping uses `--keep-failures`, preserving failing stdout/stderr and
 exit status. For raw output, ask Alma to run `tokenjuice wrap --raw -- <command>`.
 
-The `alma-native` CI job runs [Alma Server 0.4.1176](https://github.com/yetone/alma-releases/releases/tag/v0.4.1176)
+The `alma-native` CI job runs [Alma Server 0.4.2893](https://github.com/yetone/alma-releases/releases/tag/v0.4.2893)
 on Linux x86-64 with a fresh profile and a loopback model fixture. It installs
 the built bundle in the directory Alma reports, then enables and disables it
 through the server's plugin manager. The next model request receives shorter

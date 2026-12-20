@@ -77,6 +77,7 @@ host adapters choose an inspection policy before calling the shared compactor. t
 - standalone repository inventory commands can compact when they are inventory-only (`find`, `ls`, `rg --files`, `git ls-files`, `fd`)
 - inventory pipelines compact only when downstream commands are structural stdin transforms (`sort`, `head`, `tail`, `uniq`)
 - source inventory commands that execute other commands, such as `find ... -exec ...` or `fd --exec ...`, stay raw
+- `wrap` and the shared reducer keep `find` and `fd` actions intact through `env` and shell wrappers. This includes `find -ls`, custom `fd` and `fdfind` formats (`--format`) and detailed listings (`-l`, `--list-details`).
 - mixed command sequences and unsafe inventory pipelines stay raw
 
 Explicit machine formats (`git status --porcelain[=<version>]`, its abbreviations starting at `--porc`, `git status -z`, and `git ls-files -z`) stay verbatim in the shared reducer and shell-result compactor, independently of the host's inventory policy. Observed NUL-delimited Git results also stay verbatim even if an alias hides the underlying subcommand. Human Git status and ordinary inventories can still compact.

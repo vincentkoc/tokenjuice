@@ -108,12 +108,21 @@ describe("isSafeRepositoryInventoryPipeline", () => {
     "find src -type f -exec sed -n 1,5p {} \\;",
     "find src -type f -execdir cat {} +",
     "find src -type f -ok cat {} \\;",
+    "find src -ls",
+    "find src -print0",
+    "find src -printf '%p'",
     "fd -x cat",
     "fd --exec cat",
     "fd --exec=cat",
     "fd -X sed -n 1,5p",
     "fd --exec-batch sed -n 1,5p",
     "fd --exec-batch=sed",
+    "fd -Hixcat",
+    "fd -Ix cat",
+    "fd -Il",
+    "fdfind -Xcat",
+    "fd -l",
+    "fd --format={}",
   ])("blocks `%s`", (command) => {
     expect(isSafeRepositoryInventoryPipeline(command)).toBe(false);
   });

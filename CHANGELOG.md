@@ -57,6 +57,7 @@
 - Keep edited mcp-agent definitions intact. Stop an upgrade or uninstall if the recorded backup is unavailable.
 - Count only emitted Codex rewrites toward net character savings in the log analyzer, and report events without usable sizes separately.
 - Count and sample plain `go list` package paths. Preserve formatted, JSON and module output.
+- Keep command output from `find`, `fd` and `fdfind` intact through `env` and shell wrappers. Preserve custom formats and detailed listings from `find -ls` and `fd -l`.
 - Keep local edits to Docker Agent, SWE-agent and mini-SWE-agent files. Restore the original through mini-SWE-agent’s XML to JSON upgrade.
 - Shorten Deno check, lint, format-check and passing test logs. Preserve test output, failures and format diffs.
 - Use the same command family in the Codex last-event snapshot and history, omitting the full shell command from both.

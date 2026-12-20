@@ -25,7 +25,7 @@ The wrapper uses `TOKENJUICE_DROID_SHELL`, then `SHELL`, then `bash` or `sh`.
 Commands already using `tokenjuice wrap` are left alone, including the explicit
 escape hatch `tokenjuice wrap --raw -- <command>`.
 
-In Droid 1.35.0 headless sessions, the host requires `--auto high` for commands
+In Droid 1.38.0 headless sessions, the host requires `--auto high` for commands
 rewritten by this hook; `--auto low` and `--auto medium` reject them before
 execution. Review the scope of a headless run before choosing its autonomy
 level. tokenjuice leaves permission decisions to Droid and does not approve

@@ -253,7 +253,7 @@ shell tools are outside this check.
 
 ### Gemini CLI session acceptance
 
-`node scripts/gemini-e2e.mjs /path/to/gemini` runs native Gemini CLI 0.74.0
+`node scripts/gemini-e2e.mjs /path/to/gemini` runs native Gemini CLI 0.74.1
 against a loopback Gemini API endpoint. Baseline, installed and post-uninstall sessions
 execute shell commands in a disposable trusted workspace with an isolated
 `GEMINI_CLI_HOME` root. Assertions inspect follow-up model requests for listing
@@ -272,7 +272,7 @@ reasoning remain outside this test.
 ### Qwen Code session acceptance
 
 `node scripts/qwen-e2e.mjs /path/to/qwen` runs Qwen Code with a disposable trusted
-home/workspace and a loopback OpenAI-compatible endpoint. CI pins 0.30.3. The real
+home/workspace and a loopback OpenAI-compatible endpoint. CI pins 0.30.8. The real
 host runs the same commands before installation, with the hook installed and
 after removal, then sends their results to the local model endpoint. Assertions cover listing compaction, exact reads,
 raw bypass, failure output, and native failure flags and exit status. Qwen Code
@@ -399,7 +399,7 @@ model-visible delivery, rather than remote provider availability or reasoning.
 ### Droid session acceptance
 
 `node scripts/droid-e2e.mjs /path/to/droid` runs the native CLI in a disposable
-home/workspace. CI pins `droid@1.35.0`. A custom model in `settings.json` points
+home/workspace. CI pins `droid@1.38.0`. A custom model in `settings.json` points
 to a loopback OpenAI-compatible endpoint; no account credentials are passed
 through. Automatic updates are disabled and `DO_NOT_TRACK` is set.
 
@@ -413,7 +413,7 @@ Execute command to its native call ID before checking its result. Droid appends 
 process-exit marker; the exact-read assertion keeps that native envelope.
 
 The fixture also checks that Low and Medium autonomy reject the rewritten
-command before execution. Droid 1.35.0 requires High autonomy for this input rewrite, so the
+command before execution. Droid 1.38.0 requires High autonomy for this input rewrite, so the
 installed session uses `--auto high` with only fixed disposable-fixture
 commands. The hook does not grant permission and the fixture does not disable
 host permission checks. This validates config discovery, hook execution,

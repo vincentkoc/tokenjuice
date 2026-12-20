@@ -17,7 +17,7 @@ const hostPackage = await readPackage(dirname(host));
 const pluginPackage = await readPackage(pluginDir);
 assert.equal(hostPackage.name, "openclaw");
 assert.equal(pluginPackage.name, "@openclaw/tokenjuice");
-assert.equal(hostPackage.version, "2026.12.13");
+assert.equal(hostPackage.version, "2026.12.16");
 assert.equal(pluginPackage.version, hostPackage.version);
 const root = await realpath(await mkdtemp(join(tmpdir(), "tokenjuice-openclaw-e2e-")));
 const project = join(root, "project");

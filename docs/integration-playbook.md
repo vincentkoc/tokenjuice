@@ -229,7 +229,7 @@ Keep native optional dependencies installed for your platform.
   fixture=$(mktemp -d)
   trap 'rm -rf "$fixture"' EXIT
   npm install --prefix "$fixture" --ignore-scripts --include=optional --no-audit --no-fund \
-    openclaw@2026.12.13 @openclaw/tokenjuice@2026.12.13
+    openclaw@2026.12.16 @openclaw/tokenjuice@2026.12.16
   node scripts/openclaw-e2e.mjs "$fixture/node_modules/openclaw/openclaw.mjs" \
     "$fixture/node_modules/@openclaw/tokenjuice"
 )

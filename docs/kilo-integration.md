@@ -44,7 +44,7 @@ tokenjuice uninstall kilo
 ## Check the Kilo CLI
 
 After `pnpm build`, run `node scripts/kilo-e2e.mjs /path/to/kilo` with
-Kilo CLI 7.9.0. The fixture uses a disposable Git project, a private home and
+Kilo CLI 7.10.0. The fixture uses a disposable Git project, a private home and
 a loopback provider. It checks the rule in the model's instructions before
 install, while installed and after uninstall. Six fixed Bash calls exercise
 a listing, explicit wrapping, raw output, an exact read and two exit-7

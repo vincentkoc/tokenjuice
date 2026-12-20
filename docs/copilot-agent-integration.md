@@ -43,9 +43,9 @@ package a fresh cloud environment will pick from `PATH`.
 
 `scripts/copilot-cli-e2e.mjs <pinned-copilot-binary> copilot-agent` installs the
 real repository hook in a disposable Git repository and runs native Copilot CLI
-1.0.128 against a loopback provider. The disposable repository uses one-session
-`--trust-folder`; an untrusted control confirms the hook is skipped. Baseline
-and installed sessions inspect actual hook receipts, CLI completion events and
+1.0.129 against a loopback provider. Only the disposable repository receives
+one-session trust through `--trust-folder`. An untrusted control confirms the
+hook is skipped. The fixture inspects actual hook receipts, CLI completion events and
 follow-up model requests. They check
 an 80-file summary, leading spaces on exact reads, explicit wrapping/raw
 bypass, and complete exit-7 stdout/stderr with its original completion footer.

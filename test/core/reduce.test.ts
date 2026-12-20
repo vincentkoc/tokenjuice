@@ -3001,11 +3001,11 @@ describe("reduceExecution", () => {
     expect(result.stats.ratio).toBeLessThan(0.2);
   });
 
-  it("compresses large find output while counting matches", async () => {
+  it.each(["find", "/bin/find", "/usr/bin/find"])("counts matches from %s", async (find) => {
     const result = await reduceExecution({
       toolName: "exec",
-      command: "find . -name '*.ts'",
-      argv: ["find", ".", "-name", "*.ts"],
+      command: `${find} . -name '*.ts'`,
+      argv: [find, ".", "-name", "*.ts"],
       combinedText: Array.from({ length: 170 }, (_, index) => `./src/file-${index}.ts`).join("\n"),
       exitCode: 0,
     });
@@ -3014,6 +3014,54 @@ describe("reduceExecution", () => {
     expect(result.facts?.match).toBe(170);
     expect(result.inlineText).toContain("170 matches");
     expect(result.stats.ratio).toBeLessThan(0.15);
+  });
+
+  it.each([
+    ["find", ".", "-exec", "cat", "{}", "+"],
+    ["/usr/bin/find", ".", "-execdir", "cat", "{}", ";"],
+    ["/bin/find", ".", "-ok", "cat", "{}", ";"],
+    ["find", ".", "-okdir", "cat", "{}", ";"],
+    ["/usr/bin/find", ".", "-printf", "%p\n"],
+    ["/bin/find", ".", "-print0"],
+  ])("preserves action output for %s %s %s", async (...argv) => {
+    const raw = "  exact text\r\nline two\n\n".repeat(100) + (argv.includes("-print0") ? "a\0b\0" : "");
+    const result = await reduceExecution({ toolName: "exec", argv, combinedText: raw, exitCode: 0 });
+    expect(result.inlineText).toBe(raw);
+  });
+
+  it("counts the starting directory and single-character paths", async () => {
+    const paths = [".", "./a", ...Array.from({ length: 79 }, (_, i) => `./entry-${i}`), "a"];
+    const result = await reduceExecution({
+      toolName: "exec",
+      argv: ["/usr/bin/find", ".", "a"],
+      combinedText: paths.join("\n"),
+      exitCode: 0,
+    });
+    expect(result.facts?.match).toBe(paths.length);
+  });
+
+  it("keeps a system find diagnostic out of the path count", async () => {
+    const message = "/usr/bin/find: src/private: Permission denied";
+    const paths = Array.from({ length: 80 }, (_, i) => `src/file-${i}`);
+    const result = await reduceExecution({
+      toolName: "exec",
+      command: "/usr/bin/find src -type f",
+      combinedText: [...paths, message].join("\n"),
+      exitCode: 1,
+    });
+    expect(result.facts?.match).toBe(80);
+    expect(result.facts?.["permission denied"]).toBe(1);
+    expect(result.inlineText).toContain(message);
+  });
+
+  it("does not select the system find rule for a project executable", async () => {
+    const result = await reduceExecution({
+      toolName: "exec",
+      argv: ["./tools/find", "."],
+      combinedText: "project-specific output\n".repeat(100),
+      exitCode: 0,
+    });
+    expect(result.classification.matchedReducer).not.toBe("filesystem/find");
   });
 
   it("compresses large ls output while counting items", async () => {

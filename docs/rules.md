@@ -309,7 +309,7 @@ that checks:
 
 built-in filesystem inventory reducers cover:
 
-- `filesystem/find`
+- `filesystem/find` matches `find`, `/bin/find` and `/usr/bin/find`. It counts paths before filtering the output for display and excludes diagnostics from the match count. It leaves output from `-exec`, `-execdir`, `-ok`, `-okdir`, `-printf` and `-print0` intact.
 - `filesystem/ls`
 - `filesystem/rg-files`
 - `filesystem/git-ls-files`

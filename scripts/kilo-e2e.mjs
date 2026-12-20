@@ -183,7 +183,7 @@ try {
     } },
   }, null, 2));
   const version = (await run(host, ["--version"])).stdout.trim();
-  assert.equal(version, "7.9.0");
+  assert.equal(version, "7.10.0");
   const baseline = await session(false);
   await run(process.execPath, [cli, "install", "kilo"]);
   const doctor = JSON.parse((await run(process.execPath, [cli, "doctor", "kilo", "--format", "json"])).stdout);

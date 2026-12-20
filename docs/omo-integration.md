@@ -26,7 +26,7 @@ backup files. Doctor validates the installed bytes, not host discovery.
 ## Runtime boundary
 
 The extension uses native `tool_result` replacement for successful root `bash`
-calls with one text block. OmO 5.1.135 emits `isError: false` and
+calls with one text block. OmO 5.1.164 emits `isError: false` and
 `details.status: "completed"` without structured output. The adapter compacts
 that text without creating a structured field. When Senpi supplies structured
 output, `structuredContent.output` must match the text, with `exit_code: 0` and
@@ -45,8 +45,8 @@ and [extension discovery](https://github.com/code-yeongyu/senpi/blob/1f40baebd0c
 
 ## Native acceptance
 
-`scripts/omo-e2e.mjs` exercises the actual `omo-ai@5.1.135` launcher and its pinned
-`@code-yeongyu/senpi@2026.12.16-5` engine with a loopback model endpoint and dummy
+`scripts/omo-e2e.mjs` exercises the actual `omo-ai@5.1.164` launcher and its pinned
+`@code-yeongyu/senpi@2026.12.19-12` engine with a loopback model endpoint and dummy
 credentials. CI runs the fixture on Linux with Node 24. The previous
 OmO 5.1.70 and Senpi 2026.11.13 pairing passed on macOS with Node 26.7.0 and
 on Linux with Node 24 at commit `1608342e2c593b3e6a360d0900e8488d8d0d10ef`

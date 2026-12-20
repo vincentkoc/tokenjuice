@@ -307,8 +307,8 @@ an unsupported `{ id, setup }` object; doctor reports that older format as a war
 
 ### oh-my-pi session acceptance
 
-`node scripts/omp-e2e.mjs /path/to/bun /path/to/omp/dist/cli.js` runs OMP 19.7.0
-with Bun 1.4.5 against a loopback model endpoint. It uses the native plugin
+`node scripts/omp-e2e.mjs /path/to/bun /path/to/omp/dist/cli.js` runs OMP 19.8.6
+with Bun 1.5.0 against a loopback model endpoint. It uses the native plugin
 manager to link the built package, check it, disable, re-enable and uninstall it.
 Fresh sessions verify noisy compaction, exact/raw output and complete exit-7
 failures in follow-up model requests. Observer extensions verify unchanged

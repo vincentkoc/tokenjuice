@@ -6,6 +6,10 @@
     "toolNames": ["exec"],
     "argv0": ["node"]
   },
+  "passthrough": {
+    "flags": ["--test", "--test-reporter", "--test-reporter-destination"],
+    "outputPatterns": ["^TAP version [0-9]+[ \\t]*\\r?$"]
+  },
   "transforms": {
     "stripAnsi": true,
     "dedupeAdjacent": true,

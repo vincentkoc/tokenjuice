@@ -2,6 +2,7 @@
 
 exports[`allocation optimization equivalence > preserves every fixture's complete reduction at four budgets with and without omission 1`] = `
 [
+  "ai-ollama-list 9a8ace84eb8cb32cd73fc556d66a41e314e1f0d6ec63800a3e5b23042377b419",
   "archive-tar-basic 691a8d135acf705377eb18baf6f73fce9941ee2b187f2b05ebcea597e424ad57",
   "archive-unzip-basic 87c76b01b50b2dec2e0dc366621803bb3d5d10ca61ecffe7377b147e1ddc4d2b",
   "archive-zip-basic 86879c9437a05cbb6f5e5356dacb93af07c044e8d82fb4fa9f1a864d00e40a84",
@@ -210,6 +211,7 @@ exports[`allocation optimization equivalence > preserves every fixture's complet
 
 exports[`allocation optimization equivalence > preserves inspection decisions for every built-in fixture 1`] = `
 [
+  "["ai-ollama-list",false,false,null,null,null,null]",
   "["archive-tar-basic",false,false,null,null,null,null]",
   "["archive-unzip-basic",false,false,null,null,null,null]",
   "["archive-zip-basic",false,false,null,null,null,null]",

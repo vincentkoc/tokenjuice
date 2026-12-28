@@ -1,0 +1,23 @@
+{
+  "id": "ai-ollama-list",
+  "ruleId": "ai/ollama-list",
+  "input": {
+    "toolName": "exec",
+    "command": "ollama list",
+    "combinedText": "NAME                       ID              SIZE      MODIFIED \nexample-model-00:latest    000000000000    1 GB      Never       \nexample-model-01:latest    000000000001    1.1 GB    Never       \nexample-model-02:latest    000000000002    1.2 GB    Never       \nexample-model-03:latest    000000000003    1.4 GB    Never       \nexample-model-04:latest    000000000004    1.5 GB    Never       \nexample-model-05:latest    000000000005    1.6 GB    Never       \nexample-model-06:latest    000000000006    1.7 GB    Never       \nexample-model-07:latest    000000000007    1.9 GB    Never       \nexample-model-08:latest    000000000008    -         Never       \nexample-model-09:latest    000000000009    2.1 GB    Never       \nexample-model-10:latest    00000000000a    2.2 GB    Never       \nexample-model-11:latest    00000000000b    2.4 GB    Never       \nexample-model-12:latest    00000000000c    2.5 GB    Never       \nexample-model-13:latest    00000000000d    2.6 GB    Never       \nexample-model-14:latest    00000000000e    2.7 GB    Never       \nexample-model-15:latest    00000000000f    2.8 GB    Never       \n",
+    "exitCode": 0
+  },
+  "expect": {
+    "matchedReducer": "ai/ollama-list",
+    "family": "model-inventory",
+    "contains": [
+      "16 models",
+      "NAME",
+      "example-model-00:latest",
+      "example-model-15:latest"
+    ],
+    "excludes": [
+      "example-model-07:latest"
+    ]
+  }
+}

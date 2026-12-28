@@ -39,6 +39,19 @@ describe("built-in rules that require successful runs", () => {
     },
   );
 
+  it.each([
+    ["node --test example.test.mjs", "\u001b[32m✔ example (1ms)\u001b[39m\r\n".repeat(30)],
+    ["node --test-reporter=dot example.test.mjs", "....................\n".repeat(5)],
+    ["node example.test.mjs", "TAP version 13\n" + "ok 1 - example\r\n".repeat(30) + "1..30\n"],
+  ])("preserves Node test output before the inline limit (%s)", async (command, combinedText) => {
+    const rules = await loadBuiltinRules();
+    const input = { toolName: "exec", command, combinedText, exitCode: 0 };
+    const result = await reduceExecutionWithRules(input, rules, { maxInlineChars: 80, recordStats: false });
+    expect(result.classification.matchedReducer).toBe("task/node");
+    expect(result.inlineText).toBe(combinedText);
+    expect(result.stats.ratio).toBe(1);
+  });
+
   it("returns whole lines or the original result for built-in overflow filters", async () => {
     const rules = await loadBuiltinRules();
     const fixtures = await loadBuiltinFixtures();

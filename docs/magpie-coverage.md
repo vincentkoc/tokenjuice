@@ -17,8 +17,32 @@ Of the 21 baseline gaps, 20 now have an integration on `main`. Nine have
 real-host evidence on the versions named in their guides. Ten provide
 instruction or skill guidance. DevEco Code is available on `main` as a beta whose
 plugin and installation contracts are tested. Released-host execution still
-requires the operator to review the vendor agreements. The Codely CLI proposal
-remains a draft pending an authenticated host session.
+requires the operator to review the vendor agreements. Codely CLI has since
+landed as a beta with a native one-shot fixture. Model delivery still needs
+authenticated acceptance.
+
+## December 2026 additions
+
+The Magpie website now lists 43 agents. The five entries added since the
+November snapshot have the following routes. The
+[Magpie source snapshot](https://github.com/yetone/magpie/tree/61a9d7bcfd009c2e111c4ff6b97793684ae801db)
+and the separate [community catalog](https://github.com/magpie-community/plugins/tree/b17732970d21c835ad887221418bc895521c0a79)
+describe provider wiring. Use each agent's own contract to select a compaction route.
+
+| Agent | What to use today | What to verify next |
+| --- | --- | --- |
+| [cc-haha](https://cchaha.ai/en/start/install/) | Use explicit wrapping in its bundled CLI. | Its desktop and CLI ship their own engine. Test user-hook discovery in an isolated cc-haha session before sharing Claude Code's installer. |
+| [Kigi](https://github.com/ELY-Open-Source/Kigi-CLI/blob/v0.1.22/crates/codegen/kigi-hooks/src/result.rs) | Use explicit wrapping. | The pre-tool hook returns allow or deny. Any native input rewrite needs a separate host contract. |
+| [Open Code Review](https://github.com/alibaba/open-code-review) | Run delegated review through a supported host. Save native review results to a file when you need line-level findings. | Keep review reports and JSON intact. Check the host route when the delegated workflow runs shell commands. |
+| [Bub](https://bub.build/docs/build/skills/) | Place guidance in the workspace's `.agents/skills/` directory. | Verify skill discovery in a released Bub CLI and check the runtime hook contract before claiming automatic compaction. |
+| [oi](https://github.com/egoist/oi/blob/v0.1.22/docs/hooks.md) | Use explicit wrapping. | Its `before_tool` hook can rewrite input before approval. Check the approval matcher, exact reads and command failures in a native session. |
+
+For adjacent agent stacks, start with the existing [T3 Code provider routes](t3-code-integration.md),
+[framework integrations](framework-integrations.md) and [OpenHands guidance](openhands-integration.md).
+For CLI output, the [built-in rules](rules.md) cover the common build and test tools
+as well as Lean, Lake, TLA+ and Quint. A project warrants a dedicated rule when
+a supported command produces repeatable noise and the summary can keep the
+diagnostics, results and machine-readable forms people use.
 
 ## Existing routes
 
@@ -64,7 +88,7 @@ compaction, exact reads, raw bypass, failures and removal.
 | [Paimon](https://github.com/aisk/paimon#skills) | [Native skill guidance](https://github.com/vincentkoc/tokenjuice/pull/454) | Guidance only | Use its documented skill roots; a custom Python toolset is a different integration contract. |
 | [MiniMax Code](https://github.com/MiniMax-AI/minimax-code) | [Native plugin with pre-tool wrapping](https://github.com/vincentkoc/tokenjuice/pull/441) | Native fixture passed | Verify parser behavior, not only interface declarations; native and Claude hook formats differ. |
 | [Craft Agents](https://thecraftagents.com/docs/skills/overview/) | [Explicit-workspace skill](https://github.com/vincentkoc/tokenjuice/pull/456) | Guidance only | Select the workspace; its isolated Pi backend does not load arbitrary global Pi extensions. |
-| [Tuanjie Cowork / Codely](https://codely-docs.tuanjie.cn/en/features-introduction/Hooks/) | [Codely pre-tool wrapping](https://github.com/vincentkoc/tokenjuice/pull/444) | Draft, authenticated Codely CLI required | Use `BeforeTool` and its CLI settings. Codely `1.0.0-rc.73` requires Codely OAuth before the custom OpenAI provider; Cowork desktop discovery requires separate acceptance. |
+| [Tuanjie Cowork / Codely](https://codely-docs.tuanjie.cn/en/features-introduction/Hooks/) | [Codely pre-tool wrapping](https://github.com/vincentkoc/tokenjuice/pull/624) | Beta, native one-shot fixture | Use `BeforeTool` and its CLI settings. Codely `1.0.0-rc.82` verifies rewrite and removal locally. Authenticated model delivery and Cowork desktop discovery need separate acceptance. |
 | [ZCode](https://zcode.z.ai/en/docs/hooks) | [Native pre-tool wrapping](https://github.com/vincentkoc/tokenjuice/pull/451) | Native fixture passed | Return full `updatedInput`; preserve all Bash fields and downstream permission checks. |
 | [OpenHanako](https://github.com/liliMozi/openhanako/blob/main/PLUGIN_SDK.md) | [Native full-access extension plugin](https://github.com/vincentkoc/tokenjuice/pull/453) | Native fixture passed | Main shell is `exec_command`; compact only completed non-TTY successes and preserve `details.execCommand`. |
 | [AtomCode](https://atomcode.atomgit.com/docs/en/plugins.html) | [Native skill guidance](https://github.com/vincentkoc/tokenjuice/pull/457) | Guidance only | Use documented project skill discovery; plugin trust and native model-visible acceptance remain host-owned. |

@@ -52,7 +52,7 @@ if (existing !== undefined) {
     throw new Error(`${spec} already exists with different package bytes.`);
   }
   console.log(`${spec} is already published with the same package bytes.`);
-} else {
+} else if (!process.argv.includes("--verify-existing")) {
   const channel = version.includes("-") ? "next" : "latest";
   const current = npmView(`${name}@${channel}`, "version");
   const tag = current && isNewerVersion(current, version) ? "historical" : channel;

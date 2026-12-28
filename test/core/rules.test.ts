@@ -48,6 +48,7 @@ describe("rules", () => {
       "archive/tar",
       "archive/unzip",
       "archive/zip",
+      "build/bun-build",
       "build/cargo",
       "build/cargo-tree",
       "build/cmake",

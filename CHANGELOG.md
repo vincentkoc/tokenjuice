@@ -19,7 +19,7 @@
 - Explain how to retain failed command output in the project guidance installed by `tokenjuice install agents-md`.
 - Exclude AppleDouble files and extended attributes from CLI tarballs built on macOS.
 - Speed up Linux package checks in CI by using the checksum-pinned nFPM release binary.
-- Update the build tooling to pnpm 10.34.10 and Vite 8.4.5, and align the Python publish job with the current Node setup action.
+- Update pnpm and Vite, refresh build dependency overrides, and align the Python publish job with the current Node setup action.
 - Support DeepSeek Harness `0.3.0-rc.3` and `0.3.0-rc.4` alongside `0.2.2-alpha.2`. Check native output again after removing the plugin.
 - Support the native Bash compaction plugin on DeepSeek Harness `0.4.0-rc.1`.
 - Build and publish a standalone DeepSeek Harness plugin alongside the TokenJuice CLI.

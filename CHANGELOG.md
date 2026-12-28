@@ -18,6 +18,7 @@
 - Exclude AppleDouble files and extended attributes from CLI tarballs built on macOS.
 - Speed up Linux package checks in CI by using the checksum-pinned nFPM release binary.
 - Support DeepSeek Harness `0.3.0-rc.3` and `0.3.0-rc.4` alongside `0.2.2-alpha.2`. Check native output again after removing the plugin.
+- Support the native Bash compaction plugin on DeepSeek Harness `0.4.0-rc.1`.
 - Preserve verified OMP 19 timing notices when compacting successful Bash results and leave incomplete output untouched.
 - Restore only the Pi extension replaced by the current install. Leave unrelated backups alone and stop if the recorded copy has changed.
 - List available hosts and aliases from the CLI registries, including Empryo and SoulForge. Keep retired hooks visible for diagnosis and removal only.

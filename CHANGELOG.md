@@ -2,8 +2,13 @@
 
 ## Unreleased
 
+- Skip standalone native host jobs on verified documentation-only pull requests. Keep quality, audit and packaging checks on every PR and run the full suite on main.
+- Count and sample long model inventories from Ollama while preserving errors and unfamiliar output.
+- Add README badges and full translations in Simplified Chinese, Japanese, Korean, Spanish, French, German and Russian.
 - Count paths from `find`, `/bin/find` and `/usr/bin/find` even when a permission error hides part of the listing. Keep command output, custom formats and NUL-separated paths intact when using `-exec`, `-execdir`, `-ok`, `-okdir`, `-printf` or `-print0`.
 - Speed up `stats --by-source` on pages with many different sources by grouping entries once and sharing the calendar formatter.
+- Speed up character counting for ASCII command output while preserving Unicode graphemes and CRLF handling.
+- Keep all JSON records and listed test names from `go test -json` and `go test -list`.
 - Warn when a Copilot CLI or Copilot agent hook uses a different Tokenjuice package. Leave bare repository commands for the agent's own PATH to resolve.
 - Flag mismatched hook packages for Cline, Codely CLI, Droid, Gemini CLI, Qwen Code, Qoder CLI and Snow CLI. Include the paths checked in doctor JSON and keep configuration errors separate from version warnings.
 - Check the installed Tokenjuice versions behind both launchers in Claude Code, CodeBuddy, Cursor, Devin, Empryo, ZCode and VS Code Copilot.
@@ -13,7 +18,10 @@
 - Document and verify Microsoft Copilot SDK 2.x session hooks alongside GitHub Copilot SDK 1.x.
 - Explain how to retain failed command output in the project guidance installed by `tokenjuice install agents-md`.
 - Exclude AppleDouble files and extended attributes from CLI tarballs built on macOS.
+- Speed up Linux package checks in CI by using the checksum-pinned nFPM release binary.
 - Support DeepSeek Harness `0.3.0-rc.3` and `0.3.0-rc.4` alongside `0.2.2-alpha.2`. Check native output again after removing the plugin.
+- Support the native Bash compaction plugin on DeepSeek Harness `0.4.0-rc.1`.
+- Build and publish a standalone DeepSeek Harness plugin alongside the TokenJuice CLI.
 - Preserve verified OMP 19 timing notices when compacting successful Bash results and leave incomplete output untouched.
 - Restore only the Pi extension replaced by the current install. Leave unrelated backups alone and stop if the recorded copy has changed.
 - List available hosts and aliases from the CLI registries, including Empryo and SoulForge. Keep retired hooks visible for diagnosis and removal only.
@@ -112,7 +120,6 @@
 - Add Muse Code project skill guidance with owned-file install, doctor and uninstall commands.
 - Add a project-local miniQ guidance skill with install, doctor and uninstall commands.
 - Add a beta DevEco Code native Bash-result plugin with owned-file lifecycle and successful, complete-output checks.
-- Document coverage and native integration gaps for the 38-agent Magpie catalog audit.
 - Add an Alma native plugin for foreground Bash wrapping on macOS and Linux, verified on Linux Alma Server 0.4.1176.
 - Preserve make and Docker build failure diagnostics, exact lockfile reads, and machine-readable Git status and NUL-separated inventories.
 - Keep OpenClaw shell output when the final compaction notice would erase the savings, and record savings against what was delivered.

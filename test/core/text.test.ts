@@ -3,6 +3,17 @@ import { describe, expect, it } from "vitest";
 import { clampText, clampTextMiddleWithMetadata, clampTextWithMetadata, countTerminalCells, countTextChars, headTail, stripAnsi } from "../../src/core/text.js";
 
 describe("text helpers", () => {
+  it.each([
+    ["", 0],
+    ["one\ntwo\rthree", 13],
+    ["one\r\ntwo\r\n", 8],
+    ["\u001b[0m\0\t", 6],
+    ["e\u0301👩🏽‍💻🇦🇹", 3],
+    ["café\r\n", 5],
+  ])("counts graphemes in %j", (input, expected) => {
+    expect(countTextChars(input)).toBe(expected);
+  });
+
   it("strips xterm colors and OSC hyperlinks while preserving emoji and CJK", () => {
     const input = [
       "\u001b[38;5;196m错误🔥\u001b[0m",

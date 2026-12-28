@@ -2902,6 +2902,28 @@ describe("reduceExecution", () => {
     expect(result.stats.ratio).toBeLessThan(0.1);
   });
 
+  it.each(["-json", "--json", "-list=.", "--list=.", "-test.list=.", "--test.list=."])(
+    "preserves Go test output requested with %s",
+    async (flag) => {
+      const lines = Array.from({ length: 30 }, (_, index) => {
+        const name = `TestCheck${index}`;
+        return flag.endsWith("json")
+          ? JSON.stringify({ Action: "run", Package: "example.org/inventory", Test: name })
+          : name;
+      });
+      const combinedText = lines.join("\n") + "\n";
+      const result = await reduceExecution({
+        toolName: "exec",
+        command: `go test ${flag}`,
+        combinedText,
+        exitCode: flag.endsWith("json") ? 1 : 0,
+      }, { maxInlineChars: 60, recordStats: false });
+
+      expect(result.classification.matchedReducer).toBe("tests/go-test");
+      expect(result.inlineText).toBe(combinedText);
+    },
+  );
+
   it("compresses large kubectl get tables while counting resource rows", async () => {
     const rows = Array.from(
       { length: 140 },

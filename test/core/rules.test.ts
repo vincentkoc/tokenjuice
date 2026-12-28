@@ -44,6 +44,7 @@ describe("rules", () => {
   it("loads builtin rules successfully", async () => {
     const rules = await loadBuiltinRules();
     expect(rules.map((rule) => rule.rule.id)).toEqual([
+      "ai/ollama-list",
       "archive/tar",
       "archive/unzip",
       "archive/zip",

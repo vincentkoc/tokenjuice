@@ -11,6 +11,21 @@ function compactableExample(fixtures: Awaited<ReturnType<typeof loadBuiltinFixtu
 }
 
 describe("built-in rules that require successful runs", () => {
+  it("samples Ollama's list alias and preserves diagnostics mixed into the model table", async () => {
+    const rules = await loadBuiltinRules();
+    const sample = compactableExample(await loadBuiltinFixtures(), "ai/ollama-list");
+    if (!sample?.input.combinedText) throw new Error("missing Ollama list fixture");
+    const { input } = sample;
+    const options = { recordStats: false };
+    const result = await reduceExecutionWithRules({ ...input, command: "ollama ls" }, rules, options);
+    expect(result.inlineText).toContain("16 models");
+    expect(result.inlineText).not.toContain("example-model-07");
+
+    const combinedText = input.combinedText + "Warning: model inventory may be incomplete\n";
+    const warned = await reduceExecutionWithRules({ ...input, combinedText }, rules, options);
+    expect(warned.inlineText).toBe(combinedText);
+  });
+
   it.each(["-f {{.ImportPath}}", "-f={{.ImportPath}}", "--f={{.ImportPath}}"])(
     "preserves formatted Go output that looks like an inventory (%s)",
     async (format) => {

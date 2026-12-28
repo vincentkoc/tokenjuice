@@ -5,12 +5,13 @@ import { spawn, spawnSync } from "node:child_process";
 import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const host = resolve(process.argv[2]);
 const cli = process.argv[3] ? resolve(process.argv[3]) : fileURLToPath(new URL("../dist/cli/main.js", import.meta.url));
 const bundle = resolve(dirname(cli), "../hosts/deepseek-harness/bundle");
+const tarball = process.argv[5] ? resolve(process.argv[5]) : undefined;
 const pnpm = spawnSync("/bin/sh", ["-c", "command -v pnpm"], { encoding: "utf8" });
 assert.equal(pnpm.status, 0, "native profile management needs pnpm on PATH");
 const root = await mkdtemp(join(tmpdir(), "tokenjuice-deepseek-e2e-"));
@@ -164,7 +165,7 @@ try {
     ...["llm-deepseek", "llm-deepseek-account", "session-title-llm"].map(id => ({ id, disabled: true })),
   ]));
   const version = (await runHost(["--version"])).stdout.trim();
-  assert.ok(["0.2.2-alpha.2", "0.3.0-rc.3", "0.3.0-rc.4"].includes(version), `unqualified DeepSeek Harness ${version}`);
+  assert.ok(["0.2.2-alpha.2", "0.3.0-rc.3", "0.3.0-rc.4", "0.4.0-rc.1"].includes(version), `unqualified DeepSeek Harness ${version}`);
   if (process.argv[4]) assert.equal(version, process.argv[4]);
   const baselineConfig = (await runHost(["--profile", "headless", "--dump-config"])).stdout;
   const baseline = await session();
@@ -176,9 +177,9 @@ try {
   assert.match(baseline.get("failure"), /exit[^\n]*7/i);
   console.log(JSON.stringify({ phase: "baseline", version, modelRequests, results: [...baseline.keys()] }));
 
-  // Native profile management must load an isolated, self-contained bundle.
-  const isolatedBundle = join(root, "bundle");
-  await cp(bundle, isolatedBundle, { recursive: true });
+  // Install from a disposable location with no access to the source tree.
+  const isolatedBundle = join(root, tarball ? basename(tarball) : "bundle");
+  await cp(tarball ?? bundle, isolatedBundle, { recursive: !tarball });
   await runHost(["plugin", "--profile", "headless", "add", isolatedBundle, "--offline", "--ignore-scripts"]);
   const config = (await runHost(["--profile", "headless", "--dump-config"])).stdout;
   assert.ok(config.includes("tokenjuice-deepseek-harness"));

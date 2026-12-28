@@ -20,6 +20,11 @@ permissions:
   contents: write
   id-token: write
 
+concurrency:
+  # Serialize npm tag selection and publishing across releases and reruns.
+  group: tokenjuice-release
+  queue: max
+
 jobs:
   release:
     runs-on: ubuntu-latest

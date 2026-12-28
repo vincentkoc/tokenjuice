@@ -9,6 +9,7 @@
 - Count and sample long Bun build artifact lists while preserving errors, metadata output and unfamiliar lines.
 - Shorten Arduino CLI board catalogs and AVR compile traces while keeping board IDs, memory use and diagnostics.
 - Add README badges and full translations in Simplified Chinese, Japanese, Korean, Spanish, French, German and Russian.
+- Keep the PrusaSlicer G-code output path while dropping routine slicing progress.
 - Count paths from `find`, `/bin/find` and `/usr/bin/find` even when a permission error hides part of the listing. Keep command output, custom formats and NUL-separated paths intact when using `-exec`, `-execdir`, `-ok`, `-okdir`, `-printf` or `-print0`.
 - Speed up `stats --by-source` on pages with many different sources by grouping entries once and sharing the calendar formatter.
 - Speed up character counting for ASCII command output while preserving Unicode graphemes and CRLF handling.

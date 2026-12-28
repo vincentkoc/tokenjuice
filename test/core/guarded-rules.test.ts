@@ -65,6 +65,21 @@ describe("built-in rules that require successful runs", () => {
     expect(result.stats.ratio).toBe(1);
   });
 
+  it("preserves each PrusaSlicer export path for a multi-model run", async () => {
+    const rules = await loadBuiltinRules();
+    const sample = compactableExample(await loadBuiltinFixtures(), "build/prusa-slicer");
+    const sampleText = sample?.input.combinedText;
+    if (!sample || !sampleText) throw new Error("missing PrusaSlicer export fixture");
+    const combinedText = Array.from({ length: 8 }, (_, index) =>
+      sampleText.replaceAll("bracket.gcode", "bracket-" + index + ".gcode"),
+    ).join("");
+    const result = await reduceExecutionWithRules({
+      ...sample.input,
+      combinedText,
+    }, rules, { maxInlineChars: 80, recordStats: false });
+    expect(result.inlineText).toBe(combinedText);
+  });
+
   it("returns whole lines or the original result for built-in overflow filters", async () => {
     const rules = await loadBuiltinRules();
     const fixtures = await loadBuiltinFixtures();

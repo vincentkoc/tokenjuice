@@ -1,0 +1,43 @@
+{
+  "id": "build/prusa-slicer",
+  "family": "print-slicing",
+  "description": "Keep the PrusaSlicer export path after a successful G-code build and drop routine slicing progress.",
+  "match": {
+    "toolNames": [
+      "exec"
+    ],
+    "argv0": [
+      "prusa-slicer"
+    ]
+  },
+  "passthrough": {
+    "unlessSuccessful": true,
+    "flags": [
+      "-",
+      "--info",
+      "--loglevel",
+      "--export-3mf",
+      "--export-stl"
+    ],
+    "unlessOutputMatches": "^Slicing result exported to .+\\.gcode$",
+    "unlessEveryLineMatches": [
+      "\\d{1,3} => (?:Processing triangulated mesh|Generating perimeters|Preparing infill|Making infill|Searching support spots|Alert if supports needed|Calculating overhanging perimeters|Generating skirt and brim|Exporting G-code to .+)",
+      "Slicing result exported to .+\\.gcode"
+    ],
+    "outputPatterns": [
+      "^Slicing result exported to .+\\.gcode\\r?\\n[\\s\\S]*^Slicing result exported to .+\\.gcode$"
+    ]
+  },
+  "filters": {
+    "skipPatterns": [
+      "^\\d{1,3} => (?:Processing triangulated mesh|Generating perimeters|Preparing infill|Making infill|Searching support spots|Alert if supports needed|Calculating overhanging perimeters|Generating skirt and brim|Exporting G-code to .+)$"
+    ],
+    "keepOnOverflow": [
+      "^Slicing result exported to .+\\.gcode$"
+    ]
+  },
+  "summarize": {
+    "head": 4,
+    "tail": 3
+  }
+}

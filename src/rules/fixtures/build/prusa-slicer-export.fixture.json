@@ -1,0 +1,21 @@
+{
+  "id": "build-prusa-slicer-export",
+  "ruleId": "build/prusa-slicer",
+  "input": {
+    "toolName": "exec",
+    "command": "prusa-slicer --export-gcode --output bracket.gcode bracket.stl",
+    "combinedText": "10 => Processing triangulated mesh\n20 => Generating perimeters\n30 => Preparing infill\n45 => Making infill\n65 => Searching support spots\n69 => Alert if supports needed\n89 => Calculating overhanging perimeters\n88 => Generating skirt and brim\n90 => Exporting G-code to bracket.gcode\nSlicing result exported to bracket.gcode\n",
+    "exitCode": 0
+  },
+  "expect": {
+    "matchedReducer": "build/prusa-slicer",
+    "family": "print-slicing",
+    "contains": [
+      "Slicing result exported to bracket.gcode"
+    ],
+    "excludes": [
+      "Making infill",
+      "Generating skirt"
+    ]
+  }
+}

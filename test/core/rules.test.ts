@@ -64,6 +64,7 @@ describe("rules", () => {
       "build/msbuild",
       "build/openscad",
       "build/pnpm-build",
+      "build/prusa-slicer",
       "build/swift-build",
       "build/tsc",
       "build/tsdown",

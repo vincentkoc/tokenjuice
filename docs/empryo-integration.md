@@ -46,7 +46,7 @@ whose package reports version `2.20.25`:
 - [Input rewrite consumer](https://github.com/proxysoul/Empryo/blob/c27dac116d2ee1637abfc6634bebf08b5c379454/src/core/tools/index.ts)
 
 The [native CLI fixture](../scripts/empryo-e2e.mjs) runs SoulForge `2.20.25`
-with Bun `1.3.13` on Linux. It uses an isolated home and project, a loopback
+with Bun `1.5.0` on Linux. It uses an isolated home and project, a loopback
 OpenAI-compatible provider, no account credentials, and the default permission
 mode. [CI acceptance](https://github.com/vincentkoc/tokenjuice/actions/runs/43573962086/job/132384377504)
 checks baseline, installed and uninstalled sessions:

@@ -1,6 +1,6 @@
 # Qwen Code integration
 
-Qwen Code support is beta. The native session test pins Qwen Code 0.30.8.
+Qwen Code support is beta. The native session test pins Qwen Code 0.30.9.
 
 `tokenjuice install qwen-code` writes a project-local `PreToolUse` command hook
 into `.qwen/settings.json`. It wraps shell commands through `tokenjuice wrap`

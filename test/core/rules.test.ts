@@ -61,6 +61,7 @@ describe("rules", () => {
       "build/maven",
       "build/msbuild",
       "build/pnpm-build",
+      "build/prusa-slicer",
       "build/swift-build",
       "build/tsc",
       "build/tsdown",

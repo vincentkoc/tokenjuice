@@ -591,16 +591,18 @@ jobs:
       - name: Measure delivered-output token quality
         run: pnpm bench:quality
 
-      - name: Setup Go
-        uses: actions/setup-go@v7
-        with:
-          go-version: "1.23"
-          cache: false
-
-      - name: Install Linux packaging tools
+      - name: Install pinned nFPM
         run: |
-          go install github.com/goreleaser/nfpm/v2/cmd/nfpm@v2.43.1
-          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+          nfpm_dir="$(mktemp -d "$RUNNER_TEMP/tokenjuice-nfpm.XXXXXX")"
+          archive="$nfpm_dir/nfpm.tar.gz"
+          curl --fail --location --silent --show-error --retry 3 --output "$archive" \
+            https://github.com/goreleaser/nfpm/releases/download/v2.43.1/nfpm_2.43.1_Linux_x86_64.tar.gz
+          printf '%s  %s\n' 2bc2c0b4a13ddbf8ffb0e1df36c43208db6d65a38832c9fe0de097f985653267 "$archive" | sha256sum --check
+          tar -xzf "$archive" -C "$nfpm_dir" nfpm
+          echo "$nfpm_dir" >> "$GITHUB_PATH"
+
+      - name: Install RPM inspection tools
+        run: |
           sudo apt-get update
           sudo apt-get install --yes rpm
 

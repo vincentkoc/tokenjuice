@@ -51,6 +51,11 @@ export function stripAnsi(text: string): string {
 }
 
 export function countTextChars(text: string): number {
+  // ASCII code units are individual graphemes except for CRLF.
+  if (!/[^\x00-\x7f]|\r\n/u.test(text)) {
+    return text.length;
+  }
+
   const iterator = graphemeSegmenter
     ? graphemeSegmenter.segment(text)[Symbol.iterator]()
     : text[Symbol.iterator]();

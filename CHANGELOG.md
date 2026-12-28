@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Skip standalone native host jobs on verified documentation-only pull requests. Keep quality, audit and packaging checks on every PR and run the full suite on main.
 - Add README badges and full translations in Simplified Chinese, Japanese, Korean, Spanish, French, German and Russian.
 - Count paths from `find`, `/bin/find` and `/usr/bin/find` even when a permission error hides part of the listing. Keep command output, custom formats and NUL-separated paths intact when using `-exec`, `-execdir`, `-ok`, `-okdir`, `-printf` or `-print0`.
 - Speed up `stats --by-source` on pages with many different sources by grouping entries once and sharing the calendar formatter.

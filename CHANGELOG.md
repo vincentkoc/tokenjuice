@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.12.0 - 2026-12-28
+
 - Update Release Drafter to v8 and preserve pull request titles, links and authors in generated release notes.
 - Skip standalone native host jobs on verified documentation-only pull requests. Keep quality, audit and packaging checks on every PR and run the full suite on main.
 - Count and sample long model inventories from Ollama while preserving errors and unfamiliar output.

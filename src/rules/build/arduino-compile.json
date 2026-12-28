@@ -1,0 +1,66 @@
+{
+  "id": "build/arduino-compile",
+  "family": "embedded-build",
+  "description": "Shorten recognized Arduino AVR compiler traces and keep the board and memory report.",
+  "match": {
+    "toolNames": [
+      "exec"
+    ],
+    "argv0": [
+      "arduino-cli"
+    ],
+    "argvIncludes": [
+      [
+        "compile"
+      ]
+    ]
+  },
+  "passthrough": {
+    "unlessSuccessful": true,
+    "flags": [
+      "--json",
+      "--format",
+      "--preprocess",
+      "--show-properties",
+      "--dump-profile",
+      "--only-compilation-database",
+      "--upload",
+      "-u",
+      "--log",
+      "--log-format"
+    ],
+    "outputPatterns": [
+      "(?:^|[ \\t])(?:[Ww]arning|[Ee]rror|[Nn]ote):"
+    ],
+    "unlessOutputMatches": "^Sketch uses \\d+ bytes \\(\\d+%\\) of program storage space\\. Maximum is \\d+ bytes\\.$",
+    "unlessEveryLineMatches": [
+      "(?:[^\" \\t]+[/\\\\](?:avr-(?:gcc|g\\+\\+|gcc-ar|objcopy|size)|ctags)(?:\\.exe)?|\"[^\"]+[/\\\\](?:avr-(?:gcc|g\\+\\+|gcc-ar|objcopy|size)|ctags)(?:\\.exe)?\")[ \\t].+",
+      "FQBN: [A-Za-z0-9_.:-]+",
+      "Using (?:board|core) '.+' from platform in folder: .+",
+      "Detecting libraries used\\.\\.\\.",
+      "Generating function prototypes\\.\\.\\.",
+      "Using the preprocessed sketch from the library detection: .+",
+      "Compiling (?:sketch|libraries|core)\\.\\.\\.",
+      "Archiving built core \\(caching\\) in: .+",
+      "Using precompiled core: .+",
+      "Linking everything together\\.\\.\\.",
+      "Sketch uses \\d+ bytes \\(\\d+%\\) of program storage space\\. Maximum is \\d+ bytes\\.",
+      "Global variables use \\d+ bytes \\(\\d+%\\) of dynamic memory, leaving \\d+ bytes for local variables\\. Maximum is \\d+ bytes\\.",
+      "Used platform[ \\t]+Version[ \\t]+Path",
+      "[A-Za-z0-9_.-]+:[A-Za-z0-9_.-]+[ \\t]+\\S+[ \\t]+.+"
+    ]
+  },
+  "transforms": {
+    "stripAnsi": true,
+    "trimEmptyEdges": true
+  },
+  "filters": {
+    "skipPatterns": [
+      "^(?:[^\" \\t]+[/\\\\](?:avr-(?:gcc|g\\+\\+|gcc-ar|objcopy|size)|ctags)(?:\\.exe)?|\"[^\"]+[/\\\\](?:avr-(?:gcc|g\\+\\+|gcc-ar|objcopy|size)|ctags)(?:\\.exe)?\")[ \\t].+$"
+    ]
+  },
+  "summarize": {
+    "head": 11,
+    "tail": 7
+  }
+}

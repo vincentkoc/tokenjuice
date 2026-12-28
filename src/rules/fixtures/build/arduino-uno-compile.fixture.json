@@ -1,0 +1,22 @@
+{
+  "id": "build-arduino-uno-compile",
+  "ruleId": "build/arduino-compile",
+  "input": {
+    "toolName": "exec",
+    "command": "arduino-cli compile --fqbn arduino:avr:uno --verbose Blink",
+    "combinedText": "FQBN: arduino:avr:uno\nUsing board 'uno' from platform in folder: /workspace/arduino/data/packages/arduino/hardware/avr/1.8.8\nUsing core 'arduino' from platform in folder: /workspace/arduino/data/packages/arduino/hardware/avr/1.8.8\n\nDetecting libraries used...\n/workspace/arduino/data/packages/arduino/tools/avr-gcc/7.3.0-atmel3.6.1-arduino7/bin/avr-g++ -c -g -Os -w -std=gnu++11 -fpermissive -fno-exceptions -ffunction-sections -fdata-sections -fno-threadsafe-statics -Wno-error=narrowing -flto -w -x c++ -E -mmcu=atmega328p -DF_CPU=16000000L -DARDUINO=10607 -DARDUINO_AVR_UNO -DARDUINO_ARCH_AVR -I/w\n/workspace/arduino/data/packages/builtin/tools/ctags/5.8-arduino12/ctags -u --language-force=c++ -f - --c++-kinds=svpf --fields=KSTtzns --line-directives /tmp/30203732/sketch_merged.cpp\n/workspace/arduino/data/packages/arduino/tools/avr-gcc/7.3.0-atmel3.6.1-arduino7/bin/avr-g++ -c -g -Os -w -std=gnu++11 -fpermissive -fno-exceptions -ffunction-sections -fdata-sections -fno-threadsafe-statics -Wno-error=narrowing -MMD -flto -mmcu=atmega328p -DF_CPU=16000000L -DARDUINO=10607 -DARDUINO_AVR_UNO -DARDUINO_ARCH_AVR -I/workspace\nGenerating function prototypes...\nUsing the preprocessed sketch from the library detection: /workspace/build/sketch/Blink.ino.cpp.merged.2.ii\n\nCompiling sketch...\nCompiling libraries...\nCompiling core...\nArchiving built core (caching) in: /workspace/cores/uno/core.a\nLinking everything together...\nSketch uses 724 bytes (2%) of program storage space. Maximum is 32256 bytes.\nGlobal variables use 9 bytes (0%) of dynamic memory, leaving 2039 bytes for local variables. Maximum is 2048 bytes.\n\nUsed platform Version Path\narduino:avr   1.8.8   /workspace/arduino/data/packages/arduino/hardware/avr/1.8.8\n",
+    "exitCode": 0
+  },
+  "expect": {
+    "matchedReducer": "build/arduino-compile",
+    "family": "embedded-build",
+    "contains": [
+      "724 bytes",
+      "2039 bytes",
+      "arduino:avr"
+    ],
+    "excludes": [
+      "/bin/avr-g++"
+    ]
+  }
+}

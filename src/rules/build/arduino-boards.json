@@ -1,0 +1,43 @@
+{
+  "id": "build/arduino-boards",
+  "family": "board-inventory",
+  "description": "Count and sample the board catalog from Arduino CLI.",
+  "match": {
+    "toolNames": [
+      "exec"
+    ],
+    "argv0": [
+      "arduino-cli"
+    ],
+    "argvIncludes": [
+      [
+        "board",
+        "listall"
+      ]
+    ]
+  },
+  "passthrough": {
+    "unlessSuccessful": true,
+    "flags": [
+      "--json",
+      "--format",
+      "--log",
+      "--log-format"
+    ],
+    "unlessOutputMatches": "^Board Name[ \\t]+FQBN[ \\t]*\\r?\\n\\S.*[ \\t]+[A-Za-z0-9_.-]+:[A-Za-z0-9_.-]+:[A-Za-z0-9_.-]+[ \\t]*\\r?$",
+    "unlessEveryLineMatches": [
+      "Board Name[ \\t]+FQBN[ \\t]*",
+      "\\S.*[ \\t]+[A-Za-z0-9_.-]+:[A-Za-z0-9_.-]+:[A-Za-z0-9_.-]+[ \\t]*"
+    ]
+  },
+  "summarize": {
+    "head": 6,
+    "tail": 4
+  },
+  "counters": [
+    {
+      "name": "board",
+      "pattern": "^\\S.*[ \\t]+[A-Za-z0-9_.-]+:[A-Za-z0-9_.-]+:[A-Za-z0-9_.-]+[ \\t]*$"
+    }
+  ]
+}

@@ -7,6 +7,9 @@
     "argv0": ["go"],
     "argvIncludes": [["test"]]
   },
+  "passthrough": {
+    "flags": ["-json", "--json", "-list", "--list", "-test.list", "--test.list"]
+  },
   "transforms": {
     "stripAnsi": true,
     "dedupeAdjacent": true,

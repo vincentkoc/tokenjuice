@@ -8,6 +8,7 @@
 - Count paths from `find`, `/bin/find` and `/usr/bin/find` even when a permission error hides part of the listing. Keep command output, custom formats and NUL-separated paths intact when using `-exec`, `-execdir`, `-ok`, `-okdir`, `-printf` or `-print0`.
 - Speed up `stats --by-source` on pages with many different sources by grouping entries once and sharing the calendar formatter.
 - Speed up character counting for ASCII command output while preserving Unicode graphemes and CRLF handling.
+- Keep all JSON records and listed test names from `go test -json` and `go test -list`.
 - Warn when a Copilot CLI or Copilot agent hook uses a different Tokenjuice package. Leave bare repository commands for the agent's own PATH to resolve.
 - Flag mismatched hook packages for Cline, Codely CLI, Droid, Gemini CLI, Qwen Code, Qoder CLI and Snow CLI. Include the paths checked in doctor JSON and keep configuration errors separate from version warnings.
 - Check the installed Tokenjuice versions behind both launchers in Claude Code, CodeBuddy, Cursor, Devin, Empryo, ZCode and VS Code Copilot.

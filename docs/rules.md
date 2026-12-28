@@ -69,6 +69,7 @@ such as `--max-capture-bytes 16777216` before `--`. This limit also applies to
 | `cargo nextest list` | Count tests and show a sample from plain listings. Preserve JSON, verbose output, filter expressions and diagnostics. |
 | `deno check`, `deno lint`, `deno fmt --check`, `deno test` | Repeated filenames and passing checks can be shortened. Test output, failures and format diffs stay intact. |
 | `go list`, `go list -deps` | Plain package paths show the count and a sample. Module queries, custom templates, JSON, test listings and diagnostics keep the original output. |
+| `go test` | Shorten noisy test logs while keeping failure details. Keep every JSON record from `-json` and every test name from `-list`. |
 | `golangci-lint run` | Long, clean runs keep the active linters, issue count and elapsed time. |
 | `git lfs ls-files`, `git-lfs ls-files` | Show a count and sample when all entries have local content. Keep every line when a file is a pointer or the caller requests names, sizes or JSON. |
 | `oxfmt --check`, `knip` | Keep the formatter verdict and summarize long unused-file lists. Use `--raw` before acting on a file inventory. |

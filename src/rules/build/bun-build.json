@@ -1,0 +1,41 @@
+{
+  "id": "build/bun-build",
+  "family": "build-bundler",
+  "description": "Count and sample the artifact list from a successful Bun build.",
+  "match": {
+    "toolNames": [
+      "exec"
+    ],
+    "argvPrefixes": [
+      [
+        "bun",
+        "build"
+      ]
+    ]
+  },
+  "passthrough": {
+    "unlessSuccessful": true,
+    "flags": [
+      "--compile",
+      "--metafile",
+      "--outfile",
+      "--sourcemap",
+      "--watch"
+    ],
+    "unlessOutputMatches": "^Bundled \\d+ modules? in \\d+(?:\\.\\d+)?(?:ms|s)\\r?\\n(?:\\r?\\n)?[ \\t]+\\S(?:.*\\S)?[ \\t]+\\d+(?:\\.\\d+)?[ \\t]+(?:bytes?|[KMGT]?B)[ \\t]+\\((?:entry point|chunk|asset)\\)[ \\t]*\\r?$",
+    "unlessEveryLineMatches": [
+      "Bundled \\d+ modules? in \\d+(?:\\.\\d+)?(?:ms|s)",
+      "[ \\t]+\\S(?:.*\\S)?[ \\t]+\\d+(?:\\.\\d+)?[ \\t]+(?:bytes?|[KMGT]?B)[ \\t]+\\((?:entry point|chunk|asset)\\)[ \\t]*"
+    ]
+  },
+  "summarize": {
+    "head": 5,
+    "tail": 3
+  },
+  "counters": [
+    {
+      "name": "artifact",
+      "pattern": "^[ \\t]+\\S"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "id": "build-bun-build-artifacts",
+  "ruleId": "build/bun-build",
+  "input": {
+    "toolName": "exec",
+    "command": "bun build --outdir=out entry-*.ts",
+    "combinedText": "Bundled 15 modules in 7ms\n\n  entry-00.js   50 bytes  (entry point)\n  entry-08.js   50 bytes  (entry point)\n  entry-09.js   50 bytes  (entry point)\n  entry-10.js   51 bytes  (entry point)\n  entry-11.js   51 bytes  (entry point)\n  entry-12.js   51 bytes  (entry point)\n  entry-13.js   51 bytes  (entry point)\n  entry-14.js   51 bytes  (entry point)\n  entry-01.js   50 bytes  (entry point)\n  entry-02.js   50 bytes  (entry point)\n  entry-03.js   50 bytes  (entry point)\n  entry-04.js   50 bytes  (entry point)\n  entry-05.js   50 bytes  (entry point)\n  entry-06.js   50 bytes  (entry point)\n  entry-07.js   50 bytes  (entry point)\n\n",
+    "exitCode": 0
+  },
+  "expect": {
+    "matchedReducer": "build/bun-build",
+    "family": "build-bundler",
+    "contains": [
+      "15 artifacts",
+      "Bundled 15 modules",
+      "entry-00.js",
+      "entry-07.js"
+    ],
+    "excludes": [
+      "entry-12.js"
+    ]
+  }
+}

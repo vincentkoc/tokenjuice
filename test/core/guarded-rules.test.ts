@@ -11,6 +11,19 @@ function compactableExample(fixtures: Awaited<ReturnType<typeof loadBuiltinFixtu
 }
 
 describe("built-in rules that require successful runs", () => {
+  it("preserves warnings mixed into a successful Bun build", async () => {
+    const rules = await loadBuiltinRules();
+    const sample = compactableExample(await loadBuiltinFixtures(), "build/bun-build");
+    if (!sample?.input.combinedText) throw new Error("missing Bun build fixture");
+    const combinedText = sample.input.combinedText + "warning: source map unavailable\n";
+    const result = await reduceExecutionWithRules({ ...sample.input, combinedText }, rules, {
+      maxInlineChars: 80,
+      recordStats: false,
+    });
+    expect(result.classification.matchedReducer).toBe("build/bun-build");
+    expect(result.inlineText).toBe(combinedText);
+  });
+
   it("samples Ollama's list alias and preserves diagnostics mixed into the model table", async () => {
     const rules = await loadBuiltinRules();
     const sample = compactableExample(await loadBuiltinFixtures(), "ai/ollama-list");

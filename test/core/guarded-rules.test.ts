@@ -24,6 +24,24 @@ describe("built-in rules that require successful runs", () => {
     expect(result.inlineText).toBe(combinedText);
   });
 
+  it("only samples explicit mpremote file listing actions", async () => {
+    const rules = await loadBuiltinRules();
+    const sample = compactableExample(await loadBuiltinFixtures(), "filesystem/mpremote");
+    if (!sample?.input.combinedText) throw new Error("missing mpremote listing fixture");
+    const options = { recordStats: false };
+    const explicit = await reduceExecutionWithRules({
+      ...sample.input,
+      command: "mpremote connect auto fs ls",
+    }, rules, options);
+    expect(explicit.inlineText).toContain("21 entries");
+
+    const shortcut = await reduceExecutionWithRules({
+      ...sample.input,
+      command: "mpremote show-saved-listing",
+    }, rules, options);
+    expect(shortcut.classification.matchedReducer).not.toBe("filesystem/mpremote");
+  });
+
   it("samples Ollama's list alias and preserves diagnostics mixed into the model table", async () => {
     const rules = await loadBuiltinRules();
     const sample = compactableExample(await loadBuiltinFixtures(), "ai/ollama-list");

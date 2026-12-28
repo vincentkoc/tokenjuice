@@ -96,6 +96,7 @@ describe("rules", () => {
       "filesystem/git-lfs-ls-files",
       "filesystem/git-ls-files",
       "filesystem/ls",
+      "filesystem/mpremote",
       "filesystem/rg-files",
       "filesystem/tokei",
       "filesystem/tree",

@@ -196,15 +196,13 @@ jobs:
       - name: Publish release from Release Drafter
         if: steps.existing_release.outputs.found != '1'
         id: release_drafter
-        uses: release-drafter/release-drafter@d1a19e60e81a7e650d00a7de9277f87e439117ea # v7
+        uses: release-drafter/release-drafter@219950ee989b0cc9e6515de35a006bb6686309b7 # v8.0.0
         with:
           publish: true
           tag: ${{ env.RELEASE_TAG }}
           version: ${{ env.RELEASE_VERSION }}
           name: "tokenjuice ${{ env.RELEASE_TAG }}"
           prerelease: ${{ contains(env.RELEASE_TAG, 'beta') || contains(env.RELEASE_TAG, 'alpha') || contains(env.RELEASE_TAG, 'rc') }}
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Upload release assets
         env:

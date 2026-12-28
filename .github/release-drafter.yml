@@ -1,7 +1,7 @@
 name-template: "tokenjuice v$RESOLVED_VERSION"
 tag-template: "v$RESOLVED_VERSION"
 category-template: "### $TITLE"
-change-template: "- $TITLE (#$NUMBER) @$AUTHOR"
+change-template: "- $CHANGE_TITLE ($CHANGE_REFERENCE) @$CHANGE_AUTHOR"
 change-title-escapes: '\<*_&'
 no-changes-template: "- No merged pull requests in this release."
 

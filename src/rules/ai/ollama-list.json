@@ -1,0 +1,21 @@
+{
+  "id": "ai/ollama-list",
+  "family": "model-inventory",
+  "description": "Count and sample the installed-model table from Ollama.",
+  "match": {
+    "toolNames": ["exec"],
+    "argvPrefixes": [["ollama", "list"], ["ollama", "ls"]]
+  },
+  "passthrough": {
+    "unlessSuccessful": true,
+    "unlessOutputMatches": "^NAME[ \\t]+ID[ \\t]+SIZE[ \\t]+MODIFIED[ \\t]*\\r?\\n[^\\r\\n]+",
+    "unlessEveryLineMatches": [
+      "NAME[ \\t]+ID[ \\t]+SIZE[ \\t]+MODIFIED[ \\t]*",
+      "[A-Za-z0-9_./:-]+[ \\t]+[0-9a-f]{12}[ \\t]+(?:-|\\d+(?:\\.\\d+)? (?:B|KB|MB|GB|TB))[ \\t]+(?:Never|Forever|(?:Less than a second|About a minute|About an hour|\\d+ (?:seconds?|minutes?|hours?|days?|weeks?|months?|years?)) (?:ago|from now))[ \\t]*"
+    ]
+  },
+  "summarize": { "head": 5, "tail": 3 },
+  "counters": [
+    { "name": "model", "pattern": "^[A-Za-z0-9_./:-]+[ \\t]+[0-9a-f]{12}[ \\t]" }
+  ]
+}

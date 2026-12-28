@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.12.1 - 2026-12-28
+
+- Publish the standalone DeepSeek Harness package through npm trusted publishing from GitHub Actions.
+
 ## 0.12.0 - 2026-12-28
 
 - Update Release Drafter to v8 and preserve pull request titles, links and authors in generated release notes.

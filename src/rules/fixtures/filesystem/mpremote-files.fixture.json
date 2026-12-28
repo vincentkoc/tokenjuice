@@ -1,0 +1,23 @@
+{
+  "id": "filesystem-mpremote-files",
+  "ruleId": "filesystem/mpremote",
+  "input": {
+    "toolName": "exec",
+    "command": "mpremote fs ls",
+    "combinedText": "ls :\n           0 test-data/\n           0 sensor_15.py\n           0 sensor_08.py\n           0 sensor_12.py\n           0 sensor_06.py\n           0 sensor_02.py\n           0 sensor_10.py\n           0 sensor_11.py\n           0 sensor_04.py\n           0 sensor_07.py\n           0 sensor_18.py\n           0 sensor_19.py\n           0 sensor_01.py\n           0 sensor_00.py\n           0 sensor_17.py\n           0 sensor_03.py\n           0 sensor_16.py\n           0 sensor_13.py\n           0 sensor_14.py\n           0 sensor_09.py\n           0 sensor_05.py\n",
+    "exitCode": 0
+  },
+  "expect": {
+    "matchedReducer": "filesystem/mpremote",
+    "family": "device-files",
+    "contains": [
+      "21 entries",
+      "ls :",
+      "test-data/",
+      "sensor_05.py"
+    ],
+    "excludes": [
+      "sensor_19.py"
+    ]
+  }
+}

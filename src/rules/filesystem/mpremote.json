@@ -1,0 +1,48 @@
+{
+  "id": "filesystem/mpremote",
+  "family": "device-files",
+  "description": "Count and sample MicroPython file listings from mpremote.",
+  "match": {
+    "toolNames": [
+      "exec"
+    ],
+    "argvPrefixes": [
+      [
+        "mpremote",
+        "fs",
+        "ls"
+      ],
+      [
+        "mpremote",
+        "connect",
+        "auto",
+        "fs",
+        "ls"
+      ]
+    ]
+  },
+  "passthrough": {
+    "unlessSuccessful": true,
+    "flags": [
+      "+"
+    ],
+    "unlessOutputMatches": "^ls :[^\\r\\n]*\\r?\\n[ \\t]+\\d+[ \\t]+\\S.*\\r?$",
+    "unlessEveryLineMatches": [
+      "ls :[^\\r\\n]*",
+      "[ \\t]+\\d+[ \\t]+\\S.*"
+    ],
+    "outputPatterns": [
+      "^ls :[^\\r\\n]*\\r?\\n[\\s\\S]*^ls :[^\\r\\n]*$"
+    ]
+  },
+  "summarize": {
+    "head": 7,
+    "tail": 4
+  },
+  "counters": [
+    {
+      "name": "entry",
+      "pattern": "^[ \\t]+\\d+[ \\t]+\\S.*$"
+    }
+  ]
+}

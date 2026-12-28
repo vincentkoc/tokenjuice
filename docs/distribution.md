@@ -35,7 +35,8 @@ to build DEB/RPM artifacts with nfpm and verify their Node.js minimum using
 `dpkg-deb` and `rpm`. Release completes this check before publishing any package.
 
 The [repository release procedure](../AGENTS.md#release-process) defines version, commit, and tag ordering.
-The tag-driven Release workflow builds Linux packages and publishes GitHub assets and the npm package.
+The tag-driven Release workflow builds Linux packages, uploads the release
+assets, and publishes the TokenJuice CLI and DeepSeek Harness bundle to npm.
 Check that the tag and `package.json` versions agree before publication.
 
 normal formula generation verifies that the selected checksum entry matches the
@@ -52,6 +53,7 @@ local tarball.
 that writes:
 
 - `release/tokenjuice-v<version>.tar.gz`
+- `release/tokenjuice-deepseek-harness-<version>.tgz`
 - `release/sha256sums.txt`
 - `release/Formula/tokenjuice.rb`
 
@@ -65,6 +67,18 @@ pnpm add -g tokenjuice
 yarn global add tokenjuice
 npx tokenjuice --help
 ```
+
+The DeepSeek Harness bundle publishes as `tokenjuice-deepseek-harness` with the
+same version as the CLI. For its first release, publish the checksummed bundle
+archive from the corresponding GitHub release with a maintainer npm account.
+Resume that tag after the bundle is public. The workflow accepts an existing
+bundle version when the published bytes match the generated archive.
+
+Before releasing the next new version, configure
+[npm trusted publishing](https://docs.npmjs.com/trusted-publishers/) on the
+bundle package for `vincentkoc/tokenjuice` and `release.yml`. npm validates a new
+trusted publisher on its first successful publish within two days. Publishing
+an older release keeps newer versions on the `latest` and `next` tags.
 
 ## Python adapters and PyPI
 

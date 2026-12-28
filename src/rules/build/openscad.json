@@ -1,0 +1,40 @@
+{
+  "id": "build/openscad",
+  "family": "cad-render",
+  "description": "Keep OpenSCAD render time and mesh statistics while dropping internal cache counters.",
+  "match": {
+    "toolNames": [
+      "exec"
+    ],
+    "argv0": [
+      "openscad"
+    ]
+  },
+  "passthrough": {
+    "unlessSuccessful": true,
+    "flags": [
+      "-",
+      "--summary",
+      "--summary-file",
+      "--info",
+      "--debug",
+      "--export-format"
+    ],
+    "unlessOutputMatches": "^Total rendering time: \\d+:\\d{2}:\\d{2}(?:\\.\\d+)?\\r?\\n[ \\t]+Top level object is a 3D object:\\r?$",
+    "unlessEveryLineMatches": [
+      "(?:Geometries in cache|Geometry cache size in bytes|CGAL Polyhedrons in cache|CGAL cache size in bytes): \\d+",
+      "Total rendering time: \\d+:\\d{2}:\\d{2}(?:\\.\\d+)?",
+      "[ \\t]+Top level object is a 3D object:",
+      "[ \\t]+(?:Simple|Vertices|Halfedges|Edges|Halffacets|Facets|Volumes):[ \\t]+(?:yes|no|\\d+)"
+    ]
+  },
+  "filters": {
+    "skipPatterns": [
+      "^(?:Geometries in cache|Geometry cache size in bytes|CGAL Polyhedrons in cache|CGAL cache size in bytes): \\d+$"
+    ]
+  },
+  "summarize": {
+    "head": 12,
+    "tail": 10
+  }
+}

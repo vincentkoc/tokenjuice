@@ -1,0 +1,24 @@
+{
+  "id": "build-openscad-stl",
+  "ruleId": "build/openscad",
+  "input": {
+    "toolName": "exec",
+    "command": "openscad -o bracket.stl bracket.scad",
+    "combinedText": "Geometries in cache: 2\nGeometry cache size in bytes: 5488\nCGAL Polyhedrons in cache: 1\nCGAL cache size in bytes: 104400\nTotal rendering time: 0:00:00.031\n   Top level object is a 3D object:\n   Simple:        yes\n   Vertices:       72\n   Halfedges:     216\n   Edges:         108\n   Halffacets:     76\n   Facets:         38\n   Volumes:         2\n",
+    "exitCode": 0
+  },
+  "expect": {
+    "matchedReducer": "build/openscad",
+    "family": "cad-render",
+    "contains": [
+      "Total rendering time",
+      "Top level object is a 3D object",
+      "72",
+      "38"
+    ],
+    "excludes": [
+      "Geometry cache size",
+      "CGAL cache size"
+    ]
+  }
+}

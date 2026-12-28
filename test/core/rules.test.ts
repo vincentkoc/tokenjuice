@@ -60,6 +60,7 @@ describe("rules", () => {
       "build/gradle",
       "build/maven",
       "build/msbuild",
+      "build/openscad",
       "build/pnpm-build",
       "build/swift-build",
       "build/tsc",

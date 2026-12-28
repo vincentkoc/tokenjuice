@@ -1,0 +1,23 @@
+{
+  "id": "build-arduino-board-catalog",
+  "ruleId": "build/arduino-boards",
+  "input": {
+    "toolName": "exec",
+    "command": "arduino-cli board listall",
+    "combinedText": "Board Name                       FQBN\nAdafruit Circuit Playground      arduino:avr:circuitplay32u4cat\nArduino BT                       arduino:avr:bt\nArduino Duemilanove or Diecimila arduino:avr:diecimila\nArduino Esplora                  arduino:avr:esplora\nArduino Ethernet                 arduino:avr:ethernet\nArduino Fio                      arduino:avr:fio\nArduino Gemma                    arduino:avr:gemma\nArduino Industrial 101           arduino:avr:chiwawa\nArduino Leonardo                 arduino:avr:leonardo\nArduino Leonardo ETH             arduino:avr:leonardoeth\nArduino Mega ADK                 arduino:avr:megaADK\nArduino Mega or Mega 2560        arduino:avr:mega\nArduino Micro                    arduino:avr:micro\nArduino Mini                     arduino:avr:mini\nArduino NG or older              arduino:avr:atmegang\nArduino Nano                     arduino:avr:nano\nArduino Pro or Pro Mini          arduino:avr:pro\nArduino Robot Control            arduino:avr:robotControl\nArduino Robot Motor              arduino:avr:robotMotor\nArduino UNO                      arduino:avr:uno\nArduino UNO Mini                 arduino:avr:unomini\nArduino UNO WiFi                 arduino:avr:unowifi\nArduino Yún                      arduino:avr:yun\nArduino Yún Mini                 arduino:avr:yunmini\nLilyPad Arduino                  arduino:avr:lilypad\nLilyPad Arduino USB              arduino:avr:LilyPadUSB\nLinino One                       arduino:avr:one\n\n",
+    "exitCode": 0
+  },
+  "expect": {
+    "matchedReducer": "build/arduino-boards",
+    "family": "board-inventory",
+    "contains": [
+      "27 boards",
+      "Board Name",
+      "Adafruit Circuit Playground",
+      "Linino One"
+    ],
+    "excludes": [
+      "Arduino UNO Mini"
+    ]
+  }
+}

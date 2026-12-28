@@ -48,6 +48,8 @@ describe("rules", () => {
       "archive/tar",
       "archive/unzip",
       "archive/zip",
+      "build/arduino-boards",
+      "build/arduino-compile",
       "build/bun-build",
       "build/cargo",
       "build/cargo-tree",

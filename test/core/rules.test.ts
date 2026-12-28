@@ -67,6 +67,7 @@ describe("rules", () => {
       "build/vite",
       "build/webpack",
       "build/xcodebuild",
+      "build/yosys-synth",
       "cloud/aws",
       "cloud/az",
       "cloud/flyctl",

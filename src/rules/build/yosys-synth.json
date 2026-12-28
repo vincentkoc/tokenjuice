@@ -1,0 +1,69 @@
+{
+  "id": "build/yosys-synth",
+  "family": "hdl-synthesis",
+  "description": "Summarize recognized Yosys default synthesis logs and preserve the design statistics and check result.",
+  "match": {
+    "toolNames": [
+      "exec"
+    ],
+    "argv0": [
+      "yosys"
+    ]
+  },
+  "passthrough": {
+    "unlessSuccessful": true,
+    "flags": [
+      "-p",
+      "-s",
+      "-c",
+      "--commands",
+      "--script",
+      "--tcl-script",
+      "-",
+      "--log",
+      "-l",
+      "-L",
+      "-b",
+      "--backend",
+      "-m",
+      "--plugin"
+    ],
+    "unlessOutputMatches": "^-- Running command \\x60synth' --\\r?\\n[\\s\\S]+^.*Executing SYNTH pass\\.[\\s\\S]+^[ \\t]+Number of cells:[ \\t]+\\d+\\r?\\n[\\s\\S]*^End of script\\. Logfile hash: ",
+    "outputPatterns": [
+      "^[ \\t]*(?:Warnings?:|WARNING:|ERROR:|Error:|ABC: Warning|Found and reported (?!0\\b)\\d+ problems?\\.)",
+      "^[ \\t]*[{\\[]",
+      "^-- Running command (?!\\x60synth' --\\s*$)"
+    ]
+  },
+  "filters": {
+    "keepPatterns": [
+      "^(?:\\d+\\.)+[ \\t]+Executing [A-Z][A-Z0-9_]* pass",
+      "^Checking module .+",
+      "^Yosys [\\d.]",
+      "^Time spent: .+",
+      "^=== .+ ===$",
+      "^[ \\t]+Number of .+:[ \\t]+\\d+$",
+      "^[ \\t]+\\S+[ \\t]+\\d+$",
+      "^Found and reported 0 problems\\.$",
+      "^End of script\\. Logfile hash: .+$"
+    ],
+    "keepOnOverflow": [
+      "^=== .+ ===$",
+      "^[ \\t]+Number of .+:[ \\t]+\\d+$",
+      "^[ \\t]+\\S+[ \\t]+\\d+$",
+      "^Found and reported 0 problems\\.$",
+      "^End of script\\. Logfile hash: .+$"
+    ]
+  },
+  "summarize": {
+    "head": 3,
+    "tail": 38
+  },
+  "counters": [
+    {
+      "name": "pass",
+      "pattern": "^(?:\\d+\\.)+[ \\t]+Executing [A-Z][A-Z0-9_]* pass"
+    }
+  ],
+  "counterSource": "preKeep"
+}

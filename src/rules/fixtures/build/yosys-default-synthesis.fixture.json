@@ -1,0 +1,23 @@
+{
+  "id": "build-yosys-default-synthesis",
+  "ruleId": "build/yosys-synth",
+  "input": {
+    "toolName": "exec",
+    "command": "yosys -S counter.v",
+    "combinedText": "-- Parsing `counter.v' using frontend ` -vlog2k' --\n\n1. Executing Verilog-2005 frontend: counter.v\nParsing Verilog input from `counter.v' to AST representation.\nStoring AST representation for module `$abstract\\demo'.\nSuccessfully finished Verilog frontend.\n\n-- Running command `synth' --\n\n2. Executing SYNTH pass.\n\n2.1. Executing HIERARCHY pass (managing design hierarchy).\n\n2.1.1. Executing AST frontend in derive mode using pre-parsed AST for module `\\demo'.\nGenerating RTLIL representation for module `\\demo'.\n\n2.2. Executing PROC pass (convert processes to netlists).\n2.2.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).\nFound and cleaned up 1 empty switch in `\\demo.$proc$counter.v:1$1'.\nRemoving empty process `demo.$proc$counter.v:1$1'.\nCleaned up 1 empty switch.\n\n2.2.12. Executing OPT_EXPR pass (perform const folding).\nOptimizing module demo.\n\n2.3. Executing OPT_EXPR pass (perform const folding).\nOptimizing module demo.\n\n2.4. Executing OPT_CLEAN pass (remove unused cells and wires).\nFinding unused cells or wires in module \\demo..\nRemoved 0 unused cells and 2 unused wires.\n<suppressed ~1 debug messages>\n\n<suppressed ~1 debug messages>\n\n2.23.5. Finished fast OPT passes.\n\n2.24. Executing HIERARCHY pass (managing design hierarchy).\n\n2.25. Printing statistics.\n\n=== demo ===\n\n   Number of wires:                 13\n   Number of wire bits:             34\n   Number of public wires:           3\n   Number of public wire bits:      10\n   Number of ports:                  3\n   Number of port bits:             10\n   Number of memories:               0\n   Number of memory bits:            0\n   Number of processes:              0\n   Number of cells:                 24\n     $_ANDNOT_                       3\n     $_DFFE_PP_                      8\n     $_NAND_                         3\n     $_NOT_                          1\n     $_OR_                           2\n     $_XNOR_                         3\n     $_XOR_                          4\n\n2.26. Executing CHECK pass (checking for obvious problems).\nChecking module demo...\nFound and reported 0 problems.\n\nEnd of script. Logfile hash: 357814eccd, CPU: user 0.06s system 0.01s, MEM: 17.44 MB peak\nYosys 0.52 (git sha1 fee39a3284c90249e1d9684cf6944ffbbcbb8f90)\nTime spent: 44% 1x abc (0 sec), 16% 16x opt_expr (0 sec), ...\n",
+    "exitCode": 0
+  },
+  "expect": {
+    "matchedReducer": "build/yosys-synth",
+    "family": "hdl-synthesis",
+    "contains": [
+      "Number of cells:",
+      "$_DFFE_PP_",
+      "Found and reported 0 problems.",
+      "End of script."
+    ],
+    "excludes": [
+      "Storing AST representation"
+    ]
+  }
+}

@@ -11,6 +11,7 @@
 - Speed up `stats --by-source` on pages with many different sources by grouping entries once and sharing the calendar formatter.
 - Speed up character counting for ASCII command output while preserving Unicode graphemes and CRLF handling.
 - Keep all JSON records and listed test names from `go test -json` and `go test -list`.
+- Summarize Yosys default synthesis logs while keeping cell statistics, check results and warnings.
 - Preserve complete Node.js test reports, including TAP output and explicit reporters.
 - Warn when a Copilot CLI or Copilot agent hook uses a different Tokenjuice package. Leave bare repository commands for the agent's own PATH to resolve.
 - Flag mismatched hook packages for Cline, Codely CLI, Droid, Gemini CLI, Qwen Code, Qoder CLI and Snow CLI. Include the paths checked in doctor JSON and keep configuration errors separate from version warnings.

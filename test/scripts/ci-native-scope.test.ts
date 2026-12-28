@@ -53,6 +53,7 @@ describe("native CI scope", () => {
 
   it("skips when the PR merge changes only Markdown docs", () => {
     put("README.md", "Updated docs\n");
+    put("CHANGELOG.md", "Document the readme update\n");
     put("docs/i18n/README.es.md", "New translation\n");
     const [merge, head] = commitAndMerge();
     expect(classify(merge, base, head)).toBe("docs-only=true");

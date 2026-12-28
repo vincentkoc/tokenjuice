@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 
 const commitSha = /^[0-9a-f]{40}$/u;
-const markdownPath = /^(?:README\.md|docs\/.+\.md)$/u;
+const markdownPath = /^(?:(?:README|CHANGELOG)\.md|docs\/.+\.md)$/u;
 const regularFileChange = /^:(?:000000|100644) (?:000000|100644) [0-9a-f]+ [0-9a-f]+ [AMD]$/u;
 
 function git(args) {

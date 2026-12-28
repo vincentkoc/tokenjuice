@@ -24,7 +24,7 @@
   },
   "license": "MIT",
   "type": "module",
-  "packageManager": "pnpm@10.34.9",
+  "packageManager": "pnpm@10.34.10",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "bin": {
@@ -86,7 +86,7 @@
     "smol-toml": "1.9.1",
     "typescript": "^7.0.2",
     "vitest": "5.1.2",
-    "vite": "8.4.4",
+    "vite": "8.4.5",
     "gpt-tokenizer": "4.1.2"
   },
   "omp": {

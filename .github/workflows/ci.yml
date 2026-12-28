@@ -299,7 +299,7 @@ jobs:
       - name: Build native fixture CLI
         run: pnpm build
       - name: Install pinned Empryo runtime
-        run: npm install --prefix "$RUNNER_TEMP/tokenjuice-empryo" --ignore-scripts --no-audit --no-fund @proxysoul/soulforge@2.20.25 @oven/bun-linux-x64@1.3.13
+        run: npm install --prefix "$RUNNER_TEMP/tokenjuice-empryo" --ignore-scripts --no-audit --no-fund @proxysoul/soulforge@2.20.25 @oven/bun-linux-x64@1.5.0
       - name: Verify Empryo native hooks and model-visible results
         run: node scripts/empryo-e2e.mjs "$RUNNER_TEMP/tokenjuice-empryo/node_modules/@proxysoul/soulforge/scripts/launcher.mjs" "$RUNNER_TEMP/tokenjuice-empryo/node_modules/@oven/bun-linux-x64/bin/bun"
 
@@ -556,7 +556,7 @@ jobs:
       - run: pnpm build
       - name: Install pinned framework runtimes
         run: |
-          npm install --prefix "$RUNNER_TEMP/tokenjuice-frameworks" --ignore-scripts --no-audit --no-fund @github/copilot-sdk@1.0.34 @microsoft/copilot-sdk@2.0.16 @mastra/core@1.91.0 @ai-sdk/openai-compatible@3.0.109
+          npm install --prefix "$RUNNER_TEMP/tokenjuice-frameworks" --ignore-scripts --no-audit --no-fund @github/copilot-sdk@1.0.34 @microsoft/copilot-sdk@2.0.16 @mastra/core@1.91.0 @ai-sdk/openai-compatible@3.0.110
           python -m venv "$RUNNER_TEMP/tokenjuice-python"
           "$RUNNER_TEMP/tokenjuice-python/bin/pip" install build==1.6.1 twine==7.0.0
           "$RUNNER_TEMP/tokenjuice-python/bin/python" -m build dist/python --outdir "$RUNNER_TEMP/tokenjuice-python-dist"
@@ -688,7 +688,7 @@ jobs:
         run: node scripts/gemini-e2e.mjs "$RUNNER_TEMP/tokenjuice-gemini/node_modules/@google/gemini-cli/bundle/gemini.js"
 
       - name: Install pinned Qwen Code host
-        run: npm install --prefix "$RUNNER_TEMP/tokenjuice-qwen" --ignore-scripts --no-audit --no-fund @qwen-code/qwen-code@0.30.8
+        run: npm install --prefix "$RUNNER_TEMP/tokenjuice-qwen" --ignore-scripts --no-audit --no-fund @qwen-code/qwen-code@0.30.9
 
       - name: Verify Qwen Code model-visible tool results
         run: node scripts/qwen-e2e.mjs "$RUNNER_TEMP/tokenjuice-qwen/node_modules/@qwen-code/qwen-code/cli-entry.js"

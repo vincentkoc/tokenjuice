@@ -202,13 +202,24 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          gh release upload "${RELEASE_TAG}" \
-            release/tokenjuice-v*.tar.gz \
-            release/tokenjuice_*.deb \
-            release/tokenjuice-*.rpm \
-            release/sha256sums.txt \
-            release/Formula/tokenjuice.rb \
-            --clobber
+          assets=(
+            release/tokenjuice-v*.tar.gz
+            release/tokenjuice_*.deb
+            release/tokenjuice-*.rpm
+            release/sha256sums.txt
+            release/Formula/tokenjuice.rb
+          )
+          # A manual rerun can check out a tag from before standalone plugin publishing.
+          if [[ -f scripts/publish-deepseek-bundle.mjs ]]; then
+            bundle="release/tokenjuice-deepseek-harness-${RELEASE_VERSION}.tgz"
+            test -s "$bundle"
+            assets+=("$bundle")
+          fi
+          gh release upload "${RELEASE_TAG}" "${assets[@]}" --clobber
+
+      - name: Publish DeepSeek Harness bundle
+        if: ${{ hashFiles('scripts/publish-deepseek-bundle.mjs') != '' }}
+        run: node scripts/publish-deepseek-bundle.mjs
 
       - name: Publish npm package
         if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'

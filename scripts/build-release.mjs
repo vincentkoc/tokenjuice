@@ -79,6 +79,17 @@ exec "$NODE_BIN" "$SCRIPT_DIR/../dist/cli/main.js" "$@"
 
   runTar(releaseDirName, tarballPath);
 
+  const bundleDir = join(distPath, "hosts", "deepseek-harness", "bundle");
+  const bundle = JSON.parse(await readFile(join(bundleDir, "package.json"), "utf8"));
+  if (bundle.name !== "tokenjuice-deepseek-harness" || bundle.version !== version) {
+    fail("DeepSeek Harness bundle does not match this release. Run pnpm build first.");
+  }
+  const packed = spawnSync("npm", ["pack", bundleDir, "--ignore-scripts", "--pack-destination", releaseRoot], {
+    cwd: repoRoot,
+    stdio: "inherit",
+  });
+  if (packed.status !== 0) fail("Could not pack the DeepSeek Harness bundle.");
+
   const sha = await sha256File(tarballPath);
   await writeFile(join(releaseRoot, `${tarballName}.sha256`), `${sha}  ${tarballName}\n`, "utf8");
   await writeFile(

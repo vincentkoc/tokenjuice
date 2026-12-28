@@ -30,7 +30,20 @@ The plugin therefore skips PTC sub-dispatches. In PTC workflows, explicitly run
 `tokenjuice wrap -- <command>` for output intended for model consumption and use
 `--raw` for exact data. Do not count this plugin as transparent PTC compaction.
 
-## Build and activate a profile bundle
+## Install into a profile
+
+For releases with a standalone npm package, install it into the profile that
+runs your Harness session:
+
+```sh
+dsh plugin --profile PROFILE add tokenjuice-deepseek-harness
+```
+
+You can also download `tokenjuice-deepseek-harness-VERSION.tgz` from a TokenJuice
+GitHub release and pass its file path to `dsh plugin add`. The plugin and CLI
+share the same TokenJuice release version.
+
+## Build and activate from source
 
 `pnpm build` creates a self-contained plugin package at
 `dist/hosts/deepseek-harness/bundle`, also included in the tokenjuice npm package.
@@ -71,8 +84,8 @@ installation, one with the plugin active and one after removal. A loopback endpo
 result in the next model request. Each run uses a disposable home,
 profile and Git repository, fixed Bash calls and a dummy local credential; it
 does not use a vendor account or an external model service. The native profile
-manager adds and removes an isolated copy of the built bundle, with an offline
-package operation, and the fixture checks the composed configuration.
+manager adds and removes an isolated copy of the bundle with an offline package
+operation. CI installs the npm archive produced by `pnpm release:artifacts`.
 
 ```sh
 pnpm build
@@ -83,7 +96,7 @@ Keep `pnpm` on PATH. For the pinned `0.3.0` and `0.4.0` release candidates, use 
 or `>=26.13.1`.
 The optional second argument points to a packaged `dist/cli/main.js`. The
 fixture loads the DeepSeek bundle from that package. CI passes the expected
-version as a third argument.
+version as a third argument and the packed release bundle as a fourth.
 
 The next model requests must contain shortened Git status for 80 modified files.
 Native JSON tool-result events must match those model-facing bytes. Exact file

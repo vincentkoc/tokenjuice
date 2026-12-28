@@ -14,7 +14,7 @@ async function sha256File(path) {
 }
 
 function isReleaseArtifact(fileName) {
-  return fileName.endsWith(".tar.gz") || fileName.endsWith(".deb") || fileName.endsWith(".rpm");
+  return /\.(?:tar\.gz|tgz|deb|rpm)$/.test(fileName);
 }
 
 async function main() {

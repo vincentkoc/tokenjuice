@@ -1,0 +1,23 @@
+{
+  "id": "build-yosys-hierarchical-synthesis",
+  "ruleId": "build/yosys-synth",
+  "input": {
+    "toolName": "exec",
+    "command": "yosys -S counter_bank.v",
+    "combinedText": "\n /----------------------------------------------------------------------------\\\n |  yosys -- Yosys Open SYnthesis Suite                                       |\n |  Copyright (C) 2012 - 2025  Claire Xenia Wolf <claire@yosyshq.com>         |\n |  Distributed under an ISC-like license, type \"license\" to see terms        |\n \\----------------------------------------------------------------------------/\n Yosys 0.52 (git sha1 fee39a3284c90249e1d9684cf6944ffbbcbb8f90)\n\n-- Parsing `counter_bank.v' using frontend ` -vlog2k' --\n\n1. Executing Verilog-2005 frontend: counter_bank.v\nParsing Verilog input from `counter_bank.v' to AST representation.\nStoring AST representation for module `$abstract\\small_counter'.\nStoring AST representation for module `$abstract\\counter_bank'.\nSuccessfully finished Verilog frontend.\n\n-- Running command `synth' --\n\n2. Executing SYNTH pass.\n\n2.1. Executing HIERARCHY pass (managing design hierarchy).\n\n2.1.1. Executing AST frontend in derive mode using pre-parsed AST for module `\\counter_bank'.\nGenerating RTLIL representation for module `\\counter_bank'.\n\n\n2.23.1. Executing OPT_EXPR pass (perform const folding).\nOptimizing module counter_bank.\nOptimizing module small_counter.\n\n2.23.2. Executing OPT_MERGE pass (detect identical cells).\nFinding identical cells in module `\\counter_bank'.\nFinding identical cells in module `\\small_counter'.\nRemoved a total of 0 cells.\n\n2.23.3. Executing OPT_DFF pass (perform DFF optimizations).\n\n2.23.4. Executing OPT_CLEAN pass (remove unused cells and wires).\nFinding unused cells or wires in module \\counter_bank..\nFinding unused cells or wires in module \\small_counter..\nRemoved 0 unused cells and 9 unused wires.\n<suppressed ~1 debug messages>\n\n2.23.5. Finished fast OPT passes.\n\n2.24. Executing HIERARCHY pass (managing design hierarchy).\n\n2.25. Printing statistics.\n\n=== counter_bank ===\n\n   Number of wires:                  3\n   Number of wire bits:             11\n   Number of public wires:           3\n   Number of public wire bits:      11\n   Number of ports:                  3\n   Number of port bits:             11\n   Number of memories:               0\n   Number of memory bits:            0\n   Number of processes:              0\n   Number of cells:                  2\n     small_counter                   2\n\n=== small_counter ===\n\n   Number of wires:                  7\n   Number of wire bits:             16\n   Number of public wires:           3\n   Number of public wire bits:       6\n   Number of ports:                  3\n   Number of port bits:              6\n   Number of memories:               0\n   Number of memory bits:            0\n   Number of processes:              0\n   Number of cells:                 10\n     $_AND_                          2\n     $_DFFE_PP_                      4\n     $_NOT_                          1\n     $_XOR_                          3\n\n2.26. Executing CHECK pass (checking for obvious problems).\nChecking module counter_bank...\nChecking module small_counter...\nFound and reported 0 problems.\n\nEnd of script. Logfile hash: fdb7d5157c, CPU: user 0.07s system 0.03s, MEM: 16.38 MB peak\nYosys 0.52 (git sha1 fee39a3284c90249e1d9684cf6944ffbbcbb8f90)\nTime spent: 29% 1x abc (0 sec), 20% 16x opt_expr (0 sec), ...\n",
+    "exitCode": 0
+  },
+  "expect": {
+    "matchedReducer": "build/yosys-synth",
+    "family": "hdl-synthesis",
+    "contains": [
+      "small_counter                   2",
+      "=== counter_bank ===",
+      "=== small_counter ===",
+      "Found and reported 0 problems."
+    ],
+    "excludes": [
+      "Finding identical cells"
+    ]
+  }
+}

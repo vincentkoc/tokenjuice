@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Keep Ante's automatic instruction-file edits inside the selected project instead of modifying shared `AGENTS.md` or `CLAUDE.md` files above it. Explicit library instruction paths remain supported.
+- Keep Ante's automatic instruction-file edits inside the selected project. Refuse inherited shared instructions instead of modifying or hiding them, and accept an explicit CLI instruction path for intentional shared-file management and cleanup of older installs.
 
 ## 0.12.2 - 2026-12-31
 

@@ -486,7 +486,7 @@ const uninstallOpencodeCommand = createHostCommand(() => uninstallOpenCodeExtens
 
 const uninstallPlandexCommand = createFileUninstallCommand("plandex", "convention", "conventionPath", () => uninstallPlandexConvention());
 
-const uninstallAnteCommand = createFileUninstallCommand("ante", "instructions", "instructionsPath", () => uninstallAnteInstructions());
+const uninstallAnteCommand = createFileUninstallCommand("ante", "instructions", "instructionsPath", (args) => uninstallAnteInstructions(args.positionals[1]));
 
 const uninstallQoderCommand = createFileUninstallCommand("qoder", "instructions", "instructionsPath", () => uninstallQoderInstructions());
 

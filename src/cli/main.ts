@@ -54,6 +54,7 @@ const compactNumberFormatter = new Intl.NumberFormat("en-US", {
 });
 
 const installUsageOptions = new Map([
+  ["ante", "[instructions-path]"],
   ["claude-code", "[--local]"],
   ["cline", "[--local]"],
   ["codebuddy", "[--local]"],
@@ -89,7 +90,7 @@ function lifecycleUsage(action: "install" | "uninstall", commands: ReadonlyMap<s
   }
   return [...groups.values()].map(([name, ...aliases]) => {
     const options = action === "install" ? installUsageOptions.get(name)
-      : name === "craft-agents" ? "<workspace-dir>" : undefined;
+      : name === "craft-agents" ? "<workspace-dir>" : name === "ante" ? "[instructions-path]" : undefined;
     const suffix = aliases.length ? ` (aliases: ${aliases.join(", ")})` : "";
     return `  tokenjuice ${action} ${name}${options ? ` ${options}` : ""}${suffix}`;
   }).sort();
@@ -114,6 +115,7 @@ function printUsage(): void {
       "  tokenjuice discover [file] [--source-command <cmd>] [--tool-name <name>] [--exit-code <n>] [--source <name>] [--by-source]",
       `  tokenjuice doctor [file|${[...doctorCommands.keys()].sort().join("|")}] [--local] [--print-instructions] [--source-command <cmd>] [--tool-name <name>] [--exit-code <n>]`,
       "  tokenjuice doctor codex [--local] [--no-omit]",
+      "  tokenjuice doctor ante [instructions-path]",
       "  tokenjuice stats [--timezone local|utc|<iana-timezone>] [--source <name>] [--by-source] [--limit <n>] [--cursor <cursor>]",
     ].join("\n"),
   );

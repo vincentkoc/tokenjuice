@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, realpath, rm } from "node:fs/promises";
+import { mkdir, mkdtemp, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -260,6 +260,7 @@ async function run(main: Main, argv: string[], root: string): Promise<string> {
 
 async function transcript(target: string, initialize?: (project: string) => Promise<unknown>): Promise<string> {
   const root = await enterSandbox();
+  if (target === "ante") await writeFile(join(process.cwd(), "AGENTS.md"), "# project rules\n");
   await initialize?.(process.cwd());
   const main = await loadMain();
   const steps = [

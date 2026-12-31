@@ -2,6 +2,7 @@ import { lstat } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 
 import { findGitRoot } from "../shared/project-root.js";
+import { shellQuote } from "../shared/hook-command.js";
 
 import { createMarkerInstructionCommands } from "../shared/marker-instructions.js";
 import { buildTokenjuiceGuidanceBullets } from "../shared/instruction-guidance.js";
@@ -41,18 +42,23 @@ async function resolveProjectDir(options: AnteInstructionsOptions = {}): Promise
 async function getDefaultInstructionsPath(options: AnteInstructionsOptions = {}): Promise<string> {
   const root = await resolveProjectDir(options);
   let current = options.projectDir ? root : resolve(process.cwd());
+  let outsideProject = false;
   while (true) {
     for (const name of ["AGENTS.md", "CLAUDE.md"]) {
       const path = join(current, name);
       try {
         await lstat(path);
+        if (outsideProject) {
+          throw new Error(`Ante inherits instructions outside the project: ${path}. Pass that instruction path explicitly to tokenjuice install, doctor or uninstall ante, or create project instructions before installing.`);
+        }
         return path;
       } catch (error) {
         if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
       }
     }
     const parent = dirname(current);
-    if (current === root || current === parent) break;
+    if (current === parent) break;
+    if (current === root) outsideProject = true;
     current = parent;
   }
   return join(root, "AGENTS.md");
@@ -98,11 +104,12 @@ export async function doctorAnteInstructions(
   options: AnteInstructionsOptions = {},
 ): Promise<AnteDoctorReport> {
   const resolvedInstructionsPath = instructionsPath ?? (await getDefaultInstructionsPath(options));
+  const fixCommand = instructionsPath ? `${TOKENJUICE_ANTE_FIX_COMMAND} ${shellQuote(instructionsPath)}` : TOKENJUICE_ANTE_FIX_COMMAND;
   return doctorMarkerInstructions(resolvedInstructionsPath, TOKENJUICE_ANTE_BLOCK_CONFIG, {
     configuredLabel: "Ante instructions",
     advisory: TOKENJUICE_ANTE_ADVISORY,
-    fixCommand: TOKENJUICE_ANTE_FIX_COMMAND,
-    malformedFixCommand: "remove unmatched tokenjuice markers from the instruction file, then run tokenjuice install ante",
+    fixCommand,
+    malformedFixCommand: `remove unmatched tokenjuice markers from the instruction file, then run ${fixCommand}`,
     malformedMarkerIssue: "configured Ante instructions have unmatched tokenjuice markers",
   });
 }

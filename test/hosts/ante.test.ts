@@ -56,10 +56,10 @@ describe("Ante instructions", () => {
     expect((await doctorAnteInstructions()).status).toBe("ok");
   });
 
-  it("prefers AGENTS.md to CLAUDE.md and creates a project file when neither exists", async () => {
+  it("creates an explicit project file and prefers AGENTS.md to CLAUDE.md", async () => {
     const root = await sandbox();
     const options = { projectDir: root };
-    expect((await installAnteInstructions(undefined, options)).instructionsPath).toBe(join(root, "AGENTS.md"));
+    expect((await installAnteInstructions(join(root, "AGENTS.md"), options)).instructionsPath).toBe(join(root, "AGENTS.md"));
     await writeFile(join(root, "CLAUDE.md"), "fallback\n");
     expect((await doctorAnteInstructions(undefined, options)).instructionsPath).toBe(join(root, "AGENTS.md"));
     expect(await readFile(join(root, "CLAUDE.md"), "utf8")).toBe("fallback\n");
@@ -90,14 +90,19 @@ describe("Ante instructions", () => {
     const options = explicit ? { projectDir: project } : {};
     const path = join(git || explicit ? project : nested, "AGENTS.md");
     process.chdir(nested);
-    expect(await doctorAnteInstructions(undefined, options)).toMatchObject({ instructionsPath: path, status: "disabled" });
-    expect(await uninstallAnteInstructions(undefined, options)).toMatchObject({ instructionsPath: path, removed: false });
+    await expect(doctorAnteInstructions(undefined, options)).rejects.toThrow("Ante inherits instructions outside the project");
+    await expect(uninstallAnteInstructions(undefined, options)).rejects.toThrow("Ante inherits instructions outside the project");
+    await expect(installAnteInstructions(undefined, options)).rejects.toThrow("Ante inherits instructions outside the project");
+    await expect(readFile(path)).rejects.toMatchObject({ code: "ENOENT" });
+    expect(await Promise.all(sharedPaths.map((path) => readFile(path, "utf8")))).toEqual(shared);
+    await writeFile(path, "project instructions\r\n\n");
     expect((await installAnteInstructions(undefined, options)).instructionsPath).toBe(path);
     const installed = await readFile(path, "utf8");
     await installAnteInstructions(undefined, options);
     expect(await readFile(path, "utf8")).toBe(installed);
     expect(await doctorAnteInstructions(undefined, options)).toMatchObject({ instructionsPath: path, status: "ok" });
     expect((await uninstallAnteInstructions(undefined, options)).removed).toBe(true);
+    expect(await readFile(path, "utf8")).toBe("project instructions\r\n\n");
     expect(await Promise.all(sharedPaths.map((path) => readFile(path, "utf8")))).toEqual(shared);
     expect(await readdir(parent)).toEqual(parentEntries);
   });

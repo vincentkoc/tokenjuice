@@ -127,7 +127,7 @@ import { installZencoderRule } from "../hosts/zencoder/index.js";
 import { shellQuote } from "../hosts/shared/hook-command.js";
 import { formatCodeBuddyInstallSuccess, formatInstallSuccess } from "./install-output.js";
 import { createHostCommand } from "./host-command.js";
-import type { HostCommandHandler } from "./command-types.js";
+import type { HostCommandHandler, ParsedArgs } from "./command-types.js";
 
 function formatPlandexLoadCommand(conventionPath: string): string {
   const loadPath = relative(process.cwd(), conventionPath) || "PLANDEX.tokenjuice.md";
@@ -135,7 +135,7 @@ function formatPlandexLoadCommand(conventionPath: string): string {
 }
 
 function createFileInstallCommand<PathKey extends string>(
-  run: () => Promise<WriteInstructionFileResult<PathKey>>,
+  run: (args: ParsedArgs) => Promise<WriteInstructionFileResult<PathKey>>,
   options: {
     target: string;
     noun: string;
@@ -1072,7 +1072,7 @@ const installPlandexCommand = createHostCommand(() => installPlandexConvention()
   process.stdout.write(formatInstallSuccess("plandex", "convention", details));
 });
 
-const installAnteCommand = createFileInstallCommand(() => installAnteInstructions(), {
+const installAnteCommand = createFileInstallCommand((args) => installAnteInstructions(args.positionals[1]), {
   target: "ante",
   noun: "instructions",
   pathLabel: "Instructions",

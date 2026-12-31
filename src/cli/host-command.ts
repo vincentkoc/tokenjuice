@@ -20,7 +20,7 @@ export function createFileUninstallCommand<PathKey extends string>(
   host: string,
   resource: string,
   pathKey: PathKey,
-  run: () => Promise<RemoveInstructionFileResult<PathKey>>,
+  run: (args: ParsedArgs) => Promise<RemoveInstructionFileResult<PathKey>>,
 ): HostCommandHandler {
   return createHostCommand(run, (result) => {
     process.stdout.write(`removed ${host} ${resource}: ${result.removed ? "yes" : "no"}\n`);

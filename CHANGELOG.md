@@ -2,7 +2,10 @@
 
 ## Unreleased
 
+## 0.12.2 - 2026-12-31
+
 - Keep JavaScript hooks generated with Homebrew Node working across upgrades by recording the matching formula’s stable runtime path. Reinstall an existing Codex hook with `tokenjuice install codex`.
+- Update the minimatch dependency override to 11.0.25.
 
 ## 0.12.1 - 2026-12-28
 

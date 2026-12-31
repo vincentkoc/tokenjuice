@@ -21,10 +21,11 @@ export function createFileUninstallCommand<PathKey extends string>(
   resource: string,
   pathKey: PathKey,
   run: (args: ParsedArgs) => Promise<RemoveInstructionFileResult<PathKey>>,
+  enableCommand?: (args: ParsedArgs) => string,
 ): HostCommandHandler {
-  return createHostCommand(run, (result) => {
+  return createHostCommand(run, (result, args) => {
     process.stdout.write(`removed ${host} ${resource}: ${result.removed ? "yes" : "no"}\n`);
     process.stdout.write(`${resource} path: ${result[pathKey]}\n`);
-    process.stdout.write(`enable: tokenjuice install ${host}\n`);
+    process.stdout.write(`enable: ${enableCommand?.(args) ?? `tokenjuice install ${host}`}\n`);
   });
 }

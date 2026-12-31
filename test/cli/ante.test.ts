@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 
 import { main } from "../../src/cli/main.js";
+import { shellQuote } from "../../src/hosts/shared/hook-command.js";
 
 const dirs: string[] = [];
 const originalCwd = process.cwd();
@@ -14,7 +15,7 @@ afterEach(async () => {
 });
 
 it.each(["AGENTS.md", "CLAUDE.md"])("requires an explicit CLI target to manage inherited %s", async (name) => {
-  const parent = await realpath(await mkdtemp(join(tmpdir(), "tokenjuice-ante-cli-")));
+  const parent = await realpath(await mkdtemp(join(tmpdir(), "tokenjuice ante cli-")));
   dirs.push(parent);
   const project = join(parent, "project");
   const nested = join(project, "nested");
@@ -32,6 +33,8 @@ it.each(["AGENTS.md", "CLAUDE.md"])("requires an explicit CLI target to manage i
     const output = stdout.mock.calls.map(([chunk]) => String(chunk)).join("");
     return { status, output };
   };
+  expect(await main(["install", "ante", path])).toBe(0);
+  expect(stdout.mock.calls.map(([chunk]) => String(chunk)).join("")).toContain(`tokenjuice doctor ante ${shellQuote(path)}`);
   expect((await invoke("install")).status).toBe(0);
   const installed = await readFile(path, "utf8");
   expect(installed).toContain("<!-- tokenjuice:ante begin -->");
@@ -53,4 +56,7 @@ it.each(["AGENTS.md", "CLAUDE.md"])("requires an explicit CLI target to manage i
   expect(uninstall.status).toBe(0);
   expect(JSON.parse(uninstall.output)).toMatchObject({ instructionsPath: path, removed: true });
   expect(await readFile(path, "utf8")).toBe(original);
+  stdout.mockClear();
+  expect(await main(["uninstall", "ante", path])).toBe(0);
+  expect(stdout.mock.calls.map(([chunk]) => String(chunk)).join("")).toContain(`tokenjuice install ante ${shellQuote(path)}`);
 });

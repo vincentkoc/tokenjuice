@@ -142,13 +142,14 @@ function createFileInstallCommand<PathKey extends string>(
     pathLabel: string;
     pathKey: PathKey;
     beta: string;
+    verifyCommand?: (args: ParsedArgs) => string;
   },
 ): HostCommandHandler {
-  return createHostCommand(run, (result) => {
+  return createHostCommand(run, (result, args) => {
     const details = [
       { label: options.pathLabel, value: result[options.pathKey] },
       { label: "Beta", value: options.beta },
-      { label: "Verify", value: `tokenjuice doctor ${options.target}` },
+      { label: "Verify", value: options.verifyCommand?.(args) ?? `tokenjuice doctor ${options.target}` },
       { label: "Escape hatch", value: "tokenjuice wrap --raw -- <command>" },
     ];
     if (result.backupPath) {
@@ -1078,6 +1079,7 @@ const installAnteCommand = createFileInstallCommand((args) => installAnteInstruc
   pathLabel: "Instructions",
   pathKey: "instructionsPath",
   beta: "instruction-based guidance; Ante still owns command execution",
+  verifyCommand: (args) => `tokenjuice doctor ante${args.positionals[1] ? ` ${shellQuote(args.positionals[1])}` : ""}`,
 });
 
 const installQoderCommand = createFileInstallCommand(() => installQoderInstructions(), {

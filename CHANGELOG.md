@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Keep JavaScript hooks generated with Homebrew Node working across upgrades by recording the matching formula’s stable runtime path. Reinstall an existing Codex hook with `tokenjuice install codex`.
+
 ## 0.12.1 - 2026-12-28
 
 - Publish the standalone DeepSeek Harness package through npm trusted publishing from GitHub Actions.

@@ -11,6 +11,7 @@ import {
   isExecutableFile,
   type ParsedTokenjuiceHookCommand,
   parseTokenjuiceHookCommand,
+  pathsResolveToSameFile,
 } from "./host-command.js";
 
 export type HookCommandRuntimeMismatch = {
@@ -84,17 +85,6 @@ export function hasHomebrewTokenjuicePin(command: string): boolean {
   const { argv, launcherPath } = parseTokenjuiceHookCommand(command);
   const wrapLauncher = extractWrapLauncher(argv);
   return [launcherPath, wrapLauncher].some((path) => path && extractHomebrewCellarVersion(path));
-}
-
-async function pathsResolveToSameFile(left: string, right: string): Promise<boolean> {
-  if (left === right) {
-    return true;
-  }
-  try {
-    return await realpath(left) === await realpath(right);
-  } catch {
-    return false;
-  }
 }
 
 async function isNodeInvokedJavaScriptLauncher(

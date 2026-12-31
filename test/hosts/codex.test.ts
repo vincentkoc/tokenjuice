@@ -6,6 +6,7 @@ import { dirname, join, resolve } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { countTextChars } from "../../src/core/text.js";
+import { parseShellWords } from "../../src/hosts/shared/hook-command.js";
 import { doctorCodexHook, installCodexHook, listArtifactMetadata, listArtifacts, runCodexPostToolUseHook, uninstallCodexHook } from "../../src/index.js";
 
 const tempDirs: string[] = [];
@@ -546,6 +547,67 @@ require("node:fs").writeFileSync(${JSON.stringify(commandMarker)}, "called");
       `${nodePath} ${launcherPath} codex-post-tool-use`,
     );
   });
+
+  it.skipIf(process.platform === "win32").each([
+    ["node", "."],
+    ["node@22", "Homebrew"],
+  ])(
+    "migrates a %s hook from %s/Cellar and keeps it working across a formula upgrade",
+    async (formula, repository) => {
+      const home = await createTempDir();
+      const hooksPath = join(home, "hooks.json");
+      const featureFlagConfigPath = join(home, "config.toml");
+      const launcher = join(home, "bin", "tokenjuice");
+      const script = join(home, "cli.js");
+      const oldKeg = join(home, repository, "Cellar", formula, "22.1.0");
+      const newKeg = join(home, repository, "Cellar", formula, "22.2.0");
+      const opt = join(home, "opt", formula);
+      const oldNode = join(oldKeg, "bin", "node");
+      const newNode = join(newKeg, "bin", "node");
+      const optNode = join(opt, "bin", "node");
+
+      process.env.PATH = dirname(launcher);
+      await mkdir(dirname(launcher), { recursive: true });
+      await writeFile(script, "#!/usr/bin/env node\n", { mode: 0o755 });
+      await symlink(script, launcher);
+      await mkdir(dirname(opt), { recursive: true });
+      for (const node of [oldNode, newNode]) {
+        await mkdir(dirname(node), { recursive: true });
+        await writeFile(node, "#!/bin/sh\nexit 0\n", { mode: 0o755 });
+      }
+      await writeFile(featureFlagConfigPath, "[features]\nhooks = true\n");
+
+      const originalExecPath = process.execPath;
+      try {
+        process.execPath = oldNode;
+        await symlink(newKeg, opt);
+        const options = { featureFlagConfigPath };
+        const legacy = await installCodexHook(hooksPath, options);
+        expect(parseShellWords(legacy.command)).toEqual([oldNode, launcher, "codex-post-tool-use"]);
+
+        await rm(opt);
+        await symlink(oldKeg, opt);
+        const stale = await doctorCodexHook(hooksPath, options);
+        expect(stale.status).toBe("warn");
+        expect(stale.fixCommand).toBe("tokenjuice install codex");
+        const explicit = await installCodexHook(hooksPath, { ...options, nodePath: oldNode });
+        expect(explicit.command).toBe(legacy.command);
+        const repaired = await installCodexHook(hooksPath, options);
+        expect(parseShellWords(repaired.command)).toEqual([optNode, launcher, "codex-post-tool-use"]);
+
+        await rm(opt);
+        await symlink(newKeg, opt);
+        await rm(oldKeg, { recursive: true });
+        process.execPath = newNode;
+        const afterUpgrade = await doctorCodexHook(hooksPath, options);
+        expect(afterUpgrade.status).toBe("ok");
+        expect(afterUpgrade.detectedCommand).toBe(repaired.command);
+        expect(afterUpgrade.duplicateHookCount).toBe(0);
+      } finally {
+        process.execPath = originalExecPath;
+      }
+    },
+  );
 
   it("does not persist the no-omit environment in the installed hook command", async () => {
     const home = await createTempDir();

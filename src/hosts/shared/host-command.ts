@@ -1,6 +1,6 @@
 import { constants as fsConstants } from "node:fs";
 import { access, realpath, stat } from "node:fs/promises";
-import { delimiter, isAbsolute, join, resolve } from "node:path";
+import { basename, delimiter, dirname, isAbsolute, join, resolve } from "node:path";
 
 import {
   extractHookCommandPaths,
@@ -71,6 +71,34 @@ export async function resolveCommandFromPath(command: string): Promise<string | 
   return undefined;
 }
 
+export async function pathsResolveToSameFile(left: string, right: string): Promise<boolean> {
+  if (left === right) {
+    return true;
+  }
+  try {
+    return await realpath(left) === await realpath(right);
+  } catch {
+    return false;
+  }
+}
+
+async function defaultHookNodePath(): Promise<string> {
+  const runtime = process.execPath;
+  const cellar = /^(.*)\/Cellar\/(node(?:@\d+)?)\/[^/]+\/bin\/node$/u.exec(runtime);
+  if (!cellar) return runtime;
+
+  const cellarParent = cellar[1]!;
+  const prefixes = new Set([cellarParent]);
+  if (basename(cellarParent) === "Homebrew") prefixes.add(dirname(cellarParent));
+  const configuredPrefix = process.env.HOMEBREW_PREFIX;
+  if (configuredPrefix && isAbsolute(configuredPrefix)) prefixes.add(configuredPrefix);
+  for (const prefix of prefixes) {
+    const optNode = join(prefix, "opt", cellar[2]!, "bin", "node");
+    if (await pathsResolveToSameFile(optNode, runtime)) return optNode;
+  }
+  return runtime;
+}
+
 export async function buildTokenjuiceHookCommand(
   subcommand: string,
   hostLabel: string,
@@ -78,7 +106,6 @@ export async function buildTokenjuiceHookCommand(
 ): Promise<string> {
   const rawBinaryPath = options.binaryPath ?? process.argv[1];
   const binaryPath = rawBinaryPath && !isAbsolute(rawBinaryPath) ? resolve(rawBinaryPath) : rawBinaryPath;
-  const nodePath = options.nodePath ?? process.execPath;
   if (!binaryPath) {
     throw new Error(`unable to resolve tokenjuice binary path for ${hostLabel} install`);
   }
@@ -89,17 +116,17 @@ export async function buildTokenjuiceHookCommand(
     launcher = installedBinaryPath ?? binaryPath;
   }
 
-  if (!options.local && options.pinNodeForJavaScriptLauncher) {
+  let useNode = launcher.endsWith(".js");
+  if (!useNode && !options.local && options.pinNodeForJavaScriptLauncher) {
     try {
-      if ((await realpath(launcher)).endsWith(".js")) {
-        return `${shellQuote(nodePath)} ${shellQuote(launcher)} ${subcommand}`;
-      }
+      useNode = (await realpath(launcher)).endsWith(".js");
     } catch {
       // Preserve package-manager launchers when their final target cannot be inspected.
     }
   }
 
-  if (launcher.endsWith(".js")) {
+  if (useNode) {
+    const nodePath = options.nodePath ?? await defaultHookNodePath();
     return `${shellQuote(nodePath)} ${shellQuote(launcher)} ${subcommand}`;
   }
   return `${shellQuote(launcher)} ${subcommand}`;

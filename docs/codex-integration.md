@@ -32,6 +32,12 @@ If the fragment exists and Tokenjuice cannot find the renderer, it leaves both
 files alone. Restore `codex-hooks` on `PATH` and retry the command. Editing only
 `hooks.json` can cause a removed hook to return the next time the renderer runs.
 
+If an older hook names a Node executable under `Cellar/node/<version>` or
+`Cellar/node@<major>/<version>`, rerun `tokenjuice install codex` and then
+`tokenjuice doctor codex`. The installer uses the formula's stable `opt` path
+when it resolves to the running Node executable. Homebrew can then upgrade
+Node without rewriting the hook.
+
 If the shell and hook use separate installations, check both launchers.
 `tokenjuice doctor codex` compares the running version with a resolved Homebrew
 Cellar version or the Tokenjuice package beside `dist/cli/main.js`. It does

@@ -19,8 +19,10 @@ Starting at the working directory, tokenjuice searches ancestors for the nearest
 existing `AGENTS.md`, or `CLAUDE.md` when the same directory has no `AGENTS.md`.
 Automatic edits stay within the Git root, or the working directory outside Git.
 An explicit `projectDir` selects that directory as the project boundary.
-If Ante would inherit instructions above that boundary, install, doctor and
-uninstall stop with an explicit-path diagnostic. They neither modify the shared
+If Ante would inherit instructions above that boundary, install and uninstall
+stop with an explicit-path diagnostic. Doctor reports the inherited file and
+an advisory without modifying it or aborting aggregate hook health checks.
+These commands neither modify the shared
 file nor create a project file that would hide it from Ante. Choose a shared
 instruction path explicitly to manage it, or author project instructions first
 to keep the integration local. If no instructions exist at any level, install

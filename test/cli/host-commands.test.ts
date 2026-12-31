@@ -1,4 +1,5 @@
 import { mkdir, mkdtemp, realpath, rm, writeFile } from "node:fs/promises";
+import { findGitRoot } from "../../src/hosts/shared/project-root.js";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -192,6 +193,7 @@ function replaceEnv(next: NodeJS.ProcessEnv): void {
 async function enterSandbox(): Promise<string> {
   const root = await realpath(await mkdtemp(join(tmpdir(), "tokenjuice-host-cli-")));
   sandboxes.push(root);
+  if (await findGitRoot(root)) throw new Error("Refusing host CLI sandbox inside an unrelated Git checkout; use an isolated system temporary directory.");
   const home = join(root, "home");
   const project = join(root, "project");
   const bin = join(root, "bin");
@@ -356,5 +358,40 @@ describe.skipIf(process.platform !== "linux")("host CLI commands", () => {
     const root = await enterSandbox();
     const main = await loadMain();
     expect(await run(main, ["doctor", "hooks"], root)).toMatchSnapshot();
+  });
+
+  it("reports inherited Ante guidance without aborting aggregate hook health", async () => {
+    const root = await enterSandbox();
+    await mkdir(join(process.cwd(), ".git"));
+    const path = join(root, "AGENTS.md");
+    await writeFile(path, "# shared rules\n");
+    const { installAnteInstructions } = await import("../../src/hosts/ante/index.js");
+    await installAnteInstructions(path);
+    const main = await loadMain();
+    let output = "";
+    const capture = vi.spyOn(process.stdout, "write").mockImplementation((chunk) => {
+      output += String(chunk);
+      return true;
+    });
+    let status: number;
+    try {
+      status = await main(["doctor", "hooks", "--format", "json"]);
+    } finally {
+      capture.mockRestore();
+    }
+    expect(status).toBe(0);
+    expect(JSON.parse(output)).toMatchObject({ integrations: { ante: { instructionsPath: path, status: "warn" } } });
+  });
+
+  it("refuses a host CLI sandbox that inherits an unrelated Git root", async () => {
+    const root = await enterSandbox();
+    await mkdir(join(root, ".git"));
+    const env = { ...process.env };
+    for (const key of ["TMPDIR", "TMP", "TEMP"]) process.env[key] = root;
+    try {
+      await expect(enterSandbox()).rejects.toThrow("Refusing host CLI sandbox inside an unrelated Git checkout");
+    } finally {
+      replaceEnv(env);
+    }
   });
 });

@@ -82,7 +82,7 @@ describe("Ante instructions", () => {
       await writeFile(join(dir, "AGENTS.md"), "shared agent instructions\r\n\n");
       await writeFile(join(dir, "CLAUDE.md"), "shared fallback instructions\n");
     }
-    const sharedPath = join(parent, "AGENTS.md");
+    const sharedPath = join(sharedDirs[sharedDirs.length - 1]!, "AGENTS.md");
     await installAnteInstructions(sharedPath);
     const sharedPaths = sharedDirs.flatMap((dir) => [join(dir, "AGENTS.md"), join(dir, "CLAUDE.md")]);
     const shared = await Promise.all(sharedPaths.map((path) => readFile(path, "utf8")));
@@ -90,7 +90,7 @@ describe("Ante instructions", () => {
     const options = explicit ? { projectDir: project } : {};
     const path = join(git || explicit ? project : nested, "AGENTS.md");
     process.chdir(nested);
-    await expect(doctorAnteInstructions(undefined, options)).rejects.toThrow("Ante inherits instructions outside the project");
+    expect(await doctorAnteInstructions(undefined, options)).toMatchObject({ instructionsPath: sharedPath, status: "warn" });
     await expect(uninstallAnteInstructions(undefined, options)).rejects.toThrow("Ante inherits instructions outside the project");
     await expect(installAnteInstructions(undefined, options)).rejects.toThrow("Ante inherits instructions outside the project");
     await expect(readFile(path)).rejects.toMatchObject({ code: "ENOENT" });

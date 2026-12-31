@@ -35,11 +35,17 @@ it.each(["AGENTS.md", "CLAUDE.md"])("requires an explicit CLI target to manage i
   expect((await invoke("install")).status).toBe(0);
   const installed = await readFile(path, "utf8");
   expect(installed).toContain("<!-- tokenjuice:ante begin -->");
-  for (const action of ["install", "doctor", "uninstall"]) {
+  for (const action of ["install", "uninstall"]) {
     await expect(main([action, "ante", "--format", "json"])).rejects.toThrow("Ante inherits instructions outside the project");
     expect(await readFile(path, "utf8")).toBe(installed);
     await expect(readFile(join(project, "AGENTS.md"))).rejects.toMatchObject({ code: "ENOENT" });
   }
+  stdout.mockClear();
+  expect(await main(["doctor", "ante", "--format", "json"])).toBe(0);
+  const inheritedDoctor = JSON.parse(stdout.mock.calls.map(([chunk]) => String(chunk)).join(""));
+  expect(inheritedDoctor).toMatchObject({ instructionsPath: path, status: "warn" });
+  expect(inheritedDoctor.fixCommand).toContain(path);
+  expect(await readFile(path, "utf8")).toBe(installed);
   const doctor = await invoke("doctor");
   expect(doctor.status).toBe(0);
   expect(JSON.parse(doctor.output)).toMatchObject({ instructionsPath: path, status: "ok" });

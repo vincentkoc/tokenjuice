@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Keep Ante's automatic instruction-file edits inside the selected project instead of modifying shared `AGENTS.md` or `CLAUDE.md` files above it. Explicit library instruction paths remain supported.
+
 ## 0.12.2 - 2026-12-31
 
 - Keep JavaScript hooks generated with Homebrew Node working across upgrades by recording the matching formula’s stable runtime path. Reinstall an existing Codex hook with `tokenjuice install codex`.

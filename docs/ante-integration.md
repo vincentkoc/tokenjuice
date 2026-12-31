@@ -13,9 +13,12 @@ follow it and retains command execution and approval decisions.
 
 Starting at the working directory, tokenjuice searches ancestors for the nearest
 existing `AGENTS.md`, or `CLAUDE.md` when the same directory has no `AGENTS.md`.
-The search can select shared instructions above the Git root. If none
-exists, it creates `AGENTS.md` at the Git root, or the working directory outside
-Git. Existing fallback instructions remain in their original file. Uninstall
+The search stops at the Git root, or at the working directory outside Git.
+An explicit `projectDir` starts and ends the search at that directory.
+Shared instructions above that boundary are never selected automatically for
+install, doctor or uninstall. If no project instruction file exists, it creates
+`AGENTS.md` at that boundary. Existing fallback instructions inside the project
+remain in their original file. Uninstall
 removes only Ante's managed block. Doctor validates that block, not a running
 Ante session.
 
@@ -23,6 +26,8 @@ Ante reads instructions when the first user message is submitted. Start a new
 session after changing them. Ante also reads global `~/.ante/AGENTS.md`, following
 `ANTE_HOME` when set; this project installer does not manage that global file.
 The library API accepts an explicit instruction path or `projectDir` option.
+To deliberately manage a shared file, including removing a block written there
+by an older installer, pass its instruction path explicitly.
 
 Contract: [Ante AGENTS.md and CLAUDE.md fallback](https://docs.antigma.ai/extend/agents-md/).
 

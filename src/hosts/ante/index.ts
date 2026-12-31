@@ -52,7 +52,7 @@ async function getDefaultInstructionsPath(options: AnteInstructionsOptions = {})
       }
     }
     const parent = dirname(current);
-    if (current === parent) break;
+    if (current === root || current === parent) break;
     current = parent;
   }
   return join(root, "AGENTS.md");

@@ -121,6 +121,19 @@ describe("Ante instructions", () => {
     expect(await readFile(path, "utf8")).toBe(original);
   });
 
+  it.each(["AGENTS.md", "CLAUDE.md"])("leaves uninstalled inherited %s untouched on uninstall", async (name) => {
+    const parent = await sandbox();
+    const project = join(parent, "project");
+    await mkdir(join(project, ".git"), { recursive: true });
+    const path = join(parent, name);
+    const original = "shared rules\r\n\n";
+    await writeFile(path, original);
+    process.chdir(project);
+    expect(await uninstallAnteInstructions()).toEqual({ instructionsPath: path, removed: false });
+    expect(await readFile(path, "utf8")).toBe(original);
+    await expect(readFile(join(project, "AGENTS.md"))).rejects.toMatchObject({ code: "ENOENT" });
+  });
+
   it("refuses to overwrite or uninstall unmatched markers", async () => {
     const root = await sandbox();
     const path = join(root, "AGENTS.md");

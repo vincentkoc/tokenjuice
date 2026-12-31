@@ -20,7 +20,8 @@ existing `AGENTS.md`, or `CLAUDE.md` when the same directory has no `AGENTS.md`.
 Automatic edits stay within the Git root, or the working directory outside Git.
 An explicit `projectDir` selects that directory as the project boundary.
 If Ante would inherit instructions above that boundary, install and uninstall
-stop with an explicit-path diagnostic. Doctor reports the inherited file and
+stop with an explicit-path diagnostic. Uninstall remains a no-op if that file
+contains no Ante markers. Doctor reports the inherited file and
 an advisory without modifying it or aborting aggregate hook health checks.
 These commands neither modify the shared
 file nor create a project file that would hide it from Ante. Choose a shared

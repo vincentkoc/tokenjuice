@@ -8,6 +8,7 @@ import { createMarkerInstructionCommands } from "../shared/marker-instructions.j
 import { buildTokenjuiceGuidanceBullets } from "../shared/instruction-guidance.js";
 import type { InstructionsDoctorReport } from "../shared/instruction-doctor.js";
 import type { RemoveInstructionFileResult, WriteInstructionFileResult } from "../shared/instruction-file.js";
+import { readInstructionFile } from "../shared/instruction-file.js";
 
 import { doctorMarkerInstructions } from "../shared/marker-instruction-doctor.js";
 
@@ -106,6 +107,12 @@ export async function uninstallAnteInstructions(
   options: AnteInstructionsOptions = {},
 ): Promise<UninstallAnteInstructionsResult> {
   const target = await resolveInstructionsTarget(instructionsPath, options);
+  if (target.scope === "inherited") {
+    const inherited = await readInstructionFile(target.instructionsPath);
+    if (!inherited.text.includes(TOKENJUICE_ANTE_BEGIN) && !inherited.text.includes(TOKENJUICE_ANTE_END)) {
+      return { instructionsPath: target.instructionsPath, removed: false };
+    }
+  }
   assertWritableTarget(target);
   return markerInstructions.uninstall(target.instructionsPath);
 }

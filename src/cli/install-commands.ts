@@ -127,7 +127,7 @@ import { installZencoderRule } from "../hosts/zencoder/index.js";
 import { shellQuote } from "../hosts/shared/hook-command.js";
 import { formatCodeBuddyInstallSuccess, formatInstallSuccess } from "./install-output.js";
 import { createHostCommand } from "./host-command.js";
-import type { HostCommandHandler } from "./command-types.js";
+import type { HostCommandHandler, ParsedArgs } from "./command-types.js";
 
 function formatPlandexLoadCommand(conventionPath: string): string {
   const loadPath = relative(process.cwd(), conventionPath) || "PLANDEX.tokenjuice.md";
@@ -135,20 +135,21 @@ function formatPlandexLoadCommand(conventionPath: string): string {
 }
 
 function createFileInstallCommand<PathKey extends string>(
-  run: () => Promise<WriteInstructionFileResult<PathKey>>,
+  run: (args: ParsedArgs) => Promise<WriteInstructionFileResult<PathKey>>,
   options: {
     target: string;
     noun: string;
     pathLabel: string;
     pathKey: PathKey;
     beta: string;
+    verifyCommand?: (args: ParsedArgs) => string;
   },
 ): HostCommandHandler {
-  return createHostCommand(run, (result) => {
+  return createHostCommand(run, (result, args) => {
     const details = [
       { label: options.pathLabel, value: result[options.pathKey] },
       { label: "Beta", value: options.beta },
-      { label: "Verify", value: `tokenjuice doctor ${options.target}` },
+      { label: "Verify", value: options.verifyCommand?.(args) ?? `tokenjuice doctor ${options.target}` },
       { label: "Escape hatch", value: "tokenjuice wrap --raw -- <command>" },
     ];
     if (result.backupPath) {
@@ -1072,12 +1073,13 @@ const installPlandexCommand = createHostCommand(() => installPlandexConvention()
   process.stdout.write(formatInstallSuccess("plandex", "convention", details));
 });
 
-const installAnteCommand = createFileInstallCommand(() => installAnteInstructions(), {
+const installAnteCommand = createFileInstallCommand((args) => installAnteInstructions(args.positionals[1]), {
   target: "ante",
   noun: "instructions",
   pathLabel: "Instructions",
   pathKey: "instructionsPath",
   beta: "instruction-based guidance; Ante still owns command execution",
+  verifyCommand: (args) => `tokenjuice doctor ante${args.positionals[1] ? ` ${shellQuote(args.positionals[1])}` : ""}`,
 });
 
 const installQoderCommand = createFileInstallCommand(() => installQoderInstructions(), {

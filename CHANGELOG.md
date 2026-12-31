@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Keep Ante's automatic instruction-file edits inside the selected project. Refuse inherited shared instructions instead of modifying or hiding them, and accept an explicit CLI instruction path for intentional shared-file management and cleanup of older installs.
+
 ## 0.12.2 - 2026-12-31
 
 - Keep JavaScript hooks generated with Homebrew Node working across upgrades by recording the matching formula’s stable runtime path. Reinstall an existing Codex hook with `tokenjuice install codex`.

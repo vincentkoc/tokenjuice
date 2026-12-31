@@ -4,6 +4,10 @@
 tokenjuice install ante
 tokenjuice doctor ante
 tokenjuice uninstall ante
+
+tokenjuice install ante /path/to/shared/AGENTS.md
+tokenjuice doctor ante /path/to/shared/AGENTS.md
+tokenjuice uninstall ante /path/to/shared/AGENTS.md
 ```
 
 The installer adds a marker-delimited instruction block telling Antigma Ante to
@@ -13,9 +17,18 @@ follow it and retains command execution and approval decisions.
 
 Starting at the working directory, tokenjuice searches ancestors for the nearest
 existing `AGENTS.md`, or `CLAUDE.md` when the same directory has no `AGENTS.md`.
-The search can select shared instructions above the Git root. If none
-exists, it creates `AGENTS.md` at the Git root, or the working directory outside
-Git. Existing fallback instructions remain in their original file. Uninstall
+Automatic edits stay within the Git root, or the working directory outside Git.
+An explicit `projectDir` selects that directory as the project boundary.
+If Ante would inherit instructions above that boundary, install and uninstall
+stop with an explicit-path diagnostic. Uninstall remains a no-op if that file
+contains no Ante markers. Doctor reports the inherited file and
+an advisory without modifying it or aborting aggregate hook health checks.
+These commands neither modify the shared
+file nor create a project file that would hide it from Ante. Choose a shared
+instruction path explicitly to manage it, or author project instructions first
+to keep the integration local. If no instructions exist at any level, install
+creates `AGENTS.md` at the project boundary. Existing fallback instructions
+inside the project remain in their original file. Uninstall
 removes only Ante's managed block. Doctor validates that block, not a running
 Ante session.
 
@@ -23,6 +36,9 @@ Ante reads instructions when the first user message is submitted. Start a new
 session after changing them. Ante also reads global `~/.ante/AGENTS.md`, following
 `ANTE_HOME` when set; this project installer does not manage that global file.
 The library API accepts an explicit instruction path or `projectDir` option.
+To deliberately manage a shared file, including removing a block written there
+by an older installer, pass its instruction path explicitly through the CLI or
+library API. Automatic uninstall never silently removes an ancestor's block.
 
 Contract: [Ante AGENTS.md and CLAUDE.md fallback](https://docs.antigma.ai/extend/agents-md/).
 

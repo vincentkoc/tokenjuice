@@ -1,13 +1,15 @@
-import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, readdir, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { doctorAnteInstructions, installAnteInstructions, uninstallAnteInstructions } from "../../src/index.js";
+import * as projectRoot from "../../src/hosts/shared/project-root.js";
 
 const dirs: string[] = [];
 const originalCwd = process.cwd();
 afterEach(async () => {
+  vi.restoreAllMocks();
   process.chdir(originalCwd);
   await Promise.all(dirs.splice(0).map((dir) => rm(dir, { recursive: true, force: true })));
 });
@@ -54,28 +56,82 @@ describe("Ante instructions", () => {
     expect((await doctorAnteInstructions()).status).toBe("ok");
   });
 
-  it("prefers AGENTS.md to CLAUDE.md and creates a project file when neither exists", async () => {
+  it("creates an explicit project file and prefers AGENTS.md to CLAUDE.md", async () => {
     const root = await sandbox();
     const options = { projectDir: root };
-    expect((await installAnteInstructions(undefined, options)).instructionsPath).toBe(join(root, "AGENTS.md"));
+    expect((await installAnteInstructions(join(root, "AGENTS.md"), options)).instructionsPath).toBe(join(root, "AGENTS.md"));
     await writeFile(join(root, "CLAUDE.md"), "fallback\n");
     expect((await doctorAnteInstructions(undefined, options)).instructionsPath).toBe(join(root, "AGENTS.md"));
     expect(await readFile(join(root, "CLAUDE.md"), "utf8")).toBe("fallback\n");
   });
 
-  it.each([true, false])("preserves ancestor instructions above the project (Git: %s)", async (git) => {
+  it.each([
+    { git: true, explicit: false },
+    { git: false, explicit: false },
+    { git: true, explicit: true },
+    { git: false, explicit: true },
+  ])("keeps automatic targets inside the project (Git: $git, explicit: $explicit)", async ({ git, explicit }) => {
+    const parent = await sandbox();
+    const project = join(parent, "project");
+    const nested = join(project, "nested");
+    await mkdir(nested, { recursive: true });
+    if (git) await mkdir(join(project, ".git"));
+    else vi.spyOn(projectRoot, "findGitRoot").mockResolvedValue(undefined);
+    const sharedDirs = git || explicit ? [parent] : [parent, project];
+    for (const dir of sharedDirs) {
+      await writeFile(join(dir, "AGENTS.md"), "shared agent instructions\r\n\n");
+      await writeFile(join(dir, "CLAUDE.md"), "shared fallback instructions\n");
+    }
+    const sharedPath = join(sharedDirs[sharedDirs.length - 1]!, "AGENTS.md");
+    await installAnteInstructions(sharedPath);
+    const sharedPaths = sharedDirs.flatMap((dir) => [join(dir, "AGENTS.md"), join(dir, "CLAUDE.md")]);
+    const shared = await Promise.all(sharedPaths.map((path) => readFile(path, "utf8")));
+    const parentEntries = await readdir(parent);
+    const options = explicit ? { projectDir: project } : {};
+    const path = join(git || explicit ? project : nested, "AGENTS.md");
+    process.chdir(nested);
+    expect(await doctorAnteInstructions(undefined, options)).toMatchObject({ instructionsPath: sharedPath, status: "warn" });
+    await expect(uninstallAnteInstructions(undefined, options)).rejects.toThrow("Ante inherits instructions outside the project");
+    await expect(installAnteInstructions(undefined, options)).rejects.toThrow("Ante inherits instructions outside the project");
+    await expect(readFile(path)).rejects.toMatchObject({ code: "ENOENT" });
+    expect(await Promise.all(sharedPaths.map((path) => readFile(path, "utf8")))).toEqual(shared);
+    await writeFile(path, "project instructions\r\n\n");
+    expect((await installAnteInstructions(undefined, options)).instructionsPath).toBe(path);
+    const installed = await readFile(path, "utf8");
+    await installAnteInstructions(undefined, options);
+    expect(await readFile(path, "utf8")).toBe(installed);
+    expect(await doctorAnteInstructions(undefined, options)).toMatchObject({ instructionsPath: path, status: "ok" });
+    expect((await uninstallAnteInstructions(undefined, options)).removed).toBe(true);
+    expect(await readFile(path, "utf8")).toBe("project instructions\r\n\n");
+    expect(await Promise.all(sharedPaths.map((path) => readFile(path, "utf8")))).toEqual(shared);
+    expect(await readdir(parent)).toEqual(parentEntries);
+  });
+
+  it.each(["AGENTS.md", "CLAUDE.md"])("allows an explicit shared %s target outside the project", async (name) => {
     const parent = await sandbox();
     const project = join(parent, "project");
     await mkdir(project);
-    if (git) await mkdir(join(project, ".git"));
-    const path = join(parent, "CLAUDE.md");
-    await writeFile(path, "shared instructions\n");
+    const path = join(parent, name);
+    const original = "shared instructions\r\n\n";
+    await writeFile(path, original);
+    const options = { projectDir: project };
+    expect((await installAnteInstructions(path, options)).instructionsPath).toBe(path);
+    expect(await doctorAnteInstructions(path, options)).toMatchObject({ instructionsPath: path, status: "ok" });
+    expect((await uninstallAnteInstructions(path, options)).removed).toBe(true);
+    expect(await readFile(path, "utf8")).toBe(original);
+  });
+
+  it.each(["AGENTS.md", "CLAUDE.md"])("leaves uninstalled inherited %s untouched on uninstall", async (name) => {
+    const parent = await sandbox();
+    const project = join(parent, "project");
+    await mkdir(join(project, ".git"), { recursive: true });
+    const path = join(parent, name);
+    const original = "shared rules\r\n\n";
+    await writeFile(path, original);
     process.chdir(project);
-    expect((await installAnteInstructions()).instructionsPath).toBe(path);
-    expect((await doctorAnteInstructions()).instructionsPath).toBe(path);
+    expect(await uninstallAnteInstructions()).toEqual({ instructionsPath: path, removed: false });
+    expect(await readFile(path, "utf8")).toBe(original);
     await expect(readFile(join(project, "AGENTS.md"))).rejects.toMatchObject({ code: "ENOENT" });
-    await uninstallAnteInstructions();
-    expect(await readFile(path, "utf8")).toBe("shared instructions\n");
   });
 
   it("refuses to overwrite or uninstall unmatched markers", async () => {

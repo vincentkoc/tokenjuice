@@ -138,7 +138,7 @@ function createDoctorCommand<Report extends { status: string }>(
 function createFileDoctorCommand<PathKey extends string>(
   label: string,
   pathKey: PathKey,
-  run: () => Promise<PathDoctorReport<PathKey>>,
+  run: (args: ParsedArgs) => Promise<PathDoctorReport<PathKey>>,
   showMissingPaths = false,
 ): HostCommandHandler {
   return createDoctorCommand(run, (report) => {
@@ -338,7 +338,7 @@ const doctorOpencodeCommand = createDoctorCommand(() => doctorOpenCodeExtension(
 
 const doctorPlandexCommand = createFileDoctorCommand("convention", "conventionPath", () => doctorPlandexConvention());
 
-const doctorAnteCommand = createFileDoctorCommand("instructions", "instructionsPath", () => doctorAnteInstructions(), true);
+const doctorAnteCommand = createFileDoctorCommand("instructions", "instructionsPath", (args) => doctorAnteInstructions(args.positionals[1]), true);
 
 
 const doctorQoderCommand = createFileDoctorCommand("instructions", "instructionsPath", () => doctorQoderInstructions(), true);

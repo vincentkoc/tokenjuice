@@ -1474,6 +1474,7 @@ $ tokenjuice install ante
   Beta        : instruction-based guidance; Ante still owns command execution
   Verify      : tokenjuice doctor ante
   Escape hatch: tokenjuice wrap --raw -- <command>
+  Backup      : <SANDBOX>/project/AGENTS.md.bak
 exit 0
 
 $ tokenjuice doctor ante

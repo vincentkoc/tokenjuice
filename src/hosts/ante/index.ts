@@ -2,11 +2,13 @@ import { lstat } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 
 import { findGitRoot } from "../shared/project-root.js";
+import { shellQuote } from "../shared/hook-command.js";
 
 import { createMarkerInstructionCommands } from "../shared/marker-instructions.js";
 import { buildTokenjuiceGuidanceBullets } from "../shared/instruction-guidance.js";
 import type { InstructionsDoctorReport } from "../shared/instruction-doctor.js";
 import type { RemoveInstructionFileResult, WriteInstructionFileResult } from "../shared/instruction-file.js";
+import { readInstructionFile } from "../shared/instruction-file.js";
 
 import { doctorMarkerInstructions } from "../shared/marker-instruction-doctor.js";
 
@@ -38,24 +40,38 @@ async function resolveProjectDir(options: AnteInstructionsOptions = {}): Promise
   return (await findGitRoot(process.cwd())) ?? resolve(process.cwd());
 }
 
-async function getDefaultInstructionsPath(options: AnteInstructionsOptions = {}): Promise<string> {
+type AnteInstructionsTarget = {
+  instructionsPath: string;
+  scope: "project" | "inherited" | "explicit";
+};
+
+async function resolveInstructionsTarget(instructionsPath: string | undefined, options: AnteInstructionsOptions): Promise<AnteInstructionsTarget> {
+  if (instructionsPath !== undefined) return { instructionsPath, scope: "explicit" };
   const root = await resolveProjectDir(options);
   let current = options.projectDir ? root : resolve(process.cwd());
+  let outsideProject = false;
   while (true) {
     for (const name of ["AGENTS.md", "CLAUDE.md"]) {
       const path = join(current, name);
       try {
         await lstat(path);
-        return path;
+        return { instructionsPath: path, scope: outsideProject ? "inherited" : "project" };
       } catch (error) {
         if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
       }
     }
     const parent = dirname(current);
     if (current === parent) break;
+    if (current === root) outsideProject = true;
     current = parent;
   }
-  return join(root, "AGENTS.md");
+  return { instructionsPath: join(root, "AGENTS.md"), scope: "project" };
+}
+
+function assertWritableTarget(target: AnteInstructionsTarget): void {
+  if (target.scope === "inherited") {
+    throw new Error(`Ante inherits instructions outside the project: ${target.instructionsPath}. Pass its path explicitly as tokenjuice <action> ante <instructions-path>, or create project instructions before installing.`);
+  }
 }
 
 const TOKENJUICE_ANTE_BLOCK = [
@@ -81,28 +97,43 @@ export async function installAnteInstructions(
   instructionsPath?: string,
   options: AnteInstructionsOptions = {},
 ): Promise<InstallAnteInstructionsResult> {
-  const resolvedInstructionsPath = instructionsPath ?? (await getDefaultInstructionsPath(options));
-  return markerInstructions.install(resolvedInstructionsPath);
+  const target = await resolveInstructionsTarget(instructionsPath, options);
+  assertWritableTarget(target);
+  return markerInstructions.install(target.instructionsPath);
 }
 
 export async function uninstallAnteInstructions(
   instructionsPath?: string,
   options: AnteInstructionsOptions = {},
 ): Promise<UninstallAnteInstructionsResult> {
-  const resolvedInstructionsPath = instructionsPath ?? (await getDefaultInstructionsPath(options));
-  return markerInstructions.uninstall(resolvedInstructionsPath);
+  const target = await resolveInstructionsTarget(instructionsPath, options);
+  if (target.scope === "inherited") {
+    const inherited = await readInstructionFile(target.instructionsPath);
+    if (!inherited.text.includes(TOKENJUICE_ANTE_BEGIN) && !inherited.text.includes(TOKENJUICE_ANTE_END)) {
+      return { instructionsPath: target.instructionsPath, removed: false };
+    }
+  }
+  assertWritableTarget(target);
+  return markerInstructions.uninstall(target.instructionsPath);
 }
 
 export async function doctorAnteInstructions(
   instructionsPath?: string,
   options: AnteInstructionsOptions = {},
 ): Promise<AnteDoctorReport> {
-  const resolvedInstructionsPath = instructionsPath ?? (await getDefaultInstructionsPath(options));
-  return doctorMarkerInstructions(resolvedInstructionsPath, TOKENJUICE_ANTE_BLOCK_CONFIG, {
+  const target = await resolveInstructionsTarget(instructionsPath, options);
+  const fixCommand = target.scope === "project" ? TOKENJUICE_ANTE_FIX_COMMAND : `${TOKENJUICE_ANTE_FIX_COMMAND} ${shellQuote(target.instructionsPath)}`;
+  const report = await doctorMarkerInstructions(target.instructionsPath, TOKENJUICE_ANTE_BLOCK_CONFIG, {
     configuredLabel: "Ante instructions",
     advisory: TOKENJUICE_ANTE_ADVISORY,
-    fixCommand: TOKENJUICE_ANTE_FIX_COMMAND,
-    malformedFixCommand: "remove unmatched tokenjuice markers from the instruction file, then run tokenjuice install ante",
+    fixCommand,
+    malformedFixCommand: `remove unmatched tokenjuice markers from the instruction file, then run ${fixCommand}`,
     malformedMarkerIssue: "configured Ante instructions have unmatched tokenjuice markers",
   });
+  if (target.scope !== "inherited") return report;
+  return {
+    ...report,
+    status: report.status === "ok" ? "warn" : report.status,
+    advisories: [...report.advisories, "Ante inherits these instructions from outside the project. Automatic install and uninstall leave them untouched; pass the instruction path explicitly to manage this file."],
+  };
 }

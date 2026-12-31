@@ -5,7 +5,7 @@ overrides:
   postcss: 8.5.35
   brace-expansion: 5.1.6
   esbuild: 0.28.2
-  minimatch@10: 11.0.20
+  minimatch@10: 11.0.25
   semver: 7.8.6
 
 # pnpm audit exceptions. Keep each entry scoped, explained and dated.

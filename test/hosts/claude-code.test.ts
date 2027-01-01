@@ -882,9 +882,8 @@ describe("doctorInstalledHooks", () => {
 describe("runClaudeCodePreToolUseHook", () => {
   it("rewrites Bash command input without granting permission", async () => {
     const home = await createTempDir();
-    const shellPath = join(home, "bash");
-    process.env.TOKENJUICE_CLAUDE_CODE_SHELL = shellPath;
-    await writeFile(shellPath, "#!/usr/bin/env bash\nexit 0\n", { encoding: "utf8", mode: 0o755 });
+    process.env.PATH = home;
+    await writeFile(join(home, "git"), "#!/bin/sh\nexit 0\n", { mode: 0o755 });
 
     const payload = JSON.stringify({
       hook_event_name: "PreToolUse",
@@ -941,6 +940,9 @@ describe("runClaudeCodePreToolUseHook", () => {
   });
 
   it("keeps the original command visible when Claude omits a description", async () => {
+    const home = await createTempDir();
+    process.env.PATH = home;
+    await writeFile(join(home, "git"), "#!/bin/sh\nexit 0\n", { mode: 0o755 });
     const { output } = await captureStdout(() => runClaudeCodePreToolUseHook(JSON.stringify({
       hook_event_name: "PreToolUse",
       tool_name: "Bash",
@@ -953,10 +955,9 @@ describe("runClaudeCodePreToolUseHook", () => {
 
   it("uses a node launcher when the wrap launcher is a local js entrypoint", async () => {
     const home = await createTempDir();
-    const shellPath = join(home, "sh");
     const launcherPath = join(home, "dist", "cli", "main.js");
-    process.env.TOKENJUICE_CLAUDE_CODE_SHELL = shellPath;
-    await writeFile(shellPath, "#!/usr/bin/env bash\nexit 0\n", { encoding: "utf8", mode: 0o755 });
+    process.env.PATH = home;
+    await writeFile(join(home, "pnpm"), "#!/bin/sh\nexit 0\n", { mode: 0o755 });
 
     const payload = JSON.stringify({
       hook_event_name: "PreToolUse",

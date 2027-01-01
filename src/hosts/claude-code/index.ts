@@ -6,10 +6,9 @@ import { hasHomebrewTokenjuicePin, inspectInstalledHookCommand } from "../shared
 import { readSettingsFile, writeSettingsFile } from "../shared/settings-file.js";
 import {
   buildWrapLauncherHookCommand,
-  buildWrappedCommand,
+  buildDirectWrappedCommand,
   commandAlreadyWrapped,
   isRecord,
-  resolveHostShell,
 } from "../shared/pre-tool-wrap.js";
 
 type ClaudeCodeHook = Record<string, unknown>;
@@ -26,6 +25,7 @@ type ClaudeCodeSettings = Record<string, unknown> & {
 type ClaudeCodeHookEvent = "PreToolUse" | "PostToolUse";
 
 type ClaudeCodePreToolUsePayload = {
+  cwd?: unknown;
   hook_event_name?: unknown;
   tool_name?: unknown;
   tool_input?: unknown;
@@ -208,16 +208,6 @@ function removeTokenjuiceHookEvent(config: ClaudeCodeSettings, event: ClaudeCode
   return true;
 }
 
-async function resolveClaudeCodeHostShell(toolInput: ClaudeCodeBashToolInput): Promise<string | undefined> {
-  return resolveHostShell([
-    typeof toolInput.shell === "string" ? toolInput.shell : undefined,
-    process.env.TOKENJUICE_CLAUDE_CODE_SHELL,
-    process.env.SHELL,
-    "bash",
-    "sh",
-  ]);
-}
-
 export async function installClaudeCodeHook(
   settingsPath = getDefaultSettingsPath(),
   options: ClaudeCodeHookCommandOptions = {},
@@ -368,18 +358,22 @@ export async function runClaudeCodePreToolUseHook(rawText: string, wrapLauncher 
     return 0;
   }
 
-  const shellPath = await resolveClaudeCodeHostShell(toolInput);
-  if (!shellPath) {
+  const wrappedCommand = await buildDirectWrappedCommand({
+    wrapLauncher, command, source: "claude-code",
+    ...(typeof payload.cwd === "string" ? { cwd: payload.cwd } : {}),
+  });
+  if (!wrappedCommand) {
     return 0;
   }
-
-  const wrappedCommand = buildWrappedCommand({ wrapLauncher, shellPath, command, source: "claude-code" });
   const response = {
     hookSpecificOutput: {
       hookEventName: "PreToolUse",
       updatedInput: {
         ...toolInput,
         command: wrappedCommand,
+        description: typeof toolInput.description === "string" && toolInput.description.trim()
+          ? toolInput.description
+          : command.replace(/\s+/gu, " ").trim().slice(0, 160),
       },
     },
   };

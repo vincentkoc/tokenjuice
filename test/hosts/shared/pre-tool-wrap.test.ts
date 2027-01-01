@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import {
+  buildDirectWrappedCommand,
   buildWrapLauncherHookCommand,
   buildWrappedCommand,
   commandAlreadyWrapped,
@@ -34,6 +35,51 @@ async function createTempDir(): Promise<string> {
 async function writeExecutable(path: string): Promise<void> {
   await writeFile(path, "#!/usr/bin/env bash\nexit 0\n", { encoding: "utf8", mode: 0o755 });
 }
+
+describe("buildDirectWrappedCommand", () => {
+  it("wraps resolvable executables from PATH and the host working directory", async () => {
+    const dir = await createTempDir();
+    await writeExecutable(join(dir, "fixture-external"));
+    process.env.PATH = dir;
+    const options = { wrapLauncher: "tokenjuice", source: "fixture" };
+
+    expect(await buildDirectWrappedCommand({ ...options, command: "fixture-external --version" }))
+      .toBe("tokenjuice wrap --keep-failures --source fixture -- fixture-external --version");
+    expect(await buildDirectWrappedCommand({ ...options, command: "./fixture-external", cwd: dir }))
+      .toBe("tokenjuice wrap --keep-failures --source fixture -- ./fixture-external");
+  });
+
+  it("resolves relative PATH entries against the host working directory", async () => {
+    const dir = await createTempDir();
+    await mkdir(join(dir, "bin"));
+    await writeExecutable(join(dir, "bin", "fixture-external"));
+    process.env.PATH = "bin";
+
+    expect(await buildDirectWrappedCommand({ wrapLauncher: "tokenjuice", source: "fixture", command: "fixture-external", cwd: dir }))
+      .toBe("tokenjuice wrap --keep-failures --source fixture -- fixture-external");
+  });
+
+  it("leaves missing commands, non-executable files and directories native", async () => {
+    const dir = await createTempDir();
+    await writeFile(join(dir, "denied"), "fixture\n", { mode: 0o644 });
+    await mkdir(join(dir, "directory"));
+    process.env.PATH = dir;
+
+    for (const command of ["missing", "./missing", "./denied", "./directory"]) {
+      expect(await buildDirectWrappedCommand({ wrapLauncher: "tokenjuice", source: "fixture", command, cwd: dir }))
+        .toBeUndefined();
+    }
+  });
+
+  it("leaves native Windows execution with the host shell", async () => {
+    const dir = await createTempDir();
+    await writeExecutable(join(dir, "fixture-external"));
+    process.env.PATH = dir;
+
+    expect(await buildDirectWrappedCommand({ wrapLauncher: "tokenjuice", source: "fixture", command: "fixture-external", platform: "win32" }))
+      .toBeUndefined();
+  });
+});
 
 describe("isRecord", () => {
   it.each([

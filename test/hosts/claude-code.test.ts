@@ -882,15 +882,14 @@ describe("doctorInstalledHooks", () => {
 describe("runClaudeCodePreToolUseHook", () => {
   it("rewrites Bash command input without granting permission", async () => {
     const home = await createTempDir();
-    const shellPath = join(home, "bash");
-    process.env.TOKENJUICE_CLAUDE_CODE_SHELL = shellPath;
-    await writeFile(shellPath, "#!/usr/bin/env bash\nexit 0\n", { encoding: "utf8", mode: 0o755 });
+    process.env.PATH = home;
+    await writeFile(join(home, "git"), "#!/bin/sh\nexit 0\n", { mode: 0o755 });
 
     const payload = JSON.stringify({
       hook_event_name: "PreToolUse",
       tool_name: "Bash",
       tool_input: {
-        command: "git status --short && pnpm test",
+        command: "git status --short",
         description: "check status",
         timeout: 120000,
         run_in_background: false,
@@ -918,16 +917,47 @@ describe("runClaudeCodePreToolUseHook", () => {
     expect(response.hookSpecificOutput?.updatedInput?.timeout).toBe(120000);
     expect(response.hookSpecificOutput?.updatedInput?.run_in_background).toBe(false);
     expect(response.hookSpecificOutput?.updatedInput?.command).toContain("/usr/local/bin/tokenjuice wrap --keep-failures --source claude-code --");
-    expect(response.hookSpecificOutput?.updatedInput?.command).toContain(shellPath);
-    expect(response.hookSpecificOutput?.updatedInput?.command).toContain("git status --short && pnpm test");
+    expect(response.hookSpecificOutput?.updatedInput?.command).toBe("/usr/local/bin/tokenjuice wrap --keep-failures --source claude-code -- git status --short");
+  });
+
+  it.each([
+    "cd project; git status --short",
+    "git status --short && pnpm test",
+    "printf '%s\\n' ====heading",
+    "shopt -s nullglob; printf '%s\\n' missing-*",
+    "export FIXTURE=value",
+    "cat <<'EOF'\nfixture text\nEOF",
+    'for file in *.txt; do cat "$file"; done',
+  ])("leaves shell-owned input unchanged: %s", async (command) => {
+    const { code, output } = await captureStdout(() => runClaudeCodePreToolUseHook(JSON.stringify({
+      hook_event_name: "PreToolUse",
+      tool_name: "Bash",
+      tool_input: { command },
+    })));
+
+    expect(code).toBe(0);
+    expect(output).toBe("");
+  });
+
+  it("keeps the original command visible when Claude omits a description", async () => {
+    const home = await createTempDir();
+    process.env.PATH = home;
+    await writeFile(join(home, "git"), "#!/bin/sh\nexit 0\n", { mode: 0o755 });
+    const { output } = await captureStdout(() => runClaudeCodePreToolUseHook(JSON.stringify({
+      hook_event_name: "PreToolUse",
+      tool_name: "Bash",
+      tool_input: { command: "git status --short" },
+    })));
+    const response = JSON.parse(output);
+
+    expect(response.hookSpecificOutput.updatedInput.description).toBe("git status --short");
   });
 
   it("uses a node launcher when the wrap launcher is a local js entrypoint", async () => {
     const home = await createTempDir();
-    const shellPath = join(home, "sh");
     const launcherPath = join(home, "dist", "cli", "main.js");
-    process.env.TOKENJUICE_CLAUDE_CODE_SHELL = shellPath;
-    await writeFile(shellPath, "#!/usr/bin/env bash\nexit 0\n", { encoding: "utf8", mode: 0o755 });
+    process.env.PATH = home;
+    await writeFile(join(home, "pnpm"), "#!/bin/sh\nexit 0\n", { mode: 0o755 });
 
     const payload = JSON.stringify({
       hook_event_name: "PreToolUse",

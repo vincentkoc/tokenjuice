@@ -312,10 +312,22 @@ async function runPreToolContracts(spec) {
   }
 
   const failureStdout = Array.from({ length: 80 }, (_, index) => `failure-${index}`).join("\n") + "\n";
-  const failure = `"${process.execPath}" -e 'process.stdout.write(${JSON.stringify(failureStdout)}); process.stderr.write("err" + String.fromCharCode(10)); process.exit(7)'`;
+  const failureScript = `process.stdout.write(${JSON.stringify(failureStdout)}); process.stderr.write("err" + String.fromCharCode(10)); process.exit(7)`;
+  const inlineFailure = `"${process.execPath}" -e '${failureScript}'`;
+  await writeFile(join(home, "failure-fixture.cjs"), failureScript);
+  const failure = `"${process.execPath}" failure-fixture.cjs`;
   const failed = await execute(await rewrite(failure), [7]);
   assert(failed.stdout === failureStdout, `${spec.host}: failed stdout changed`);
   assert(failed.stderr === "err\n", `${spec.host}: failed stderr changed`);
+  if (spec.host === "claude-code") {
+    const nativeHook = await invoke(payload(inlineFailure));
+    assert(nativeHook.stdout === "" && nativeHook.stderr === "", "claude-code: shell syntax must remain native");
+    const nativeFailure = await execute(inlineFailure, [7]);
+    assert(nativeFailure.stdout === failed.stdout && nativeFailure.stderr === failed.stderr, "claude-code: native and wrapped failure streams differ");
+  } else {
+    const inlineFailed = await execute(await rewrite(inlineFailure), [7]);
+    assert(inlineFailed.stdout === failureStdout && inlineFailed.stderr === "err\n", `${spec.host}: inline failure streams changed`);
+  }
 
   const secondPass = await invoke(payload(rewritten));
   assert(secondPass.stderr === "", `${spec.host}: second pass wrote stderr`);

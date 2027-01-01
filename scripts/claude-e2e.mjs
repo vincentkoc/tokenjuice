@@ -30,6 +30,7 @@ const env = {
   TOKENJUICE_STATS: "0",
   TOKENJUICE_ARTIFACT_DIR: join(root, "artifacts"),
   SHELL: "/bin/bash",
+  TOKENJUICE_CLAUDE_CODE_SHELL: "/bin/sh",
 };
 
 const run = createProcessRunner({ cwd: project, env });
@@ -39,7 +40,11 @@ const failureOutput = Array.from({ length: 80 }, (_, index) => `failure-${index}
 const failureStderr = "failure-stderr\n";
 const cases = [
   { id: "listing", command: "find fixtures -type f" },
+  { id: "wrapped-failure", command: "./fail-fixture" },
+  { id: "missing", command: "tokenjuice-fixture-missing-command" },
+  { id: "denied", command: "./denied-fixture" },
   { id: "exact", command: "cat exact.txt" },
+  { id: "compound", command: "fixture_value=(fixture); printf '%s\\n' \"${fixture_value[0]}\"" },
   { id: "raw", command: `${quote(process.execPath)} ${quote(cli)} wrap --raw -- find fixtures -type f` },
   { id: "failure", command: `${quote(process.execPath)} -e ${quote(`process.stdout.write(${JSON.stringify(failureOutput)}); process.stderr.write(${JSON.stringify(failureStderr)}); process.exit(7);`)}` },
 ];
@@ -106,7 +111,7 @@ async function session() {
     "--print", "--output-format", "stream-json", "--verbose", "--no-session-persistence",
     "--model", "claude-sonnet-4-6", "--tools", "Bash", "--allowedTools", "Bash",
     "--permission-mode", "dontAsk", "--setting-sources", "user", "--strict-mcp-config",
-    "--mcp-config", '{"mcpServers":{}}', "--max-turns", "6", "Run the fixture shell tools.",
+    "--mcp-config", '{"mcpServers":{}}', "--max-turns", "10", "Run the fixture shell tools.",
   ]);
   assert.ifError(serverError);
   assert.equal(modelRequests, cases.length + 1, "host must deliver every tool result in a follow-up model request");
@@ -125,6 +130,8 @@ try {
   await Promise.all(Array.from({ length: 80 }, (_, index) =>
     writeFile(join(project, "fixtures", `example-${index}.json`), "{}\n")));
   await writeFile(join(project, "exact.txt"), "  exact content\r\ntrailing blanks\n\n");
+  await writeFile(join(project, "fail-fixture"), "#!/bin/sh\nprintf '%s\\n' wrapped-failure\nprintf '%s\\n' wrapped-stderr >&2\nexit 7\n", { mode: 0o755 });
+  await writeFile(join(project, "denied-fixture"), "fixture\n", { mode: 0o644 });
   await new Promise((ready) => server.listen(0, "127.0.0.1", ready));
   env.ANTHROPIC_BASE_URL = `http://127.0.0.1:${server.address().port}`;
   const version = (await run(host, ["--version"])).stdout.trim();
@@ -148,11 +155,21 @@ try {
   assert.equal(doctor.status, "ok");
   const installed = await session();
   assert.equal(installed.get("listing").is_error, false, "compacted listing must succeed");
+  assert.equal(baseline.get("wrapped-failure").is_error, true);
+  assert.equal(installed.get("wrapped-failure").is_error, true);
+  assert.deepEqual(installed.get("wrapped-failure"), baseline.get("wrapped-failure"), "direct wrapping must preserve failed stdout, stderr and exit status");
+  for (const id of ["missing", "denied"]) {
+    assert.equal(baseline.get(id).is_error, true);
+    assert.deepEqual(installed.get(id), baseline.get(id), `${id} command must retain native failure semantics`);
+  }
   const listing = text(installed.get("listing").content);
   assert.ok(listing.includes("80 matches"), "installed hook must compact the real shell listing before model delivery");
   assert.ok(listing.length < text(baseline.get("listing").content).length);
   assert.deepEqual(installed.get("exact"), baseline.get("exact"), "hook must preserve the host's native exact-read result");
   assert.deepEqual(installed.get("raw"), baseline.get("raw"), "raw bypass must preserve the native result");
+  assert.equal(baseline.get("compound").is_error, false, "native compound command must succeed");
+  assert.equal(text(baseline.get("compound").content).split("\n")[0], "fixture");
+  assert.deepEqual(installed.get("compound"), baseline.get("compound"), "compound commands must retain native shell behavior");
   // Failed commands retain native streams and the host protocol failure flag.
   assert.equal(baseline.get("failure").is_error, true, "native failure fixture must fail");
   assert.equal(installed.get("failure").is_error, true, "host must retain the shell failure flag");

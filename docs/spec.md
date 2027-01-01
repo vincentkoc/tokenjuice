@@ -214,6 +214,13 @@ tokenjuice uninstall claude-code
 
 Install and uninstall preserve unrelated configuration within each adapter's documented ownership boundary.
 
+Claude Code prefixes simple external Bash commands with `tokenjuice wrap` without
+starting another shell. Compound commands, shell builtins, redirects and heredocs
+remain native and are not automatically compacted. Claude owns shell selection
+and shell state; `TOKENJUICE_CLAUDE_CODE_SHELL` no longer selects a nested shell.
+Existing descriptions are preserved; when absent, the original command supplies
+a bounded, single-line label instead of the wrapper command.
+
 Pi records the backup filename suffix and checksum in the generated extension.
 When no extension existed before install, uninstall leaves old backups alone.
 If the recorded backup is missing or changed, reinstall and uninstall stop

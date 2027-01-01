@@ -25,6 +25,7 @@ type ClaudeCodeSettings = Record<string, unknown> & {
 type ClaudeCodeHookEvent = "PreToolUse" | "PostToolUse";
 
 type ClaudeCodePreToolUsePayload = {
+  cwd?: unknown;
   hook_event_name?: unknown;
   tool_name?: unknown;
   tool_input?: unknown;
@@ -357,7 +358,10 @@ export async function runClaudeCodePreToolUseHook(rawText: string, wrapLauncher 
     return 0;
   }
 
-  const wrappedCommand = buildDirectWrappedCommand({ wrapLauncher, command, source: "claude-code" });
+  const wrappedCommand = await buildDirectWrappedCommand({
+    wrapLauncher, command, source: "claude-code",
+    ...(typeof payload.cwd === "string" ? { cwd: payload.cwd } : {}),
+  });
   if (!wrappedCommand) {
     return 0;
   }

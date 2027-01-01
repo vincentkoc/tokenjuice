@@ -116,7 +116,10 @@ export async function runZCodePreToolUseHook(rawText: string, wrapLauncher = "to
   const input = payload.tool_input;
   if (typeof input.command !== "string" || !input.command.trim() || commandAlreadyWrapped(input.command)) return 0;
   // ZCode can select Bash or Zsh and carries cwd changes between tool calls.
-  const command = buildDirectWrappedCommand({ wrapLauncher, command: input.command, source: "zcode" });
+  const command = await buildDirectWrappedCommand({
+    wrapLauncher, command: input.command, source: "zcode",
+    ...(typeof payload.cwd === "string" ? { cwd: payload.cwd } : {}),
+  });
   if (!command) return 0;
   process.stdout.write(`${JSON.stringify({ hookSpecificOutput: {
     hookEventName: "PreToolUse", updatedInput: { ...input, command },

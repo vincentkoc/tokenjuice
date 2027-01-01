@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Keep Claude Code compound commands and shell builtins in the native shell, prefix only simple external commands for compaction, and retain readable labels when Bash input has no description.
+- Keep Claude Code compound commands, shell builtins and native command-resolution failures in the host shell, prefix only resolvable POSIX executables for compaction, and retain readable labels when Bash input has no description.
 
 - Keep Ante's automatic instruction-file edits inside the selected project. Refuse inherited shared instructions instead of modifying or hiding them, and accept an explicit CLI instruction path for intentional shared-file management and cleanup of older installs.
 

@@ -46,7 +46,7 @@ export async function pathExists(path: string): Promise<boolean> {
   }
 }
 
-export async function resolveCommandFromPath(command: string): Promise<string | undefined> {
+export async function resolveCommandFromPath(command: string, cwd = process.cwd()): Promise<string | undefined> {
   const pathValue = process.env.PATH;
   if (!pathValue) {
     return undefined;
@@ -61,7 +61,7 @@ export async function resolveCommandFromPath(command: string): Promise<string | 
       continue;
     }
     for (const candidateName of candidateNames) {
-      const candidatePath = join(segment, candidateName);
+      const candidatePath = resolve(cwd, segment, candidateName);
       if (await isExecutableFile(candidatePath)) {
         return candidatePath;
       }

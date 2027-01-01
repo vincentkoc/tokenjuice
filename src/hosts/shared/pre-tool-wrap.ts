@@ -62,18 +62,26 @@ const SHELL_ONLY_COMMANDS = new Set([
 ]);
 
 /** Prefix only simple external commands so expansion remains in the host shell. */
-export function buildDirectWrappedCommand(params: {
+export async function buildDirectWrappedCommand(params: {
   wrapLauncher: string;
   command: string;
   source: string;
   nodePath?: string;
-}): string | undefined {
+  cwd?: string;
+  platform?: NodeJS.Platform;
+}): Promise<string | undefined> {
+  if ((params.platform ?? process.platform) === "win32") return undefined;
   const command = params.command;
   if (isCompoundShellCommand(command) || /[\n\r&<>(){}]/u.test(command)) return undefined;
   const argv = tokenizeCommand(command);
   const first = argv[0]?.split("/").pop();
   if (!first || first.startsWith("#") || /^[A-Za-z_][A-Za-z0-9_]*=/u.test(first) || isSetupWrapperSegment(argv, command)) return undefined;
   if (SHELL_ONLY_COMMANDS.has(first)) return undefined;
+  const executable = argv[0]!;
+  const executablePath = executable.includes("/")
+    ? resolve(params.cwd ?? process.cwd(), executable)
+    : await resolveCommandFromPath(executable, params.cwd);
+  if (!executablePath || !await isExecutableFile(executablePath)) return undefined;
   const launcher = params.wrapLauncher.endsWith(".js")
     ? `${posixShellQuote(params.nodePath ?? process.execPath)} ${posixShellQuote(params.wrapLauncher)}`
     : posixShellQuote(params.wrapLauncher);

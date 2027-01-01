@@ -41,6 +41,8 @@ const failureStderr = "failure-stderr\n";
 const cases = [
   { id: "listing", command: "find fixtures -type f" },
   { id: "wrapped-failure", command: "./fail-fixture" },
+  { id: "missing", command: "tokenjuice-fixture-missing-command" },
+  { id: "denied", command: "./denied-fixture" },
   { id: "exact", command: "cat exact.txt" },
   { id: "compound", command: "fixture_value=(fixture); printf '%s\\n' \"${fixture_value[0]}\"" },
   { id: "raw", command: `${quote(process.execPath)} ${quote(cli)} wrap --raw -- find fixtures -type f` },
@@ -129,6 +131,7 @@ try {
     writeFile(join(project, "fixtures", `example-${index}.json`), "{}\n")));
   await writeFile(join(project, "exact.txt"), "  exact content\r\ntrailing blanks\n\n");
   await writeFile(join(project, "fail-fixture"), "#!/bin/sh\nprintf '%s\\n' wrapped-failure\nprintf '%s\\n' wrapped-stderr >&2\nexit 7\n", { mode: 0o755 });
+  await writeFile(join(project, "denied-fixture"), "fixture\n", { mode: 0o644 });
   await new Promise((ready) => server.listen(0, "127.0.0.1", ready));
   env.ANTHROPIC_BASE_URL = `http://127.0.0.1:${server.address().port}`;
   const version = (await run(host, ["--version"])).stdout.trim();
@@ -155,6 +158,10 @@ try {
   assert.equal(baseline.get("wrapped-failure").is_error, true);
   assert.equal(installed.get("wrapped-failure").is_error, true);
   assert.deepEqual(installed.get("wrapped-failure"), baseline.get("wrapped-failure"), "direct wrapping must preserve failed stdout, stderr and exit status");
+  for (const id of ["missing", "denied"]) {
+    assert.equal(baseline.get(id).is_error, true);
+    assert.deepEqual(installed.get(id), baseline.get(id), `${id} command must retain native failure semantics`);
+  }
   const listing = text(installed.get("listing").content);
   assert.ok(listing.includes("80 matches"), "installed hook must compact the real shell listing before model delivery");
   assert.ok(listing.length < text(baseline.get("listing").content).length);

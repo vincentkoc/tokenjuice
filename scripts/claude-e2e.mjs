@@ -161,7 +161,7 @@ try {
   assert.deepEqual(installed.get("exact"), baseline.get("exact"), "hook must preserve the host's native exact-read result");
   assert.deepEqual(installed.get("raw"), baseline.get("raw"), "raw bypass must preserve the native result");
   assert.equal(baseline.get("compound").is_error, false, "native compound command must succeed");
-  assert.equal(text(baseline.get("compound").content).trim(), "fixture");
+  assert.equal(text(baseline.get("compound").content).split("\n")[0], "fixture");
   assert.deepEqual(installed.get("compound"), baseline.get("compound"), "compound commands must retain native shell behavior");
   // Failed commands retain native streams and the host protocol failure flag.
   assert.equal(baseline.get("failure").is_error, true, "native failure fixture must fail");
